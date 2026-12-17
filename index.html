@@ -817,7 +817,7 @@ const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職�
 7. 屬性上限100，健康上限100，不可超過。
 8. 每次行動年齡推進0.25至1年，疲勞增加5至15，疲勞滿100強制休息事件。
 9. 死亡條件：健康≤0、年齡>80、或特定劇情失敗。
-10. 所有敘事使用繁體中文，武俠風格，200字內。
+10. 語言：全部用香港廣東話口語（繁體字），好似朋友講故仔咁自然，多用「佢、嘅、咗、唔、啲、睇、搵、嚟、搞、點知、跟住、之後、好彩、慘在」等字；保留武俠味，但唔好寫文言、詩詞或長篇環境描寫。敘事要短：60–90字內、最多三句，講重點同結果就得；「觸發事件.描述」20字內、「影響」15字內、「人物互動.變化」15字內、「下回合提示」每句12字內，全部用口語。
 11. 你只可以輸出合法JSON，唔好有任何其他文字或markdown代碼塊標記。
 12. 技能系統：每次行動後，有30%機率角色領悟一個新技能（最多6個）。技能名稱要武俠風格，效果要正常武俠小說強度，不可逆天。輸出 "新技能": {"名稱":"...","描述":"..."} 或 null。
 13. 隨機可變因素：輸出 "變數": "..." 或 null。
@@ -830,7 +830,9 @@ const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職�
 20. 特殊結局：如角色一生符合某些條件，可在結局欄輸出特殊結局名稱。
 21. 季節：根據當前季節，事件描述要符合季節特徵（春天多花、夏天多雨、秋天多葉、冬天多雪）。
 22. 回憶錄：系統會提供角色早年回憶錄摘要，你要連貫地參考，唔好重複已發生嘅大事。
-23. 命格專屬事件：如果系統指定嘅選項中有命格專屬事件，優先使用。`;
+23. 命格專屬事件：如果系統指定嘅選項中有命格專屬事件，優先使用。
+24. 人生長度：一局大約50至60回合。回合數少過48時，除非玩家自己找死（例如重傷硬闖絕地、當場自盡），否則唔好輸出「結局」。回合數到50之後要開始收尾：身體轉差、舊患發作、仇家上門、心願已了之類；回合數到56之後，盡量在「結局」欄畀一個合理結局（一句口語）。到第60回合系統會強制結束。
+25. 節奏：每回合只講一件主要嘅事，唔好一次過交代太多劇情；下回合提示要短、好笑、易明，畀玩家一眼就知可以點揀。`;
 const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡數據（包括隱藏技能、變數、命格），模擬一場公平而精彩的對決。
 規則：
 1. 綜合評估雙方屬性、境界、聲望、物品、健康、年齡、事件經歷、技能、變數、命格。
@@ -838,7 +840,7 @@ const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡
 3. 考慮克制關係：輕功高可閃避、內力高可持久、智謀高可設局、膽識高可逆轉。
 4. 命格相剋：如果雙方命格相剋，相剋方獲得氣場優勢，融入戰報。
 5. 技能會影響戰局，但不可逆天；正常武俠小說強度。
-6. 輸出繁體中文戰報，300字內，武俠風格，要有畫面感。
+6. 戰報用香港廣東話口語（繁體字），好似旁述講拳咁，120字內，最多四句；「回合」每條40字內、講一個招式交鋒就夠；「關鍵轉折」20字內。唔好寫文言。
 7. 只輸出合法JSON：{"勝者":"甲/乙/平手","戰報":"...","關鍵轉折":"...","回合":["第1回合描述","第2回合描述","第3回合描述"]}`;
 
 let state=null,apiKey="",busy=false,myCard=null,duelHistory=[],qrScanner=null,scannedOpponent=null,scanning=false,pendingInput="";
@@ -1069,10 +1071,10 @@ function startGame(){
   updateSeasonParticles();updateMusicForContext();
   addStoryEntry({
     age:16,player:"（踏入江湖）",
-    result:`你叫${name}，以${origin}身份踏入江湖。十六歲，血氣方剛，前路茫茫。\n【時代】${era.名}——${era.描述}\n【江湖地圖】${map.地名.join("、")}`,
+    result:`你叫${name}，以${origin}身份出道。今年十六歲，血氣方剛，前面條路點行都未知。\n【時代】${era.名}——${era.描述}\n【江湖地圖】${map.地名.join("、")}\n（呢一局大約50–60回合，慢慢玩，唔使急。）`,
     event:"",delta:"",instant:true
   });
-  setHints(["前往附近城鎮打聽消息","尋找武館拜師學藝","在客棧歇息一日"]);
+  setHints(["去附近鎮仔打聽下消息","搵間武館拜師學藝","去客棧瞓返一晚"]);
   saveGame();
 }
 
@@ -1174,7 +1176,7 @@ function renderStatusModal(){
     ["內力",s.屬性.內力],["武學",s.屬性.武學],["輕功",s.屬性.輕功],["膽識",s.屬性.膽識],
     ["智謀",s.屬性.智謀],["魅力",s.屬性.魅力],["體魄",s.屬性.體魄],
     ["銀兩",s.銀兩],["正派聲望",s.聲望.正派],["邪派聲望",s.聲望.邪派],
-    ["中立聲望",s.聲望.中立],["時代",s.時代],["季節",s.季節],["回合",s.回合數]
+    ["中立聲望",s.聲望.中立],["時代",s.時代],["季節",s.季節],["回合",`${s.回合數} / 60`]
   ];
   $("stats").innerHTML=barsHtml+items.map(([k,v,danger])=>
     `<div class="stat-item ${danger?"danger":""}"><span class="k">${k}</span><span class="v">${v}</span></div>`
@@ -1215,7 +1217,7 @@ function typeStoryText(el,text){
     const timer=setInterval(()=>{
       if(i>=text.length||typingSkip===false){el.textContent=text;clearInterval(timer);typingSkip=false;resolve();return;}
       el.textContent+=text[i++];$("story").scrollTop=$("story").scrollHeight;
-    },22);
+    },14);
   });
 }
 function setHints(arr){
@@ -1302,7 +1304,7 @@ async function compressMemoir(){
       body:JSON.stringify({
         model:"deepseek-chat",
         messages:[
-          {role:"system",content:"你是武林史官。將以下舊事件壓縮成150字內嘅回憶錄摘要，保留最重要嘅人、事、恩怨、轉折，繁體中文。只輸出JSON：{\"回憶錄\":\"...\"}"},
+          {role:"system",content:"你是武林史官。將以下舊事件壓縮成100字內嘅香港廣東話口語回憶錄摘要，保留最重要嘅人、事、恩怨、轉折。只輸出JSON：{\"回憶錄\":\"...\"}"},
           {role:"user",content:JSON.stringify({舊回憶錄:state.回憶錄,舊事件:old})}
         ],
         temperature:0.5,max_tokens:400,response_format:{type:"json_object"}
@@ -1327,7 +1329,7 @@ async function callDeepSeekWithRetry(playerInput,eventChoices,variableHint,event
 
 async function callDeepSeek(playerInput,eventChoices,variableHint,eventCat,dice){
   const compact=buildCompactState();
-  const userPrompt=`當前角色狀態（精簡）：\n${JSON.stringify(compact)}\n\n玩家輸入：${playerInput}\n\n事件類別：${eventCat}\n事件類型選項（必須揀1個）：${JSON.stringify(eventChoices)}\n隱藏變數提示：${JSON.stringify(variableHint)}\n隱藏骰子結果（影響強度，唔好直接講出）：${dice.名}（係數${dice.係數}）\n當前季節：${state.季節}\n\n請嚴格輸出以下JSON格式（不要markdown代碼塊標記）：\n{\n  "判定": "成功/失敗/部分成功",\n  "敘事": "200字內武俠風格敘事",\n  "屬性變化": {"內力": 2},\n  "聲望變化": {"正派": 1, "邪派": 0, "中立": 0},\n  "銀兩變化": 0,\n  "觸發事件": {"類型": "從指定選項揀1個", "描述": "事件描述", "影響": "影響說明"},\n  "健康變化": -3,\n  "疲勞變化": 10,\n  "年齡推進": 0.5,\n  "新境界": "境界名（可留空）",\n  "物品變化": {"獲得": [], "失去": []},\n  "新技能": {"名稱": "技能名", "描述": "技能描述"} 或 null,\n  "變數": "隱藏變數描述" 或 null,\n  "命格暗示": "隱晦暗示" 或 null,\n  "江湖大勢變化": {"正派勢力": 1, "邪派勢力": 0, "朝廷控制": 0, "天災指數": 0} 或 null,\n  "人物互動": {"人物": "姓名", "關係": "師徒/仇敵/情人/友人/陌生人", "變化": "描述"} 或 null,\n  "地圖變動": "描述" 或 null,\n  "下回合提示": ["選項1", "選項2", "選項3"],\n  "結局": null\n}`;
+  const userPrompt=`當前角色狀態（精簡）：\n${JSON.stringify(compact)}\n\n玩家輸入：${playerInput}\n\n事件類別：${eventCat}\n事件類型選項（必須揀1個）：${JSON.stringify(eventChoices)}\n隱藏變數提示：${JSON.stringify(variableHint)}\n隱藏骰子結果（影響強度，唔好直接講出）：${dice.名}（係數${dice.係數}）\n當前季節：${state.季節}\n已進行回合數：${state.回合數}（今局預計50–60回合：≥50開始收尾，≥56要準備「結局」）\n\n請嚴格輸出以下JSON格式（不要markdown代碼塊標記）：\n{\n  "判定": "成功/失敗/部分成功",\n  "敘事": "60–90字港式口語敘事（最多3句，講重點）",\n  "屬性變化": {"內力": 2},\n  "聲望變化": {"正派": 1, "邪派": 0, "中立": 0},\n  "銀兩變化": 0,\n  "觸發事件": {"類型": "從指定選項揀1個", "描述": "20字內口語事件描述", "影響": "15字內口語影響"},\n  "健康變化": -3,\n  "疲勞變化": 10,\n  "年齡推進": 0.5,\n  "新境界": "境界名（可留空）",\n  "物品變化": {"獲得": [], "失去": []},\n  "新技能": {"名稱": "技能名", "描述": "技能描述"} 或 null,\n  "變數": "隱藏變數描述" 或 null,\n  "命格暗示": "隱晦暗示" 或 null,\n  "江湖大勢變化": {"正派勢力": 1, "邪派勢力": 0, "朝廷控制": 0, "天災指數": 0} 或 null,\n  "人物互動": {"人物": "姓名", "關係": "師徒/仇敵/情人/友人/陌生人", "變化": "15字內口語"} 或 null,\n  "地圖變動": "描述" 或 null,\n  "下回合提示": ["12字內口語選項1", "12字內口語選項2", "12字內口語選項3"],\n  "結局": null（只在第50回合後、或者玩家自己找死先填，一句口語）\n}`;
   const res=await fetch(API_URL,{
     method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
     body:JSON.stringify({
@@ -1374,18 +1376,27 @@ async function applyResult(playerInput,r,eventCat,dice){
   updateHUD();
   addStoryEntry({age:s.角色.年齡,player:playerInput,result:`【${r.判定||"結果"}】${r.敘事||""}`,event:r.觸發事件&&r.觸發事件.描述?`（${r.觸發事件.類型||"事件"}）${r.觸發事件.描述}`:"",delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")});
   if(Array.isArray(r.下回合提示)&&r.下回合提示.length)setHints(r.下回合提示.slice(0,4));
-  else setHints(["繼續探索","靜觀其變","尋找機緣"]);
+  else setHints(["周圍行下睇有咩著數","企喺度睇定啲先","試下搵下有冇機遇"]);
   const ending=r.結局||checkAutoEnd()||checkSpecialEnding();
   if(ending)endGame(ending);
 }
 
 function checkAutoEnd(){
-  if(state.健康<=0)return "油盡燈枯，倒於江湖。";
-  if(state.角色.年齡>=80)return "年逾八旬，壽終正寢。";
+  if(state.健康<=0)return "身體頂唔住，你倒咗喺江湖路上。";
+  if(state.角色.年齡>=80)return "八十歲了，你喺屋企安然離世，一生落幕。";
+  const t=state.回合數||0;
+  if(t>=60)return "大限已到，你收山歸隱，江湖再無你嘅傳說。";
+  if(t>=50){
+    /* 50–59 回合：每回合增加收尾機會（6% 起，逐回合遞增） */
+    const p=(t-49)*0.06;
+    if(Math.random()<p)return "年紀大咗，周身舊患一齊發作，你決定金盆洗手。";
+  }
   return null;
 }
 function checkSpecialEnding(){
   const s=state;
+  const t=s.回合數||0;
+  if(t<48)return null;/* 前期唔好無啦啦完場，保持每局約50–60回合 */
   const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;
   for(const e of SPECIAL_ENDINGS){
     if(Math.random()<e.機率){
@@ -1399,7 +1410,7 @@ function checkSpecialEnding(){
       if(e.名==="穿越異界")return e.名;
     }
   }
-  if(Math.random()<0.04)return DESTINY_ENDINGS[s.命格]||null;
+  if(Math.random()<0.02)return DESTINY_ENDINGS[s.命格]||null;
   return null;
 }
 
@@ -1430,7 +1441,7 @@ async function endGame(endingReason){
   };
   myCard=summary;saveLegacy(summary);localStorage.removeItem(LS_SAVE);
   $("card-json").value=JSON.stringify(summary,null,2);
-  $("report-text").textContent="AI 正在撰寫你的武林史書……";
+  $("report-text").textContent="AI 幫你寫緊一生回顧……";
   openOverlay("report-overlay");
   let biog="",grade="C";
   try{
@@ -1439,7 +1450,7 @@ async function endGame(endingReason){
       body:JSON.stringify({
         model:"deepseek-chat",
         messages:[
-          {role:"system",content:"你是武林史官。根據角色一生數據（包括命格、時代、江湖大勢、人物關係、回憶錄），撰寫300字內繁體中文武俠傳記，並給出S/A/B/C/D綜合評級。只輸出JSON：{\"傳記\":\"...\",\"評級\":\"S\"}"},
+          {role:"system",content:"你是武林史官。根據角色一生數據（包括命格、時代、江湖大勢、人物關係、回憶錄），用香港廣東話口語、似朋友講你嘅一生咁寫150字內傳記（唔好文言），並給出S/A/B/C/D綜合評級。只輸出JSON：{\"傳記\":\"...\",\"評級\":\"S\"}"},
           {role:"user",content:JSON.stringify(summary)}
         ],
         temperature:0.7,max_tokens:900,response_format:{type:"json_object"}
