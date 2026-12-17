@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>武林一生 · iPhone 版</title>
+<title>武林一生 · App 鎖定版</title>
 <style>
   :root{
     --bg:#0f0b08;--panel:#1c1510;--panel2:#241b14;--border:#3d2f1f;
@@ -13,37 +13,54 @@
     --red:#e05555;--green:#7fc97f;--blue:#7fa6c9;
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bottom:env(safe-area-inset-bottom,0px);
+    --app-height:100svh;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;overflow:hidden;background:#0f0b08;}
+  html{height:100%;background:#0f0b08;overflow:hidden;}
   body{
     font-family:"Noto Serif TC","PMingLiU",serif;
-    background:radial-gradient(ellipse at 50% 0%,#1f1710 0%,#0f0b08 70%);
+    background:#0f0b08;
     color:var(--text);
-    height:100dvh;width:100vw;
-    display:flex;flex-direction:column;
-    font-size:16px;
-    transition:background 2s ease;
+    height:100%;
+    width:100%;
     overflow:hidden;
+    font-size:16px;
+    position:fixed;
+    inset:0;
+    -webkit-user-select:none;
+    user-select:none;
   }
   body.night{background:radial-gradient(ellipse at 50% 0%,#0e1420 0%,#05070c 70%);}
   body.dawn{background:radial-gradient(ellipse at 50% 0%,#2a1f18 0%,#120c08 70%);}
   body.dusk{background:radial-gradient(ellipse at 50% 0%,#2a1810 0%,#120806 70%);}
 
-  #particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  #particles{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
   .particle{position:absolute;width:3px;height:3px;background:var(--gold);border-radius:50%;opacity:.25;animation:floatUp linear infinite;}
   @keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:.3;}90%{opacity:.3;}100%{transform:translateY(-10vh) scale(1);opacity:0;}}
-  #season-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  #season-particles{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
   .sp{position:absolute;pointer-events:none;animation:spFall linear infinite;}
   @keyframes spFall{0%{transform:translateY(-10vh) rotate(0);opacity:0;}10%{opacity:.7;}90%{opacity:.7;}100%{transform:translateY(110vh) rotate(360deg);opacity:0;}}
 
-  #app{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;}
+  /* ===== 主容器：鎖定全屏 ===== */
+  #app{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 50% 0%,#1f1710 0%,#0f0b08 70%);
+  }
 
+  /* ===== 頂部欄 ===== */
   #topbar{
-    flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
-    padding:calc(var(--safe-top) + 8px) 12px 8px;gap:8px;
-    background:linear-gradient(180deg,rgba(15,11,8,.95),rgba(15,11,8,.6));
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(var(--safe-top) + 8px) 12px 8px;
+    gap:8px;
+    background:rgba(15,11,8,.95);
     border-bottom:1px solid var(--border);
+    z-index:10;
   }
   #topbar .title{
     font-size:16px;letter-spacing:3px;color:var(--gold);
@@ -58,10 +75,16 @@
   }
   .icon-btn:active{transform:scale(.9);border-color:var(--gold);color:var(--gold);}
 
+  /* ===== 故事區 ===== */
   #story{
-    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
-    padding:14px 12px;font-size:15px;line-height:1.9;
-    scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    flex:1;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    padding:14px 12px;
+    font-size:15px;line-height:1.9;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    -webkit-user-select:text;
+    user-select:text;
   }
   #story::-webkit-scrollbar{width:4px;}
   #story::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
@@ -74,12 +97,14 @@
   .entry .event-line{color:#c9a14a;margin-top:6px;font-style:italic;font-size:14px;}
   .entry .delta{color:var(--green);font-size:13px;margin-top:4px;}
 
+  /* ===== 底部輸入 ===== */
   #bottom{
     flex-shrink:0;
-    background:linear-gradient(0deg,rgba(15,11,8,.98),rgba(15,11,8,.85));
+    background:rgba(15,11,8,.98);
     border-top:1px solid var(--border);
     padding:8px 12px calc(var(--safe-bottom) + 8px);
     display:flex;flex-direction:column;gap:8px;
+    z-index:10;
   }
   #hint-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   #hint-row::-webkit-scrollbar{display:none;}
@@ -90,12 +115,12 @@
     touch-action:manipulation;transition:all .15s;
   }
   .hint-btn:active{transform:scale(.95);border-color:var(--gold);color:var(--text);}
-
   #input-area{display:flex;gap:8px;align-items:center;}
   #player-input{
     flex:1;min-width:0;background:#0f0b08;border:1px solid var(--border);color:var(--text);
     padding:12px 14px;border-radius:12px;font-size:16px;font-family:inherit;
     min-height:48px;transition:border-color .2s,box-shadow .2s;
+    -webkit-user-select:text;user-select:text;
   }
   #player-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.15);}
   #send-btn{
@@ -111,59 +136,56 @@
   #loading::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;margin-left:6px;animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
 
-  /* ===== 彈出面板：修正版 ===== */
-  .modal{
-    position:fixed;
-    top:0;left:0;right:0;bottom:0;
+  /* ===== 覆蓋層：絕對定位喺 #app 內 ===== */
+  .overlay{
+    position:absolute;
+    inset:0;
     z-index:100;
-    background:rgba(0,0,0,.78);
+    background:rgba(0,0,0,.8);
     display:none;
-    justify-content:center;
-    align-items:flex-end;
-    padding:0;
+    flex-direction:column;
+    justify-content:flex-end;
     -webkit-backdrop-filter:blur(4px);
     backdrop-filter:blur(4px);
-    /* 用 inset + 安全區，唔靠 100vh */
-    height:100%;
-    width:100%;
   }
-  .modal.open{display:flex;}
-  .modal-content{
+  .overlay.open{display:flex;}
+
+  .sheet{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--border);
     border-bottom:none;
     border-radius:16px 16px 0 0;
     width:100%;
-    max-width:600px;
-    max-height:calc(100dvh - var(--safe-top) - 20px);
+    max-height:88%;
     display:flex;
     flex-direction:column;
     animation:slideUp .3s cubic-bezier(.2,1,.3,1);
     overflow:hidden;
-    position:relative;
-    z-index:101;
+    margin-top:auto;
   }
   @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
-  .modal-header{
-    flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
-    padding:14px 16px;border-bottom:1px solid var(--border);
+  .sheet-header{
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
   }
-  .modal-header h3{color:var(--gold);font-size:16px;letter-spacing:2px;}
-  .modal-body{
-    flex:1;overflow-y:auto;padding:14px 16px;
+  .sheet-header h3{color:var(--gold);font-size:16px;letter-spacing:2px;}
+  .sheet-body{
+    flex:1;
+    overflow-y:auto;
+    padding:14px 16px;
     padding-bottom:calc(var(--safe-bottom) + 20px);
     -webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;
     min-height:0;
+    -webkit-user-select:text;
+    user-select:text;
   }
-  .modal-body::-webkit-scrollbar{width:4px;}
-  .modal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .sheet-body::-webkit-scrollbar{width:4px;}
+  .sheet-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
 
-  /* 手機細螢幕：彈窗貼底 */
-  @media(max-width:600px){
-    .modal-content{border-radius:16px 16px 0 0;}
-  }
-
+  /* ===== 狀態 ===== */
   #stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
   .stat-item{
     background:#0f0b08;border:1px solid var(--border);border-radius:8px;
@@ -174,7 +196,6 @@
   .stat-item .v{color:var(--gold);font-weight:bold;}
   .stat-item.danger .v{color:var(--red);animation:pulseRed 1.2s infinite;}
   @keyframes pulseRed{0%,100%{opacity:1;}50%{opacity:.5;}}
-
   #skills-list{display:flex;flex-wrap:wrap;gap:6px;}
   .skill-chip{
     background:linear-gradient(180deg,#2a2015,#1a140d);
@@ -188,11 +209,13 @@
   }
   #destiny-panel .hint,#season-panel .season{color:var(--gold);font-style:italic;}
 
+  /* ===== 設定 ===== */
   #setup{display:flex;flex-direction:column;gap:10px;}
   #setup label{font-size:12px;color:var(--muted);letter-spacing:1px;}
   #setup input,#setup select{
     background:#0f0b08;border:1px solid var(--border);color:var(--text);
     padding:12px;border-radius:8px;font-size:16px;width:100%;font-family:inherit;
+    -webkit-user-select:text;user-select:text;
   }
   #setup input:focus,#setup select:focus{outline:none;border-color:var(--gold);}
 
@@ -211,11 +234,13 @@
   @keyframes gradePop{0%{transform:scale(0) rotate(-20deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
   #report-text{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.8;color:var(--text);}
 
-  #duel-section{display:none;flex-direction:column;gap:12px;}
+  /* ===== 對決 ===== */
+  #duel-section{display:flex;flex-direction:column;gap:12px;}
   .duel-controls{display:flex;flex-direction:column;gap:8px;}
   .duel-controls select,.duel-controls input,.duel-controls textarea{
     background:#0f0b08;border:1px solid var(--border);color:var(--text);
     padding:11px;border-radius:8px;font-size:15px;font-family:inherit;width:100%;
+    -webkit-user-select:text;user-select:text;
   }
   #duel-stage{
     position:relative;background:radial-gradient(ellipse at center,#1a140d 0%,#0a0705 100%);
@@ -276,7 +301,6 @@
   #qr-canvas-wrap canvas{display:block;width:180px;height:180px;}
   #scanner-video{width:100%;max-width:300px;border-radius:10px;background:#000;display:block;margin:0 auto;}
   #scanner-status{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;}
-
   .legacy-item{
     background:#0f0b08;border:1px solid var(--border);border-radius:8px;
     padding:10px 12px;margin-bottom:8px;font-size:13px;
@@ -284,12 +308,10 @@
   }
   .legacy-item .lname{color:var(--gold);font-weight:bold;}
   .legacy-item .lmeta{color:var(--muted);font-size:11px;}
-
   .timeline-group{margin-bottom:8px;background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
   .timeline-group summary{cursor:pointer;color:var(--gold);font-size:13px;outline:none;}
   .timeline-group .ev{font-size:12px;color:var(--text);margin-top:6px;padding-left:8px;border-left:2px solid var(--border);}
-
-  #music-bars{position:fixed;bottom:calc(var(--safe-bottom) + 6px);left:8px;z-index:50;display:flex;gap:2px;align-items:flex-end;height:14px;opacity:.3;pointer-events:none;}
+  #music-bars{position:absolute;bottom:calc(var(--safe-bottom) + 6px);left:8px;z-index:50;display:flex;gap:2px;align-items:flex-end;height:14px;opacity:.3;pointer-events:none;}
   #music-bars .bar{width:2px;background:var(--gold);border-radius:1px;animation:barDance 1s ease-in-out infinite;}
   @keyframes barDance{0%,100%{height:3px;}50%{height:12px;}}
   #music-bars.paused .bar{animation-play-state:paused;height:3px;}
@@ -309,192 +331,152 @@
 <div id="app">
   <div id="topbar">
     <div class="title" id="top-title">武林一生</div>
-    <button class="icon-btn" id="btn-status" title="狀態">📊</button>
-    <button class="icon-btn" id="btn-menu" title="選單">☰</button>
+    <button class="icon-btn" id="btn-status">📊</button>
+    <button class="icon-btn" id="btn-menu">☰</button>
   </div>
   <div id="story"></div>
   <div id="bottom">
     <div id="hint-row"></div>
     <div id="input-area">
       <input id="player-input" type="text" placeholder="輸入你嘅行動……" autocomplete="off">
-      <button id="send-btn" title="行動">➤</button>
+      <button id="send-btn">➤</button>
     </div>
     <div id="loading">AI 正在推演江湖</div>
   </div>
-</div>
 
-<!-- 設定彈窗 -->
-<div class="modal" id="setup-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>踏入江湖</h3>
-      <button class="icon-btn" id="setup-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="setup">
-        <label>DeepSeek API Key</label>
-        <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
-        <label>角色姓名（可留空）</label>
-        <input type="text" id="char-name" placeholder="無名">
-        <label>初始門派 / 身份（可留空）</label>
-        <input type="text" id="char-origin" placeholder="江湖散人">
-        <label>遊戲模式</label>
-        <select id="game-mode">
-          <option value="normal">正常模式（全隨機）</option>
-          <option value="daily">每日挑戰（固定 seed）</option>
-        </select>
-        <button class="btn" id="start-btn">踏入江湖</button>
-        <button class="btn secondary" id="resume-btn" style="display:none;">繼續上次江湖</button>
-        <div style="display:flex;gap:8px;">
-          <button class="btn secondary" id="export-save-btn" style="flex:1;">匯出存檔</button>
-          <button class="btn secondary" id="import-save-btn" style="flex:1;">匯入存檔</button>
-        </div>
-        <input type="file" id="import-file" accept="application/json" style="display:none;">
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 狀態彈窗 -->
-<div class="modal" id="status-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>角色狀態</h3>
-      <button class="icon-btn" id="status-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="stats"></div>
-      <div style="margin-top:12px;">
-        <div style="color:var(--muted);font-size:12px;margin-bottom:6px;">武學技能</div>
-        <div id="skills-list"><span style="color:var(--muted);font-size:12px;">尚未領悟</span></div>
-      </div>
-      <div id="destiny-panel"><span>命格暗示：</span><span class="hint" id="destiny-hint">尚未顯現</span></div>
-      <div id="season-panel"><span>季節：</span><span class="season" id="season-text">春</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- 選單彈窗 -->
-<div class="modal" id="menu-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>江湖選單</h3>
-      <button class="icon-btn" id="menu-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn" id="menu-duel">⚔️ 江湖對決</button>
-        <button class="btn secondary" id="menu-report">📜 生涯報告</button>
-        <button class="btn secondary" id="menu-timeline">📖 事件時間線</button>
-        <button class="btn secondary" id="menu-card">📋 武林卡 / QR</button>
-        <button class="btn secondary" id="menu-sound">🔊 音效開關</button>
-        <button class="btn secondary" id="menu-music">🎵 音樂開關</button>
-        <button class="btn secondary" id="menu-restart">🔄 重新開始</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 對決彈窗 -->
-<div class="modal" id="duel-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>⚔️ 江湖對決</h3>
-      <button class="icon-btn" id="duel-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="duel-section">
-        <div class="duel-controls">
-          <select id="opponent-type">
-            <option value="ai">隨機 AI 高手</option>
-            <option value="player">另一位玩家嘅卡</option>
-            <option value="qr">掃描 QR Code</option>
-            <option value="legacy">歷代武林卡</option>
-          </select>
-          <input type="text" id="opponent-name" placeholder="對手稱號（可留空）" style="display:none;">
-          <textarea id="opponent-card" placeholder="貼上對手嘅武俠卡 JSON" style="display:none;min-height:70px;font-family:monospace;font-size:12px;"></textarea>
-          <button class="btn" id="fight-btn">開打</button>
-        </div>
-        <div id="scanner-panel" style="display:none;">
-          <video id="scanner-video" playsinline></video>
-          <div id="scanner-status">準備掃描……</div>
-          <button class="btn secondary" id="stop-scan-btn" style="margin-top:8px;">停止掃描</button>
-        </div>
-        <div id="legacy-panel" style="display:none;">
-          <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">歷代武林卡</div>
-          <div id="legacy-list"></div>
-          <div style="display:flex;gap:8px;margin-top:8px;">
-            <button class="btn secondary" id="export-legacy-btn" style="flex:1;">匯出</button>
-            <button class="btn secondary" id="import-legacy-btn" style="flex:1;">匯入</button>
+  <!-- 覆蓋層全部放喺 #app 入面 -->
+  <div class="overlay" id="setup-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>踏入江湖</h3><button class="icon-btn" id="setup-close">✕</button></div>
+      <div class="sheet-body">
+        <div id="setup">
+          <label>DeepSeek API Key</label>
+          <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
+          <label>角色姓名</label>
+          <input type="text" id="char-name" placeholder="無名">
+          <label>初始門派 / 身份</label>
+          <input type="text" id="char-origin" placeholder="江湖散人">
+          <label>遊戲模式</label>
+          <select id="game-mode"><option value="normal">正常模式（全隨機）</option><option value="daily">每日挑戰</option></select>
+          <button class="btn" id="start-btn">踏入江湖</button>
+          <button class="btn secondary" id="resume-btn" style="display:none;">繼續上次江湖</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn secondary" id="export-save-btn" style="flex:1;">匯出存檔</button>
+            <button class="btn secondary" id="import-save-btn" style="flex:1;">匯入存檔</button>
           </div>
-          <textarea id="legacy-transfer" placeholder="匯出／匯入 JSON" style="display:none;min-height:70px;margin-top:8px;font-family:monospace;font-size:12px;"></textarea>
+          <input type="file" id="import-file" accept="application/json" style="display:none;">
         </div>
-        <div id="duel-stage">
-          <div class="clash-line" id="clash-line"></div>
-          <div class="impact" id="impact">⚔</div>
-          <div class="fighter" id="fighter-a">
-            <div class="avatar">🥷</div>
-            <div class="fname" id="fname-a">你</div>
-            <div class="fskills" id="fskills-a"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="status-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>角色狀態</h3><button class="icon-btn" id="status-close">✕</button></div>
+      <div class="sheet-body">
+        <div id="stats"></div>
+        <div style="margin-top:12px;">
+          <div style="color:var(--muted);font-size:12px;margin-bottom:6px;">武學技能</div>
+          <div id="skills-list"><span style="color:var(--muted);font-size:12px;">尚未領悟</span></div>
+        </div>
+        <div id="destiny-panel"><span>命格暗示：</span><span class="hint" id="destiny-hint">尚未顯現</span></div>
+        <div id="season-panel"><span>季節：</span><span class="season" id="season-text">春</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="menu-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>江湖選單</h3><button class="icon-btn" id="menu-close">✕</button></div>
+      <div class="sheet-body">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn" id="menu-duel">⚔️ 江湖對決</button>
+          <button class="btn secondary" id="menu-report">📜 生涯報告</button>
+          <button class="btn secondary" id="menu-timeline">📖 事件時間線</button>
+          <button class="btn secondary" id="menu-card">📋 武林卡 / QR</button>
+          <button class="btn secondary" id="menu-sound">🔊 音效開關</button>
+          <button class="btn secondary" id="menu-music">🎵 音樂開關</button>
+          <button class="btn secondary" id="menu-restart">🔄 重新開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="duel-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>⚔️ 江湖對決</h3><button class="icon-btn" id="duel-close">✕</button></div>
+      <div class="sheet-body">
+        <div id="duel-section">
+          <div class="duel-controls">
+            <select id="opponent-type">
+              <option value="ai">隨機 AI 高手</option>
+              <option value="player">另一位玩家嘅卡</option>
+              <option value="qr">掃描 QR Code</option>
+              <option value="legacy">歷代武林卡</option>
+            </select>
+            <input type="text" id="opponent-name" placeholder="對手稱號" style="display:none;">
+            <textarea id="opponent-card" placeholder="貼上對手嘅武俠卡 JSON" style="display:none;min-height:70px;font-family:monospace;font-size:12px;"></textarea>
+            <button class="btn" id="fight-btn">開打</button>
           </div>
-          <div class="fighter" id="fighter-b">
-            <div class="avatar">🥷</div>
-            <div class="fname" id="fname-b">對手</div>
-            <div class="fskills" id="fskills-b"></div>
+          <div id="scanner-panel" style="display:none;">
+            <video id="scanner-video" playsinline></video>
+            <div id="scanner-status">準備掃描……</div>
+            <button class="btn secondary" id="stop-scan-btn" style="margin-top:8px;">停止掃描</button>
+          </div>
+          <div id="legacy-panel" style="display:none;">
+            <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">歷代武林卡</div>
+            <div id="legacy-list"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn secondary" id="export-legacy-btn" style="flex:1;">匯出</button>
+              <button class="btn secondary" id="import-legacy-btn" style="flex:1;">匯入</button>
+            </div>
+            <textarea id="legacy-transfer" placeholder="匯出／匯入 JSON" style="display:none;min-height:70px;margin-top:8px;font-family:monospace;font-size:12px;"></textarea>
+          </div>
+          <div id="duel-stage">
+            <div class="clash-line" id="clash-line"></div>
+            <div class="impact" id="impact">⚔</div>
+            <div class="fighter" id="fighter-a"><div class="avatar">🥷</div><div class="fname" id="fname-a">你</div><div class="fskills" id="fskills-a"></div></div>
+            <div class="fighter" id="fighter-b"><div class="avatar">🥷</div><div class="fname" id="fname-b">對手</div><div class="fskills" id="fskills-b"></div></div>
+          </div>
+          <div id="duel-text"></div>
+          <div id="duel-history" class="card-list"></div>
+          <div id="replay-panel" style="display:none;">
+            <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">對決回放</div>
+            <div id="replay-content"></div>
           </div>
         </div>
-        <div id="duel-text"></div>
-        <div id="duel-history" class="card-list"></div>
-        <div id="replay-panel" style="display:none;">
-          <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">對決回放</div>
-          <div id="replay-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="report-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>📜 生涯報告</h3><button class="icon-btn" id="report-close">✕</button></div>
+      <div class="sheet-body">
+        <div class="grade" id="grade"></div>
+        <pre id="report-text"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="timeline-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>📖 事件時間線</h3><button class="icon-btn" id="timeline-close">✕</button></div>
+      <div class="sheet-body"><div id="timeline-content"></div></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="card-overlay">
+    <div class="sheet">
+      <div class="sheet-header"><h3>📋 武林卡</h3><button class="icon-btn" id="card-close">✕</button></div>
+      <div class="sheet-body">
+        <textarea id="card-json" readonly style="width:100%;min-height:100px;background:#0f0b08;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn secondary" id="copy-card-btn" style="flex:1;">複製卡 JSON</button>
+          <button class="btn" id="gen-qr-btn" style="flex:1;">生成 QR Code</button>
         </div>
+        <div id="qr-canvas-wrap"><canvas id="qr-canvas"></canvas></div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- 報告彈窗 -->
-<div class="modal" id="report-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>📜 生涯報告</h3>
-      <button class="icon-btn" id="report-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="grade" id="grade"></div>
-      <pre id="report-text"></pre>
-    </div>
-  </div>
-</div>
-
-<!-- 時間線彈窗 -->
-<div class="modal" id="timeline-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>📖 事件時間線</h3>
-      <button class="icon-btn" id="timeline-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="timeline-content"></div>
-    </div>
-  </div>
-</div>
-
-<!-- 武林卡彈窗 -->
-<div class="modal" id="card-modal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3>📋 武林卡</h3>
-      <button class="icon-btn" id="card-close">✕</button>
-    </div>
-    <div class="modal-body">
-      <textarea id="card-json" readonly style="width:100%;min-height:100px;background:#0f0b08;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn secondary" id="copy-card-btn" style="flex:1;">複製卡 JSON</button>
-        <button class="btn" id="gen-qr-btn" style="flex:1;">生成 QR Code</button>
-      </div>
-      <div id="qr-canvas-wrap"><canvas id="qr-canvas"></canvas></div>
     </div>
   </div>
 </div>
@@ -551,7 +533,6 @@ const DESTINY_EVENTS={
   "蜚廉星帶謗":["謠言中傷","名譽受損","被人誤解","澄清事實","眾口鑠金"],
   "華蓋星帶隱":["隱居念頭","山林召喚","閉關修煉","與世隔絕","華蓋罩頂"]
 };
-
 const DESTINY_CLASH={
   "天煞孤星":["桃花劫","紅鸞星帶情"],"桃花劫":["天煞孤星","孤辰星帶獨"],
   "短命鬼":["天梁星帶壽","天同星帶福"],"將星轉世":["文曲星轉世","文昌星帶名"],
@@ -561,7 +542,6 @@ const DESTINY_CLASH={
   "地空星帶虛":["祿存星帶財"],"地劫星帶險":["福緣深厚"],"破碎星帶損":["福緣深厚"],
   "蜚廉星帶謗":["天魁星帶貴"],"孤辰星帶獨":["紅鸞星帶情"],"寡宿星帶寂":["天喜星帶喜"]
 };
-
 const DESTINY_ENDINGS={
   "天煞孤星":"孤獨終老","福緣深厚":"善終","桃花劫":"情劫難逃","將星轉世":"戰死沙場",
   "短命鬼":"英年早逝","貴人命":"貴人善終","剋師命":"師門覆滅","武曲星下凡":"一代宗師",
@@ -574,7 +554,6 @@ const DESTINY_ENDINGS={
   "孤辰星帶獨":"孤獨終老","寡宿星帶寂":"寂寞而終","破碎星帶損":"支離破碎","蜚廉星帶謗":"含冤莫白",
   "華蓋星帶隱":"歸隱山林"
 };
-
 const SEASONS=["春","夏","秋","冬"];
 const SEASON_EVENT_BIAS={
   春:{奇遇:1.4,人情:1.2,江湖:1.0,門派:1.0,朝廷:0.9,秘境:1.1,市井:1.1,自然:1.0},
@@ -582,7 +561,6 @@ const SEASON_EVENT_BIAS={
   秋:{門派:1.3,江湖:1.1,朝廷:1.1,秘境:1.0,奇遇:1.0,市井:1.1,自然:0.9,人情:1.0},
   冬:{自然:1.4,秘境:1.2,江湖:0.9,門派:0.9,朝廷:0.8,奇遇:0.9,市井:0.8,人情:0.9}
 };
-
 const EVENT_CATS={
   "江湖":["商隊劫案","鏢局失鏢","江湖追殺令","渡口風波","碼頭械鬥","賭坊風雲","茶館說書","夜市偶遇","街頭賣藝","橋頭乞丐","酒館醉漢","客棧掌櫃"],
   "門派":["武林大會","門派內鬥","少林封山","華山論劍","嵩山訪僧","終南隱居","蜀中唐門","江南霹靂堂","鹽幫爭利","幫派火併"],
@@ -593,11 +571,8 @@ const EVENT_CATS={
   "自然":["雪山迷途","沙漠商旅","山林隱士","溪畔垂釣","竹林迷陣","溫泉療傷","海盜來襲","船難漂流","孤島求生","沼澤瘴氣"],
   "人情":["舊友重逢","仇家追蹤","鏢師託孤","藥王谷求醫","乞丐幫密語","戲班子暗號","青樓情報","書院辯論","棋局悟道","畫舫夜宴"]
 };
-
 const VARIABLE_POOL=["天氣突變","心情起伏","舊傷發作","貴人相助","小人暗算","巧合機緣","夢中啟示","直覺敏銳","耳鳴警示","腳步聲異常","風向轉變","氣味異常","光影錯覺","時間感扭曲","記憶閃回","似曾相識","莫名信任","無端猜忌","手氣正順","運勢低迷","血氣上湧","靈光一閃","心神不寧","胸口發悶","脊背發涼","掌心出汗","眼皮跳動","耳根發熱"];
-
 const DESTINY_POOL=["天煞孤星","福緣深厚","桃花劫","將星轉世","短命鬼","貴人命","剋師命","武曲星下凡","文曲星轉世","紫微星照命","七殺星入命","破軍星當頭","貪狼星纏身","巨門星口舌","祿存星帶財","天機星帶智","天梁星帶壽","天同星帶福","太陰星帶陰","太陽星帶光","火星帶急","鈴星帶驚","地空星帶虛","地劫星帶險","左輔星帶助","右弼星帶緣","文昌星帶名","文曲星帶才","天魁星帶貴","天鉞星帶威","紅鸞星帶情","天喜星帶喜","孤辰星帶獨","寡宿星帶寂","破碎星帶損","蜚廉星帶謗","華蓋星帶隱"];
-
 const ERA_POOL=[
   {名:"魔教當道",描述:"魔教勢力如日中天，正派門派各自為政。",權重:{江湖:1.4,門派:0.8,朝廷:0.6,秘境:1.0,奇聞:1.2,市井:0.9,自然:1.0,人情:1.0}},
   {名:"朝廷腐敗",描述:"官逼民反，江湖義士四起。",權重:{江湖:1.3,門派:0.9,朝廷:1.5,秘境:0.8,奇聞:1.0,市井:1.2,自然:0.9,人情:1.0}},
@@ -606,7 +581,6 @@ const ERA_POOL=[
   {名:"隱世門派復出",描述:"失傳已久的門派重出江湖。",權重:{江湖:1.0,門派:1.4,朝廷:0.6,秘境:1.5,奇聞:1.3,市井:0.8,自然:1.1,人情:1.0}},
   {名:"天災頻仍",描述:"旱澇蝗震，民不聊生。",權重:{江湖:1.1,門派:0.8,朝廷:0.9,秘境:0.8,奇聞:1.4,市井:1.3,自然:1.6,人情:1.2}}
 ];
-
 const SPECIAL_ENDINGS=[
   {名:"頓悟飛升",機率:0.01},{名:"被仇家暗殺",機率:0.05},{名:"歸隱山林",機率:0.08},
   {名:"開宗立派",機率:0.04},{名:"走火入魔",機率:0.04},{名:"武林盟主",機率:0.02},
@@ -637,7 +611,6 @@ const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職�
 21. 季節：根據當前季節，事件描述要符合季節特徵（春天多花、夏天多雨、秋天多葉、冬天多雪）。
 22. 回憶錄：系統會提供角色早年回憶錄摘要，你要連貫地參考，唔好重複已發生嘅大事。
 23. 命格專屬事件：如果系統指定嘅選項中有命格專屬事件，優先使用。`;
-
 const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡數據（包括隱藏技能、變數、命格），模擬一場公平而精彩的對決。
 規則：
 1. 綜合評估雙方屬性、境界、聲望、物品、健康、年齡、事件經歷、技能、變數、命格。
@@ -648,42 +621,16 @@ const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡
 6. 輸出繁體中文戰報，300字內，武俠風格，要有畫面感。
 7. 只輸出合法JSON：{"勝者":"甲/乙/平手","戰報":"...","關鍵轉折":"...","回合":["第1回合描述","第2回合描述","第3回合描述"]}`;
 
-let state=null;
-let apiKey="";
-let busy=false;
-let myCard=null;
-let duelHistory=[];
-let qrScanner=null;
-let scannedOpponent=null;
-let scanning=false;
-let pendingInput="";
+let state=null,apiKey="",busy=false,myCard=null,duelHistory=[],qrScanner=null,scannedOpponent=null,scanning=false,pendingInput="";
 let soundEnabled=localStorage.getItem(LS_SOUND)!=="off";
 let musicEnabled=localStorage.getItem(LS_MUSIC)!=="off";
 let timeOfDay=0;
-
 const $=id=>document.getElementById(id);
 
-/* ===== 音效 + 音樂 ===== */
-let audioCtx=null;
-let musicNodes=[];
-let musicTimer=null;
-let currentTrack=null;
-
-function ensureAudio(){
-  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
-  return audioCtx;
-}
-function playTone(freq,duration,type="sine",volume=0.08){
-  if(!soundEnabled)return;
-  const ctx=ensureAudio();if(!ctx)return;
-  const osc=ctx.createOscillator();const gain=ctx.createGain();
-  osc.type=type;osc.frequency.value=freq;
-  gain.gain.setValueAtTime(volume,ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
-  osc.connect(gain);gain.connect(ctx.destination);
-  osc.start();osc.stop(ctx.currentTime+duration);
-}
+/* 音效 + 音樂 */
+let audioCtx=null,musicNodes=[],musicTimer=null,currentTrack=null;
+function ensureAudio(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+function playTone(freq,duration,type="sine",volume=0.08){if(!soundEnabled)return;const ctx=ensureAudio();if(!ctx)return;const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(volume,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);}
 const SFX={
   click:()=>playTone(440,0.08,"square",0.04),
   action:()=>{playTone(523,0.1,"sine",0.06);setTimeout(()=>playTone(659,0.12,"sine",0.05),80);},
@@ -693,20 +640,15 @@ const SFX={
   skill:()=>{playTone(880,0.1,"triangle",0.05);setTimeout(()=>playTone(1100,0.15,"triangle",0.05),80);},
   error:()=>playTone(150,0.3,"sawtooth",0.06)
 };
-
 const MUSIC_TRACKS={
-  spring:{name:"春風",notes:[261.63,293.66,329.63,392.00,440.00],tempo:600,type:"sine",vol:0.04},
-  summer:{name:"夏雨",notes:[293.66,329.63,369.99,440.00,493.88],tempo:500,type:"triangle",vol:0.04},
-  autumn:{name:"秋葉",notes:[220.00,261.63,293.66,329.63,392.00],tempo:700,type:"sine",vol:0.04},
-  winter:{name:"冬雪",notes:[196.00,220.00,261.63,293.66,329.63],tempo:800,type:"sine",vol:0.035},
-  night:{name:"夜行",notes:[174.61,196.00,220.00,261.63,293.66],tempo:900,type:"sine",vol:0.03},
-  duel:{name:"對決",notes:[220.00,261.63,329.63,392.00,523.25],tempo:300,type:"sawtooth",vol:0.035}
+  spring:{notes:[261.63,293.66,329.63,392.00,440.00],tempo:600,type:"sine",vol:0.04},
+  summer:{notes:[293.66,329.63,369.99,440.00,493.88],tempo:500,type:"triangle",vol:0.04},
+  autumn:{notes:[220.00,261.63,293.66,329.63,392.00],tempo:700,type:"sine",vol:0.04},
+  winter:{notes:[196.00,220.00,261.63,293.66,329.63],tempo:800,type:"sine",vol:0.035},
+  night:{notes:[174.61,196.00,220.00,261.63,293.66],tempo:900,type:"sine",vol:0.03},
+  duel:{notes:[220.00,261.63,329.63,392.00,523.25],tempo:300,type:"sawtooth",vol:0.035}
 };
-function stopMusic(){
-  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
-  musicNodes.forEach(n=>{try{n.stop();}catch(e){}});
-  musicNodes=[];currentTrack=null;
-}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}musicNodes.forEach(n=>{try{n.stop();}catch(e){}});musicNodes=[];currentTrack=null;}
 function startMusic(trackKey){
   if(!musicEnabled)return;
   if(currentTrack===trackKey&&musicTimer)return;
@@ -736,8 +678,6 @@ function updateMusicForContext(){
   const seasonMap={春:"spring",夏:"summer",秋:"autumn",冬:"winter"};
   startMusic(seasonMap[state?state.季節:"春"]||"spring");
 }
-
-/* ===== 日夜 ===== */
 function updateTimeOfDay(){
   const phases=["","dawn","","night"];
   document.body.classList.remove("dawn","dusk","night");
@@ -746,7 +686,6 @@ function updateTimeOfDay(){
   updateMusicForContext();
 }
 function advanceTimeOfDay(){timeOfDay++;updateTimeOfDay();}
-
 function updateSeasonParticles(){
   const el=$("season-particles");el.innerHTML="";
   const season=state?state.季節:"春";
@@ -773,37 +712,28 @@ function updateSeasonParticles(){
   }
 })();
 
-/* ===== 彈窗控制 ===== */
-function openModal(id){
-  const m=$(id);
-  m.classList.add("open");
-  // 強制重排，確保 iPhone 計算正確
-  requestAnimationFrame(()=>{m.style.display="flex";});
-}
-function closeModal(id){
-  const m=$(id);
-  m.classList.remove("open");
-  m.style.display="none";
-}
+/* ===== 覆蓋層控制 ===== */
+function openOverlay(id){$(id).classList.add("open");}
+function closeOverlay(id){$(id).classList.remove("open");}
 
-$("btn-status").addEventListener("click",()=>{renderStatusModal();openModal("status-modal");SFX.click();});
-$("status-close").addEventListener("click",()=>closeModal("status-modal"));
-$("btn-menu").addEventListener("click",()=>{openModal("menu-modal");SFX.click();});
-$("menu-close").addEventListener("click",()=>closeModal("menu-modal"));
-$("setup-close").addEventListener("click",()=>closeModal("setup-modal"));
-$("duel-close").addEventListener("click",()=>{stopScan();closeModal("duel-modal");updateMusicForContext();});
-$("report-close").addEventListener("click",()=>closeModal("report-modal"));
-$("timeline-close").addEventListener("click",()=>closeModal("timeline-modal"));
-$("card-close").addEventListener("click",()=>closeModal("card-modal"));
+$("btn-status").addEventListener("click",()=>{renderStatusModal();openOverlay("status-overlay");SFX.click();});
+$("status-close").addEventListener("click",()=>closeOverlay("status-overlay"));
+$("btn-menu").addEventListener("click",()=>{openOverlay("menu-overlay");SFX.click();});
+$("menu-close").addEventListener("click",()=>closeOverlay("menu-overlay"));
+$("setup-close").addEventListener("click",()=>closeOverlay("setup-overlay"));
+$("duel-close").addEventListener("click",()=>{stopScan();closeOverlay("duel-overlay");updateMusicForContext();});
+$("report-close").addEventListener("click",()=>closeOverlay("report-overlay"));
+$("timeline-close").addEventListener("click",()=>closeOverlay("timeline-overlay"));
+$("card-close").addEventListener("click",()=>closeOverlay("card-overlay"));
 
-document.querySelectorAll(".modal").forEach(m=>{
-  m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);});
+document.querySelectorAll(".overlay").forEach(o=>{
+  o.addEventListener("click",e=>{if(e.target===o)closeOverlay(o.id);});
 });
 
-$("menu-duel").addEventListener("click",()=>{closeModal("menu-modal");openModal("duel-modal");renderDuelHistory();updateMusicForContext();});
-$("menu-report").addEventListener("click",()=>{closeModal("menu-modal");openModal("report-modal");});
-$("menu-timeline").addEventListener("click",()=>{closeModal("menu-modal");openModal("timeline-modal");});
-$("menu-card").addEventListener("click",()=>{closeModal("menu-modal");openModal("card-modal");});
+$("menu-duel").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("duel-overlay");renderDuelHistory();updateMusicForContext();});
+$("menu-report").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("report-overlay");});
+$("menu-timeline").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("timeline-overlay");});
+$("menu-card").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("card-overlay");});
 $("menu-sound").addEventListener("click",toggleSound);
 $("menu-music").addEventListener("click",toggleMusic);
 $("menu-restart").addEventListener("click",()=>{if(confirm("確定重新開始？")){localStorage.removeItem(LS_SAVE);location.reload();}});
@@ -822,20 +752,6 @@ function toggleMusic(){
   if(musicEnabled){ensureAudio();updateMusicForContext();}else stopMusic();
 }
 
-/* ===== iPhone visualViewport 修正 ===== */
-function fixViewport(){
-  const vv=window.visualViewport;
-  if(!vv)return;
-  const modalContents=document.querySelectorAll(".modal-content");
-  modalContents.forEach(mc=>{
-    mc.style.maxHeight=Math.min(vv.height*0.85,vv.height-60)+"px";
-  });
-}
-if(window.visualViewport){
-  window.visualViewport.addEventListener("resize",fixViewport);
-  window.visualViewport.addEventListener("scroll",fixViewport);
-}
-
 /* ===== 初始化 ===== */
 window.addEventListener("load",()=>{
   const saved=localStorage.getItem(LS_KEY);
@@ -845,8 +761,7 @@ window.addEventListener("load",()=>{
   $("menu-music").textContent=musicEnabled?"🎵 音樂開關（開）":"🔇 音樂開關（關）";
   $("music-bars").classList.toggle("paused",!musicEnabled);
   updateSeasonParticles();
-  openModal("setup-modal");
-  fixViewport();
+  openOverlay("setup-overlay");
 });
 
 $("start-btn").addEventListener("click",startGame);
@@ -905,7 +820,7 @@ function startGame(){
     季節:"春",季節計數:0,回憶錄:"",回合數:0,事件記錄:[],seed:seed
   };
 
-  closeModal("setup-modal");
+  closeOverlay("setup-overlay");
   $("top-title").textContent=`${name} · ${state.角色.境界}`;
   updateSeasonParticles();updateMusicForContext();
   addStoryEntry({
@@ -932,7 +847,7 @@ function resumeGame(){
     apiKey=$("api-key").value.trim()||localStorage.getItem(LS_KEY)||"";
     if(!apiKey){alert("請填入 API Key");return;}
     localStorage.setItem(LS_KEY,apiKey);
-    closeModal("setup-modal");
+    closeOverlay("setup-overlay");
     $("top-title").textContent=`${state.角色.姓名} · ${state.角色.境界}`;
     updateSeasonParticles();updateMusicForContext();
     $("story").innerHTML="";
@@ -964,7 +879,7 @@ function importSave(e){
       state=data;
       apiKey=$("api-key").value.trim()||localStorage.getItem(LS_KEY)||"";
       if(apiKey)localStorage.setItem(LS_KEY,apiKey);
-      closeModal("setup-modal");
+      closeOverlay("setup-overlay");
       $("top-title").textContent=`${state.角色.姓名} · ${state.角色.境界}`;
       updateSeasonParticles();updateMusicForContext();
       $("story").innerHTML="";
@@ -992,15 +907,12 @@ function renderStatusModal(){
   $("stats").innerHTML=items.map(([k,v,danger])=>
     `<div class="stat-item ${danger?"danger":""}"><span class="k">${k}</span><span class="v">${v}</span></div>`
   ).join("");
-
   const sl=$("skills-list");
   if(!s.技能||!s.技能.length){sl.innerHTML=`<span style="color:var(--muted);font-size:12px;">尚未領悟</span>`;}
   else{sl.innerHTML=s.技能.map(sk=>`<span class="skill-chip">${escapeHtml(sk.名稱)}</span>`).join("");}
-
   const dh=$("destiny-hint");
   if(!s.命格暗示||!s.命格暗示.length){dh.textContent="尚未顯現";}
   else{dh.textContent=s.命格暗示.slice(-3).join("；")+(s.命格覺醒?"（命格已覺醒）":"");}
-
   $("season-text").textContent=s.季節+"（第 "+(Math.floor(s.季節計數/4)+1)+" 年）";
 }
 
@@ -1029,8 +941,7 @@ function typeStoryText(el,text){
     let i=0;typingSkip=true;
     const timer=setInterval(()=>{
       if(i>=text.length||typingSkip===false){el.textContent=text;clearInterval(timer);typingSkip=false;resolve();return;}
-      el.textContent+=text[i++];
-      $("story").scrollTop=$("story").scrollHeight;
+      el.textContent+=text[i++];$("story").scrollTop=$("story").scrollHeight;
     },22);
   });
 }
@@ -1079,7 +990,6 @@ async function sendAction(){
   busy=true;pendingInput=input;
   $("send-btn").disabled=true;$("loading").style.display="block";$("player-input").value="";
   SFX.action();
-
   try{
     const ev=pickEventByWeight();
     const varHint=pickRandom(VARIABLE_POOL,2);
@@ -1145,7 +1055,6 @@ async function callDeepSeekWithRetry(playerInput,eventChoices,variableHint,event
 async function callDeepSeek(playerInput,eventChoices,variableHint,eventCat,dice){
   const compact=buildCompactState();
   const userPrompt=`當前角色狀態（精簡）：\n${JSON.stringify(compact)}\n\n玩家輸入：${playerInput}\n\n事件類別：${eventCat}\n事件類型選項（必須揀1個）：${JSON.stringify(eventChoices)}\n隱藏變數提示：${JSON.stringify(variableHint)}\n隱藏骰子結果（影響強度，唔好直接講出）：${dice.名}（係數${dice.係數}）\n當前季節：${state.季節}\n\n請嚴格輸出以下JSON格式（不要markdown代碼塊標記）：\n{\n  "判定": "成功/失敗/部分成功",\n  "敘事": "200字內武俠風格敘事",\n  "屬性變化": {"內力": 2},\n  "聲望變化": {"正派": 1, "邪派": 0, "中立": 0},\n  "銀兩變化": 0,\n  "觸發事件": {"類型": "從指定選項揀1個", "描述": "事件描述", "影響": "影響說明"},\n  "健康變化": -3,\n  "疲勞變化": 10,\n  "年齡推進": 0.5,\n  "新境界": "境界名（可留空）",\n  "物品變化": {"獲得": [], "失去": []},\n  "新技能": {"名稱": "技能名", "描述": "技能描述"} 或 null,\n  "變數": "隱藏變數描述" 或 null,\n  "命格暗示": "隱晦暗示" 或 null,\n  "江湖大勢變化": {"正派勢力": 1, "邪派勢力": 0, "朝廷控制": 0, "天災指數": 0} 或 null,\n  "人物互動": {"人物": "姓名", "關係": "師徒/仇敵/情人/友人/陌生人", "變化": "描述"} 或 null,\n  "地圖變動": "描述" 或 null,\n  "下回合提示": ["選項1", "選項2", "選項3"],\n  "結局": null\n}`;
-
   const res=await fetch(API_URL,{
     method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
     body:JSON.stringify({
@@ -1170,89 +1079,28 @@ function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
 async function applyResult(playerInput,r,eventCat,dice){
   const s=state;s.回合數++;
   const deltaLines=[];let clamped=false;const diceMul=dice?dice.係數:1;
-
-  if(r.屬性變化){
-    for(const [k,v] of Object.entries(r.屬性變化)){
-      if(s.屬性[k]===undefined)continue;
-      let nv=Number(v)*diceMul;
-      if(Math.abs(nv)>HARD_LIMITS.屬性單次上限){nv=Math.sign(nv)*HARD_LIMITS.屬性單次上限;clamped=true;}
-      s.屬性[k]=clamp(s.屬性[k]+nv,0,100);
-      deltaLines.push(`${k} ${nv>0?"+":""}${Math.round(nv)}`);
-    }
-  }
-  if(r.聲望變化){
-    for(const [k,v] of Object.entries(r.聲望變化)){
-      if(s.聲望[k]===undefined)continue;
-      let nv=Number(v);
-      if(Math.abs(nv)>HARD_LIMITS.聲望單次上限){nv=Math.sign(nv)*HARD_LIMITS.聲望單次上限;clamped=true;}
-      s.聲望[k]=clamp(s.聲望[k]+nv,-100,100);
-    }
-  }
+  if(r.屬性變化){for(const [k,v] of Object.entries(r.屬性變化)){if(s.屬性[k]===undefined)continue;let nv=Number(v)*diceMul;if(Math.abs(nv)>HARD_LIMITS.屬性單次上限){nv=Math.sign(nv)*HARD_LIMITS.屬性單次上限;clamped=true;}s.屬性[k]=clamp(s.屬性[k]+nv,0,100);deltaLines.push(`${k} ${nv>0?"+":""}${Math.round(nv)}`);}}
+  if(r.聲望變化){for(const [k,v] of Object.entries(r.聲望變化)){if(s.聲望[k]===undefined)continue;let nv=Number(v);if(Math.abs(nv)>HARD_LIMITS.聲望單次上限){nv=Math.sign(nv)*HARD_LIMITS.聲望單次上限;clamped=true;}s.聲望[k]=clamp(s.聲望[k]+nv,-100,100);}}
   if(typeof r.銀兩變化==="number")s.銀兩=Math.max(0,s.銀兩+r.銀兩變化);
-  if(typeof r.健康變化==="number"){
-    let nv=r.健康變化*diceMul;
-    if(Math.abs(nv)>HARD_LIMITS.健康單次上限){nv=Math.sign(nv)*HARD_LIMITS.健康單次上限;clamped=true;}
-    s.健康=clamp(s.健康+nv,0,100);
-  }
-  if(typeof r.疲勞變化==="number"){
-    let nv=clamp(r.疲勞變化,HARD_LIMITS.疲勞單次下限,HARD_LIMITS.疲勞單次上限);
-    s.疲勞=clamp(s.疲勞+nv,0,100);
-  }
-  if(typeof r.年齡推進==="number"){
-    let nv=clamp(r.年齡推進,HARD_LIMITS.年齡推進下限,HARD_LIMITS.年齡推進上限);
-    s.角色.年齡=Math.round((s.角色.年齡+nv)*10)/10;
-  }
+  if(typeof r.健康變化==="number"){let nv=r.健康變化*diceMul;if(Math.abs(nv)>HARD_LIMITS.健康單次上限){nv=Math.sign(nv)*HARD_LIMITS.健康單次上限;clamped=true;}s.健康=clamp(s.健康+nv,0,100);}
+  if(typeof r.疲勞變化==="number"){let nv=clamp(r.疲勞變化,HARD_LIMITS.疲勞單次下限,HARD_LIMITS.疲勞單次上限);s.疲勞=clamp(s.疲勞+nv,0,100);}
+  if(typeof r.年齡推進==="number"){let nv=clamp(r.年齡推進,HARD_LIMITS.年齡推進下限,HARD_LIMITS.年齡推進上限);s.角色.年齡=Math.round((s.角色.年齡+nv)*10)/10;}
   if(r.新境界&&r.新境界!=="無"&&r.新境界!=="")s.角色.境界=r.新境界;
-
-  if(r.物品變化){
-    (r.物品變化.獲得||[]).forEach(it=>{if(!s.物品.includes(it))s.物品.push(it);});
-    (r.物品變化.失去||[]).forEach(it=>{const idx=s.物品.indexOf(it);if(idx>=0)s.物品.splice(idx,1);});
-  }
-  if(r.新技能&&r.新技能.名稱&&s.技能.length<6){
-    s.技能.push({名稱:r.新技能.名稱,描述:r.新技能.描述||""});
-    SFX.skill();
-    deltaLines.push(`領悟技能「${r.新技能.名稱}」`);
-  }
+  if(r.物品變化){(r.物品變化.獲得||[]).forEach(it=>{if(!s.物品.includes(it))s.物品.push(it);});(r.物品變化.失去||[]).forEach(it=>{const idx=s.物品.indexOf(it);if(idx>=0)s.物品.splice(idx,1);});}
+  if(r.新技能&&r.新技能.名稱&&s.技能.length<6){s.技能.push({名稱:r.新技能.名稱,描述:r.新技能.描述||""});SFX.skill();deltaLines.push(`領悟技能「${r.新技能.名稱}」`);}
   if(r.變數)s.變數.push({年齡:s.角色.年齡,描述:r.變數});
   if(r.命格暗示)s.命格暗示.push(r.命格暗示);
-  if(r.江湖大勢變化){
-    for(const [k,v] of Object.entries(r.江湖大勢變化)){
-      if(s.江湖大勢[k]===undefined)continue;
-      s.江湖大勢[k]=clamp(s.江湖大勢[k]+Number(v),0,100);
-    }
-  }
-  if(r.人物互動&&r.人物互動.人物){
-    const p=r.人物互動.人物;
-    if(!s.人物關係[p])s.人物關係[p]={關係:r.人物互動.關係||"陌生人",描述:""};
-    else s.人物關係[p].關係=r.人物互動.關係||s.人物關係[p].關係;
-    s.人物關係[p].描述=r.人物互動.變化||"";
-  }
+  if(r.江湖大勢變化){for(const [k,v] of Object.entries(r.江湖大勢變化)){if(s.江湖大勢[k]===undefined)continue;s.江湖大勢[k]=clamp(s.江湖大勢[k]+Number(v),0,100);}}
+  if(r.人物互動&&r.人物互動.人物){const p=r.人物互動.人物;if(!s.人物關係[p])s.人物關係[p]={關係:r.人物互動.關係||"陌生人",描述:""};else s.人物關係[p].關係=r.人物互動.關係||s.人物關係[p].關係;s.人物關係[p].描述=r.人物互動.變化||"";}
   if(r.地圖變動)s.地圖.變動=r.地圖變動;
-
   s.季節計數++;s.季節=SEASONS[s.季節計數%4];
-  updateSeasonParticles();
-  advanceTimeOfDay();
-
-  if(!s.命格覺醒){
-    const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;
-    if(s.角色.年齡>=40||avg>60){s.命格覺醒=true;deltaLines.push("命格覺醒！");}
-  }
-
-  if(r.觸發事件&&r.觸發事件.描述){
-    s.事件記錄.push({年齡:s.角色.年齡,類型:r.觸發事件.類型||"未知",描述:r.觸發事件.描述});
-  }
-
+  updateSeasonParticles();advanceTimeOfDay();
+  if(!s.命格覺醒){const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;if(s.角色.年齡>=40||avg>60){s.命格覺醒=true;deltaLines.push("命格覺醒！");}}
+  if(r.觸發事件&&r.觸發事件.描述){s.事件記錄.push({年齡:s.角色.年齡,類型:r.觸發事件.類型||"未知",描述:r.觸發事件.描述});}
   $("top-title").textContent=`${s.角色.姓名} · ${s.角色.境界}`;
-  addStoryEntry({
-    age:s.角色.年齡,player:playerInput,
-    result:`【${r.判定||"結果"}】${r.敘事||""}`,
-    event:r.觸發事件&&r.觸發事件.描述?`（${r.觸發事件.類型||"事件"}）${r.觸發事件.描述}`:"",
-    delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")
-  });
-
+  addStoryEntry({age:s.角色.年齡,player:playerInput,result:`【${r.判定||"結果"}】${r.敘事||""}`,event:r.觸發事件&&r.觸發事件.描述?`（${r.觸發事件.類型||"事件"}）${r.觸發事件.描述}`:"",delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")});
   if(Array.isArray(r.下回合提示)&&r.下回合提示.length)setHints(r.下回合提示.slice(0,4));
   else setHints(["繼續探索","靜觀其變","尋找機緣"]);
-
   const ending=r.結局||checkAutoEnd()||checkSpecialEnding();
   if(ending)endGame(ending);
 }
@@ -1292,26 +1140,12 @@ function renderLegacyList(){
       <button class="btn secondary" style="padding:6px 12px;min-height:34px;font-size:12px;width:auto;" onclick="fightLegacy(${i})">挑戰</button>
     </div>`).join("");
 }
-window.fightLegacy=async function(idx){
-  const list=loadLegacy();const card=list[idx];
-  if(!card||!myCard)return;
-  await runDuel(myCard,card,card.姓名||"歷代高手");
-};
+window.fightLegacy=async function(idx){const list=loadLegacy();const card=list[idx];if(!card||!myCard)return;await runDuel(myCard,card,card.姓名||"歷代高手");};
 function exportLegacy(){const ta=$("legacy-transfer");ta.style.display="block";ta.value=JSON.stringify(loadLegacy(),null,2);ta.select();document.execCommand("copy");alert("已複製歷代卡 JSON。");}
-function importLegacy(){
-  const ta=$("legacy-transfer");ta.style.display="block";const raw=ta.value.trim();
-  if(!raw){alert("請貼上歷代卡 JSON");return;}
-  try{
-    const arr=JSON.parse(raw);if(!Array.isArray(arr))throw new Error("唔係陣列");
-    const existing=loadLegacy();const merged=[...arr,...existing].slice(0,30);
-    localStorage.setItem(LS_LEGACY,JSON.stringify(merged));renderLegacyList();
-    alert("已匯入 "+arr.length+" 張卡。");
-  }catch(e){alert("匯入失敗："+e.message);}
-}
+function importLegacy(){const ta=$("legacy-transfer");ta.style.display="block";const raw=ta.value.trim();if(!raw){alert("請貼上歷代卡 JSON");return;}try{const arr=JSON.parse(raw);if(!Array.isArray(arr))throw new Error("唔係陣列");const existing=loadLegacy();const merged=[...arr,...existing].slice(0,30);localStorage.setItem(LS_LEGACY,JSON.stringify(merged));renderLegacyList();alert("已匯入 "+arr.length+" 張卡。");}catch(e){alert("匯入失敗："+e.message);}}
 
 async function endGame(endingReason){
   if(state.健康<=0||state.角色.年齡>=80)SFX.lose();else SFX.win();
-
   const summary={
     姓名:state.角色.姓名,享年:state.角色.年齡,身份:state.角色.身份,
     最終境界:state.角色.境界,屬性:state.屬性,聲望:state.聲望,
@@ -1323,8 +1157,7 @@ async function endGame(endingReason){
   myCard=summary;saveLegacy(summary);localStorage.removeItem(LS_SAVE);
   $("card-json").value=JSON.stringify(summary,null,2);
   $("report-text").textContent="AI 正在撰寫你的武林史書……";
-  openModal("report-modal");
-
+  openOverlay("report-overlay");
   let biog="",grade="C";
   try{
     const res=await fetch(API_URL,{
@@ -1342,47 +1175,21 @@ async function endGame(endingReason){
     let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();
     const parsed=JSON.parse(c);biog=parsed.傳記||"";grade=parsed.評級||"C";
   }catch(e){biog="（AI 傳記生成失敗，以下為原始數據）";}
-
   $("grade").textContent=grade;
   const lines=[];
   lines.push("【武林生涯總覽】");
-  lines.push(`姓名：${summary.姓名}`);
-  lines.push(`享年：${summary.享年} 歲`);
-  lines.push(`身份：${summary.身份}`);
-  lines.push(`最終境界：${summary.最終境界}`);
-  lines.push(`命格：${summary.命格}${summary.命格覺醒?"（已覺醒）":""}`);
-  lines.push(`時代：${summary.時代}`);
-  lines.push(`結局：${endingReason}`);
-  lines.push("");
-  lines.push("【最終屬性】");
-  for(const [k,v] of Object.entries(summary.屬性))lines.push(`  ${k}：${v}`);
-  lines.push("");
-  lines.push("【武學技能】");
-  if(summary.技能.length)summary.技能.forEach(sk=>lines.push(`  「${sk.名稱}」— ${sk.描述}`));
-  else lines.push("  （無）");
-  lines.push("");
-  lines.push("【聲望】");
-  lines.push(`  正派：${summary.聲望.正派}　邪派：${summary.聲望.邪派}　中立：${summary.聲望.中立}`);
-  lines.push("");
-  lines.push("【江湖大勢】");
-  lines.push(`  正派勢力：${summary.江湖大勢.正派勢力}　邪派勢力：${summary.江湖大勢.邪派勢力}　朝廷控制：${summary.江湖大勢.朝廷控制}　天災指數：${summary.江湖大勢.天災指數}`);
-  lines.push("");
-  lines.push("【人物關係】");
-  const rels=Object.entries(summary.人物關係||{});
-  if(rels.length)rels.forEach(([p,info])=>lines.push(`  ${p}（${info.關係}）— ${info.描述}`));
-  else lines.push("  （無）");
-  lines.push("");
-  lines.push(`銀兩：${summary.銀兩}`);
-  lines.push(`物品：${summary.物品.length?summary.物品.join("、"):"無"}`);
-  lines.push(`總回合數：${summary.回合數}`);
-  lines.push("");
-  lines.push("【一生重大事件】");
-  if(summary.事件記錄.length)summary.事件記錄.forEach(ev=>lines.push(`  ${ev.年齡}歲〔${ev.類型}〕${ev.描述}`));
-  else lines.push("  （無）");
-  lines.push("");
+  lines.push(`姓名：${summary.姓名}`);lines.push(`享年：${summary.享年} 歲`);lines.push(`身份：${summary.身份}`);
+  lines.push(`最終境界：${summary.最終境界}`);lines.push(`命格：${summary.命格}${summary.命格覺醒?"（已覺醒）":""}`);
+  lines.push(`時代：${summary.時代}`);lines.push(`結局：${endingReason}`);lines.push("");
+  lines.push("【最終屬性】");for(const [k,v] of Object.entries(summary.屬性))lines.push(`  ${k}：${v}`);lines.push("");
+  lines.push("【武學技能】");if(summary.技能.length)summary.技能.forEach(sk=>lines.push(`  「${sk.名稱}」— ${sk.描述}`));else lines.push("  （無）");lines.push("");
+  lines.push("【聲望】");lines.push(`  正派：${summary.聲望.正派}　邪派：${summary.聲望.邪派}　中立：${summary.聲望.中立}`);lines.push("");
+  lines.push("【江湖大勢】");lines.push(`  正派勢力：${summary.江湖大勢.正派勢力}　邪派勢力：${summary.江湖大勢.邪派勢力}　朝廷控制：${summary.江湖大勢.朝廷控制}　天災指數：${summary.江湖大勢.天災指數}`);lines.push("");
+  lines.push("【人物關係】");const rels=Object.entries(summary.人物關係||{});if(rels.length)rels.forEach(([p,info])=>lines.push(`  ${p}（${info.關係}）— ${info.描述}`));else lines.push("  （無）");lines.push("");
+  lines.push(`銀兩：${summary.銀兩}`);lines.push(`物品：${summary.物品.length?summary.物品.join("、"):"無"}`);lines.push(`總回合數：${summary.回合數}`);lines.push("");
+  lines.push("【一生重大事件】");if(summary.事件記錄.length)summary.事件記錄.forEach(ev=>lines.push(`  ${ev.年齡}歲〔${ev.類型}〕${ev.描述}`));else lines.push("  （無）");lines.push("");
   if(summary.回憶錄){lines.push("【早年回憶錄】");lines.push(summary.回憶錄);lines.push("");}
-  lines.push("【武林史書記載】");
-  lines.push(biog);
+  lines.push("【武林史書記載】");lines.push(biog);
   $("report-text").textContent=lines.join("\n");
   renderTimeline(summary.事件記錄);
 }
@@ -1408,40 +1215,26 @@ function generateQR(){
   const compact={姓名:myCard.姓名,享年:myCard.享年,身份:myCard.身份,最終境界:myCard.最終境界,屬性:myCard.屬性,聲望:myCard.聲望,技能:myCard.技能,命格:myCard.命格,時代:myCard.時代,物品:(myCard.物品||[]).slice(0,6),健康:myCard.健康,回合數:myCard.回合數,結局:myCard.結局,事件記錄:(myCard.事件記錄||[]).slice(-5)};
   QRCode.toCanvas(canvas,JSON.stringify(compact),{width:180,margin:1,errorCorrectionLevel:"L"},err=>{if(err){alert("QR 生成失敗："+err.message);wrap.style.display="none";}});
 }
-
 function startScan(){
   $("scanner-panel").style.display="block";$("scanner-status").textContent="準備掃描……";scannedOpponent=null;
   if(scanning)return;scanning=true;
   qrScanner=new Html5Qrcode("scanner-video");
   qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:180,height:180}},
-    decodedText=>{
-      try{const card=JSON.parse(decodedText);scannedOpponent=card;
-        $("scanner-status").textContent=`✅ 已掃描：${card.姓名||"高手"}，正在開打……`;
-        stopScan();setTimeout(()=>autoFightWithScanned(card),400);
-      }catch(e){$("scanner-status").textContent="❌ QR 內容非有效武林卡，請再試。";}
-    },()=>{}
-  ).catch(err=>{scanning=false;$("scanner-status").textContent="無法啟動鏡頭："+err.message+"（需 HTTPS 或 localhost）";});
+    decodedText=>{try{const card=JSON.parse(decodedText);scannedOpponent=card;$("scanner-status").textContent=`✅ 已掃描：${card.姓名||"高手"}，正在開打……`;stopScan();setTimeout(()=>autoFightWithScanned(card),400);}catch(e){$("scanner-status").textContent="❌ QR 內容非有效武林卡，請再試。";}},()=>{}
+  ).catch(err=>{scanning=false;$("scanner-status").textContent="無法啟動鏡頭："+err.message;});
 }
-function stopScan(){
-  if(qrScanner&&scanning){qrScanner.stop().then(()=>{qrScanner.clear();qrScanner=null;scanning=false;$("scanner-panel").style.display="none";}).catch(()=>{scanning=false;$("scanner-panel").style.display="none";});}
-  else{$("scanner-panel").style.display="none";}
-}
+function stopScan(){if(qrScanner&&scanning){qrScanner.stop().then(()=>{qrScanner.clear();qrScanner=null;scanning=false;$("scanner-panel").style.display="none";}).catch(()=>{scanning=false;$("scanner-panel").style.display="none";});}else{$("scanner-panel").style.display="none";}}
 
 async function startDuel(){
   if(busy||!myCard)return;
   const type=$("opponent-type").value;
   if(type==="qr"){if(!scannedOpponent){$("duel-text").textContent="請先掃描 QR Code。";return;}await autoFightWithScanned(scannedOpponent);return;}
   let opponent=null,opponentName="對手";
-  if(type==="player"){
-    const raw=$("opponent-card").value.trim();
-    if(!raw){alert("請貼上對手嘅武林卡 JSON");return;}
-    try{opponent=JSON.parse(raw);opponentName=$("opponent-name").value.trim()||opponent.姓名||"神秘高手";}
-    catch(e){alert("對手卡 JSON 格式錯誤："+e.message);return;}
-  }else if(type==="legacy"){$("duel-text").textContent="請從下方歷代武林卡揀一個挑戰。";return;}
+  if(type==="player"){const raw=$("opponent-card").value.trim();if(!raw){alert("請貼上對手嘅武林卡 JSON");return;}try{opponent=JSON.parse(raw);opponentName=$("opponent-name").value.trim()||opponent.姓名||"神秘高手";}catch(e){alert("對手卡 JSON 格式錯誤："+e.message);return;}}
+  else if(type==="legacy"){$("duel-text").textContent="請從下方歷代武林卡揀一個挑戰。";return;}
   else{try{opponent=await generateAIopponent();opponentName=opponent.姓名||"無名高手";}catch(e){alert("生成對手失敗："+e.message);return;}}
   await runDuel(myCard,opponent,opponentName);
 }
-
 async function autoFightWithScanned(card){if(busy||!myCard)return;await runDuel(myCard,card,card.姓名||"神秘高手");}
 
 async function runDuel(cardA,cardB,nameB){
@@ -1461,45 +1254,17 @@ async function runDuel(cardA,cardB,nameB){
   }catch(e){$("duel-text").textContent="對決失敗："+e.message;SFX.error();}
   finally{busy=false;$("fight-btn").disabled=false;updateMusicForContext();}
 }
-
-function spawnSparks(stage,count){
-  for(let i=0;i<count;i++){
-    const sp=document.createElement("div");sp.className="spark";
-    sp.style.left="50%";sp.style.top="50%";sp.style.transform="translate(-50%,-50%)";
-    stage.appendChild(sp);
-    const angle=Math.random()*Math.PI*2;const dist=30+Math.random()*60;
-    const dx=Math.cos(angle)*dist;const dy=Math.sin(angle)*dist;
-    sp.animate([
-      {transform:"translate(-50%,-50%) scale(1)",opacity:1},
-      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`,opacity:0}
-    ],{duration:500+Math.random()*300,easing:"ease-out"}).onfinish=()=>sp.remove();
-  }
-}
-
+function spawnSparks(stage,count){for(let i=0;i<count;i++){const sp=document.createElement("div");sp.className="spark";sp.style.left="50%";sp.style.top="50%";sp.style.transform="translate(-50%,-50%)";stage.appendChild(sp);const angle=Math.random()*Math.PI*2;const dist=30+Math.random()*60;const dx=Math.cos(angle)*dist;const dy=Math.sin(angle)*dist;sp.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`,opacity:0}],{duration:500+Math.random()*300,easing:"ease-out"}).onfinish=()=>sp.remove();}}
 async function playDuelAnimation(result,nameA,nameB){
-  const fa=$("fighter-a"),fb=$("fighter-b");
-  const clash=$("clash-line"),impact=$("impact");
-  const stage=$("duel-stage");
-  const textEl=$("duel-text");
-  textEl.innerHTML="";
+  const fa=$("fighter-a"),fb=$("fighter-b");const clash=$("clash-line"),impact=$("impact");const stage=$("duel-stage");const textEl=$("duel-text");textEl.innerHTML="";
   const rounds=Array.isArray(result.回合)&&result.回合.length?result.回合:[result.戰報||""];
-
   for(let i=0;i<rounds.length;i++){
-    await sleep(200);
-    fa.style.transform="translateX(-50%) translateY(40px)";
-    fb.style.transform="translateX(-50%) translateY(-40px)";
-    await sleep(300);
-    clash.classList.add("active");impact.classList.add("active");
-    stage.classList.add("shake");spawnSparks(stage,6);
-    SFX.clash();
-    await sleep(400);
-    clash.classList.remove("active");impact.classList.remove("active");stage.classList.remove("shake");
-    fa.style.transform="translateX(-50%) translateY(0)";
-    fb.style.transform="translateX(-50%) translateY(0)";
-    await sleep(200);
-    await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,18);
+    await sleep(200);fa.style.transform="translateX(-50%) translateY(40px)";fb.style.transform="translateX(-50%) translateY(-40px)";
+    await sleep(300);clash.classList.add("active");impact.classList.add("active");stage.classList.add("shake");spawnSparks(stage,6);SFX.clash();
+    await sleep(400);clash.classList.remove("active");impact.classList.remove("active");stage.classList.remove("shake");
+    fa.style.transform="translateX(-50%) translateY(0)";fb.style.transform="translateX(-50%) translateY(0)";
+    await sleep(200);await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,18);
   }
-
   const badgeClass=result.勝者==="甲"?"win":result.勝者==="乙"?"lose":"draw";
   const badgeText=result.勝者==="甲"?`${nameA} 勝`:result.勝者==="乙"?`${nameB} 勝`:"平手";
   textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${escapeHtml(badgeText)}</span>\n\n`;
@@ -1507,79 +1272,33 @@ async function playDuelAnimation(result,nameA,nameB){
   await typeText(textEl,result.戰報||"",15);
   if(result.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:#c9a14a;">⚡ 關鍵轉折：${escapeHtml(result.關鍵轉折)}</span>`;
 }
-
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
-function typeText(el,text,speed=20){
-  return new Promise(resolve=>{
-    const span=document.createElement("span");el.appendChild(span);let i=0;
-    const timer=setInterval(()=>{
-      if(i>=text.length){clearInterval(timer);resolve();return;}
-      span.textContent+=text[i++];el.scrollTop=el.scrollHeight;
-    },speed);
-  });
-}
-
+function typeText(el,text,speed=20){return new Promise(resolve=>{const span=document.createElement("span");el.appendChild(span);let i=0;const timer=setInterval(()=>{if(i>=text.length){clearInterval(timer);resolve();return;}span.textContent+=text[i++];el.scrollTop=el.scrollHeight;},speed);});}
 async function generateAIopponent(){
-  const res=await fetch(API_URL,{
-    method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
-    body:JSON.stringify({
-      model:"deepseek-chat",
-      messages:[
-        {role:"system",content:"你是武俠世界生成器。生成一個合理的武林高手卡，強度隨機（初出茅廬到大宗師都有可能），正常武俠小說強度，不可逆天。技能0-4個，命格隨機。只輸出JSON：{\"姓名\":\"...\",\"享年\":50,\"身份\":\"...\",\"最終境界\":\"...\",\"屬性\":{\"內力\":60,\"武學\":55,\"輕功\":50,\"膽識\":60,\"智謀\":50,\"魅力\":50,\"體魄\":60},\"聲望\":{\"正派\":20,\"邪派\":0,\"中立\":10},\"物品\":[],\"技能\":[{\"名稱\":\"...\",\"描述\":\"...\"}],\"命格\":\"...\",\"時代\":\"...\",\"健康\":80,\"回合數\":30,\"結局\":\"...\",\"事件記錄\":[]}"},
-        {role:"user",content:"生成一個對手。"}
-      ],
-      temperature:1.0,max_tokens:700,response_format:{type:"json_object"}
-    })
-  });
-  const data=await res.json();
-  let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();
-  return JSON.parse(c);
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"deepseek-chat",messages:[{role:"system",content:"你是武俠世界生成器。生成一個合理的武林高手卡，強度隨機，正常武俠小說強度，不可逆天。技能0-4個，命格隨機。只輸出JSON：{\"姓名\":\"...\",\"享年\":50,\"身份\":\"...\",\"最終境界\":\"...\",\"屬性\":{\"內力\":60,\"武學\":55,\"輕功\":50,\"膽識\":60,\"智謀\":50,\"魅力\":50,\"體魄\":60},\"聲望\":{\"正派\":20,\"邪派\":0,\"中立\":10},\"物品\":[],\"技能\":[{\"名稱\":\"...\",\"描述\":\"...\"}],\"命格\":\"...\",\"時代\":\"...\",\"健康\":80,\"回合數\":30,\"結局\":\"...\",\"事件記錄\":[]}"},{role:"user",content:"生成一個對手。"}],temperature:1.0,max_tokens:700,response_format:{type:"json_object"}})});
+  const data=await res.json();let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();return JSON.parse(c);
 }
-
 async function judgeDuel(cardA,cardB,nameB){
-  let clashHint="";
-  const da=cardA.命格,db=cardB.命格;
-  if(da&&db){
-    if((DESTINY_CLASH[da]||[]).includes(db))clashHint=`甲嘅命格「${da}」剋乙嘅命格「${db}」，甲有氣場優勢。`;
-    else if((DESTINY_CLASH[db]||[]).includes(da))clashHint=`乙嘅命格「${db}」剋甲嘅命格「${da}」，乙有氣場優勢。`;
-  }
+  let clashHint="";const da=cardA.命格,db=cardB.命格;
+  if(da&&db){if((DESTINY_CLASH[da]||[]).includes(db))clashHint=`甲嘅命格「${da}」剋乙嘅命格「${db}」，甲有氣場優勢。`;else if((DESTINY_CLASH[db]||[]).includes(da))clashHint=`乙嘅命格「${db}」剋甲嘅命格「${da}」，乙有氣場優勢。`;}
   const payload={甲:cardA,乙:{...cardB,姓名:nameB},命格相剋提示:clashHint||"無"};
-  const res=await fetch(API_URL,{
-    method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
-    body:JSON.stringify({
-      model:"deepseek-chat",
-      messages:[{role:"system",content:DUEL_SYSTEM_PROMPT},{role:"user",content:JSON.stringify(payload)}],
-      temperature:0.9,max_tokens:1200,response_format:{type:"json_object"}
-    })
-  });
-  const data=await res.json();
-  let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();
-  return JSON.parse(c);
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"deepseek-chat",messages:[{role:"system",content:DUEL_SYSTEM_PROMPT},{role:"user",content:JSON.stringify(payload)}],temperature:0.9,max_tokens:1200,response_format:{type:"json_object"}})});
+  const data=await res.json();let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();return JSON.parse(c);
 }
-
 function loadDuelRecords(){try{return JSON.parse(localStorage.getItem(LS_DUELS)||"[]");}catch(e){return[];}}
 function saveDuelRecord(rec){const list=loadDuelRecords();list.unshift({...rec,_存檔時間:Date.now()});localStorage.setItem(LS_DUELS,JSON.stringify(list.slice(0,20)));}
 function renderDuelHistory(){
-  const el=$("duel-history");
-  if(!duelHistory.length){el.innerHTML="";return;}
-  el.innerHTML=duelHistory.map((h,i)=>`
-    <div class="card-item">
-      <div><span class="name">${escapeHtml(h.對手)}</span><span class="meta">　${escapeHtml(h.時間)}　${h.結果==="甲"?"勝":h.結果==="乙"?"負":"平"}</span></div>
-      <button class="btn secondary" style="padding:6px 10px;min-height:32px;font-size:12px;width:auto;" onclick="replayDuel(${i})">回放</button>
-    </div>`).join("");
+  const el=$("duel-history");if(!duelHistory.length){el.innerHTML="";return;}
+  el.innerHTML=duelHistory.map((h,i)=>`<div class="card-item"><div><span class="name">${escapeHtml(h.對手)}</span><span class="meta">　${escapeHtml(h.時間)}　${h.結果==="甲"?"勝":h.結果==="乙"?"負":"平"}</span></div><button class="btn secondary" style="padding:6px 10px;min-height:32px;font-size:12px;width:auto;" onclick="replayDuel(${i})">回放</button></div>`).join("");
 }
-
 window.replayDuel=async function(idx){
   const rec=duelHistory[idx];if(!rec)return;
   const panel=$("replay-panel");panel.style.display="block";
   const content=$("replay-content");content.innerHTML="";
-  const textEl=document.createElement("div");
-  textEl.style.cssText="background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:12px;min-height:80px;font-size:14px;line-height:1.9;white-space:pre-wrap;color:var(--text);";
-  content.appendChild(textEl);
+  const textEl=document.createElement("div");textEl.style.cssText="background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:12px;min-height:80px;font-size:14px;line-height:1.9;white-space:pre-wrap;color:var(--text);";content.appendChild(textEl);
   const rounds=Array.isArray(rec.回合)&&rec.回合.length?rec.回合:[rec.戰報||""];
   for(let i=0;i<rounds.length;i++){await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,15);await sleep(200);}
-  const badgeClass=rec.結果==="甲"?"win":rec.結果==="乙"?"lose":"draw";
-  const badgeText=rec.結果==="甲"?"勝":rec.結果==="乙"?"負":"平手";
+  const badgeClass=rec.結果==="甲"?"win":rec.結果==="乙"?"lose":"draw";const badgeText=rec.結果==="甲"?"勝":rec.結果==="乙"?"負":"平手";
   textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${badgeText}</span>\n\n`;
   await typeText(textEl,rec.戰報||"",12);
   if(rec.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:#c9a14a;">⚡ 關鍵轉折：${escapeHtml(rec.關鍵轉折)}</span>`;
