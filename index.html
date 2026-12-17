@@ -8,18 +8,21 @@
 <title>武林一生 · App 鎖定版</title>
 <style>
   :root{
-    --bg:#0f0b08;--panel:#1c1510;--panel2:#241b14;--border:#3d2f1f;
-    --gold:#d4a843;--gold-dim:#8a6a2a;--text:#e8dcc8;--muted:#8a7f6a;
-    --red:#e05555;--green:#7fc97f;--blue:#7fa6c9;
+    --bg:#0b0806;--bg2:#120d0a;--panel:#1a120d;--panel2:#241a12;--panel3:#2e2116;
+    --border:#3b2c1c;--border-hi:#70522a;
+    --gold:#e9c47a;--gold-strong:#f8e2a8;--gold-dim:#8a6a2a;
+    --text:#f1e7d4;--muted:#9c8f78;
+    --red:#ff7070;--green:#86e08f;--blue:#8bbbea;--purple:#b492ff;
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bottom:env(safe-area-inset-bottom,0px);
-    --app-height:100svh;
+    --glow-gold:0 0 18px rgba(233,196,122,.35);
+    --shadow-card:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html{height:100%;background:#0f0b08;overflow:hidden;}
+  html{height:100%;background:#0b0806;overflow:hidden;}
   body{
-    font-family:"Noto Serif TC","PMingLiU",serif;
-    background:#0f0b08;
+    font-family:"Noto Serif TC","PMingLiU","Songti TC",serif;
+    background:#0b0806;
     color:var(--text);
     height:100%;
     width:100%;
@@ -49,133 +52,187 @@
     display:flex;
     flex-direction:column;
     overflow:hidden;
-    background:radial-gradient(ellipse at 50% 0%,#1f1710 0%,#0f0b08 70%);
+    background:
+      radial-gradient(120% 70% at 50% -10%,rgba(233,196,122,.16) 0%,rgba(233,196,122,0) 55%),
+      radial-gradient(90% 50% at 50% 112%,rgba(130,62,20,.30) 0%,rgba(0,0,0,0) 70%),
+      linear-gradient(180deg,#1b120c 0%,#0d0806 55%,#070504 100%);
+  }
+  #app::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:repeating-linear-gradient(45deg,rgba(233,196,122,.025) 0 2px,transparent 2px 25px);
   }
 
-  /* ===== 頂部欄 ===== */
+  /* ===== 頂部欄（角色 HUD） ===== */
   #topbar{
-    flex-shrink:0;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:calc(var(--safe-top) + 8px) 12px 8px;
-    gap:8px;
-    background:rgba(15,11,8,.95);
-    border-bottom:1px solid var(--border);
+    position:relative;flex-shrink:0;
+    display:flex;align-items:center;gap:10px;
+    padding:calc(var(--safe-top) + 10px) 12px 10px;
+    background:linear-gradient(180deg,rgba(28,19,12,.97) 0%,rgba(16,11,8,.88) 100%);
+    border-bottom:1px solid rgba(233,196,122,.22);
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
     z-index:10;
   }
+  #topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,196,122,.55),transparent);}
+  .hero-badge{
+    width:42px;height:42px;border-radius:14px;flex-shrink:0;
+    background:linear-gradient(145deg,#3f2c16,#1a120a);
+    border:1px solid rgba(233,196,122,.55);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:var(--glow-gold),inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .hero-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
   #topbar .title{
-    font-size:16px;letter-spacing:3px;color:var(--gold);
-    text-shadow:0 0 12px rgba(212,168,67,.5);
-    flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:15px;letter-spacing:2px;color:var(--gold-strong);font-weight:bold;
+    text-shadow:0 0 14px rgba(233,196,122,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  .hud-row{display:flex;align-items:center;gap:6px;}
+  .hud-ico{font-size:10px;line-height:1;opacity:.9;}
+  .hud-bar{flex:1;min-width:30px;max-width:92px;height:8px;border-radius:999px;overflow:hidden;background:#241a11;border:1px solid rgba(0,0,0,.65);box-shadow:inset 0 1px 2px rgba(0,0,0,.65);}
+  .hud-bar i{display:block;height:100%;width:100%;border-radius:999px;transition:width .45s ease;}
+  .hud-bar.hp i{background:linear-gradient(90deg,#7a2a2a,#ff7b6b);box-shadow:0 0 8px rgba(255,110,110,.6);}
+  .hud-bar.fp i{background:linear-gradient(90deg,#2a4a7a,#7fc4ff);box-shadow:0 0 8px rgba(127,196,255,.5);}
+  .hud-season{font-size:10px;color:var(--muted);letter-spacing:1px;white-space:nowrap;flex-shrink:0;}
   .icon-btn{
-    background:var(--panel);border:1px solid var(--border);color:var(--muted);
-    width:40px;height:40px;border-radius:10px;font-size:18px;
+    background:linear-gradient(180deg,#2a1e15,#17100b);border:1px solid var(--border);color:var(--gold);
+    width:40px;height:40px;border-radius:13px;font-size:18px;
     display:flex;align-items:center;justify-content:center;
-    cursor:pointer;flex-shrink:0;touch-action:manipulation;transition:all .15s;
+    cursor:pointer;flex-shrink:0;touch-action:manipulation;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .12s,box-shadow .15s,border-color .15s;
   }
-  .icon-btn:active{transform:scale(.9);border-color:var(--gold);color:var(--gold);}
+  .icon-btn:active{transform:scale(.9);border-color:var(--gold);box-shadow:var(--glow-gold);}
 
   /* ===== 故事區 ===== */
   #story{
+    position:relative;z-index:1;
     flex:1;min-height:0;
     overflow-y:auto;overflow-x:hidden;
-    padding:14px 12px;
-    font-size:15px;line-height:1.9;
+    padding:14px 12px 8px;
+    font-size:15px;line-height:1.85;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;
     -webkit-user-select:text;
     user-select:text;
   }
   #story::-webkit-scrollbar{width:4px;}
-  #story::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
-  .entry{margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--border);animation:slideIn .45s ease;}
+  #story::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+  .entry{
+    position:relative;margin-bottom:14px;padding:12px 14px 12px 17px;
+    border-radius:16px;
+    background:linear-gradient(160deg,rgba(38,27,18,.94),rgba(20,14,10,.94));
+    border:1px solid rgba(233,196,122,.14);
+    box-shadow:var(--shadow-card);
+    animation:slideIn .4s ease;
+  }
+  .entry::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--gold),rgba(233,196,122,0));}
   @keyframes slideIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
-  .entry:last-child{border-bottom:none;margin-bottom:0;}
-  .entry .age-tag{color:var(--muted);font-size:11px;letter-spacing:1px;margin-bottom:4px;}
-  .entry .player-line{color:var(--blue);margin:4px 0;font-size:14px;}
+  .entry .age-tag{
+    display:inline-block;color:var(--gold);font-size:10px;letter-spacing:2px;
+    padding:2px 10px;border-radius:999px;margin-bottom:8px;
+    background:rgba(233,196,122,.1);border:1px solid rgba(233,196,122,.3);
+  }
+  .entry .player-line{color:var(--blue);margin:2px 0 6px;font-size:13px;letter-spacing:.5px;}
   .entry .result-line{color:var(--text);}
-  .entry .event-line{color:#c9a14a;margin-top:6px;font-style:italic;font-size:14px;}
-  .entry .delta{color:var(--green);font-size:13px;margin-top:4px;}
+  .entry .event-line{
+    color:#e2b765;margin-top:8px;font-size:13px;padding:8px 10px;
+    border-radius:10px;background:rgba(233,196,122,.07);border-left:2px solid var(--gold);
+  }
+  .entry .delta{color:var(--green);font-size:12px;margin-top:8px;letter-spacing:.5px;}
 
   /* ===== 底部輸入 ===== */
   #bottom{
-    flex-shrink:0;
-    background:rgba(15,11,8,.98);
-    border-top:1px solid var(--border);
-    padding:8px 12px calc(var(--safe-bottom) + 8px);
+    position:relative;flex-shrink:0;
+    background:linear-gradient(180deg,rgba(22,15,10,.96),rgba(10,7,5,.99));
+    border-top:1px solid rgba(233,196,122,.2);
+    box-shadow:0 -8px 24px rgba(0,0,0,.5);
+    padding:10px 12px calc(var(--safe-bottom) + 10px);
     display:flex;flex-direction:column;gap:8px;
     z-index:10;
   }
+  #bottom::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,196,122,.55),transparent);}
   #hint-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   #hint-row::-webkit-scrollbar{display:none;}
   .hint-btn{
-    flex-shrink:0;background:var(--panel);border:1px solid var(--border);color:var(--muted);
-    padding:8px 12px;border-radius:16px;font-size:12px;
-    font-family:inherit;cursor:pointer;white-space:nowrap;min-height:36px;
+    flex-shrink:0;background:linear-gradient(180deg,#251a11,#17100b);
+    border:1px solid rgba(233,196,122,.24);color:var(--gold);
+    padding:8px 13px;border-radius:999px;font-size:12px;
+    font-family:inherit;cursor:pointer;white-space:nowrap;min-height:34px;
     touch-action:manipulation;transition:all .15s;
   }
-  .hint-btn:active{transform:scale(.95);border-color:var(--gold);color:var(--text);}
+  .hint-btn:active{transform:scale(.95);border-color:var(--gold);color:var(--gold-strong);box-shadow:var(--glow-gold);}
   #input-area{display:flex;gap:8px;align-items:center;}
   #player-input{
-    flex:1;min-width:0;background:#0f0b08;border:1px solid var(--border);color:var(--text);
-    padding:12px 14px;border-radius:12px;font-size:16px;font-family:inherit;
+    flex:1;min-width:0;background:#120c08;border:1px solid var(--border);color:var(--text);
+    padding:12px 16px;border-radius:999px;font-size:15px;font-family:inherit;
     min-height:48px;transition:border-color .2s,box-shadow .2s;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
     -webkit-user-select:text;user-select:text;
   }
-  #player-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.15);}
+  #player-input::placeholder{color:#7a6e5b;}
+  #player-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,122,.15),inset 0 2px 6px rgba(0,0,0,.5);}
   #send-btn{
-    flex-shrink:0;background:linear-gradient(180deg,#8b5a2b,#5c3a1a);
-    border:1px solid var(--gold);color:#f5e6c8;width:52px;height:48px;border-radius:12px;
-    font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-    touch-action:manipulation;transition:all .15s;
+    flex-shrink:0;width:50px;height:50px;border-radius:50%;
+    background:linear-gradient(160deg,#ffe6a8,#d4a843 55%,#9a6f22);
+    border:1px solid #fff3cf;color:#2b1a06;font-size:19px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(233,196,122,.4),inset 0 1px 0 rgba(255,255,255,.6);
+    touch-action:manipulation;transition:transform .12s,box-shadow .15s;
   }
-  #send-btn:active{transform:scale(.92);}
-  #send-btn:disabled{opacity:.4;}
+  #send-btn:active{transform:scale(.9);}
+  #send-btn:disabled{opacity:.4;box-shadow:none;}
 
-  #loading{text-align:center;color:var(--gold);font-size:13px;padding:4px;display:none;}
+  #loading{text-align:center;color:var(--gold);font-size:12px;letter-spacing:2px;padding:4px;display:none;}
   #loading::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;margin-left:6px;animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
 
-  /* ===== 覆蓋層：絕對定位喺 #app 內 ===== */
+  /* ===== 覆蓋層：遊戲彈窗 ===== */
   .overlay{
     position:absolute;
     inset:0;
     z-index:100;
-    background:rgba(0,0,0,.8);
+    background:radial-gradient(circle at 50% 40%,rgba(32,21,12,.55),rgba(0,0,0,.84));
     display:none;
     flex-direction:column;
-    justify-content:flex-end;
-    -webkit-backdrop-filter:blur(4px);
-    backdrop-filter:blur(4px);
+    align-items:center;
+    justify-content:center;
+    padding:calc(var(--safe-top) + 14px) 12px calc(var(--safe-bottom) + 14px);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
   }
   .overlay.open{display:flex;}
 
   .sheet{
-    background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--border);
-    border-bottom:none;
-    border-radius:16px 16px 0 0;
+    position:relative;
     width:100%;
-    max-height:88%;
+    max-width:540px;
+    max-height:100%;
     display:flex;
     flex-direction:column;
-    animation:slideUp .3s cubic-bezier(.2,1,.3,1);
     overflow:hidden;
-    margin-top:auto;
+    border-radius:22px;
+    background:
+      radial-gradient(120% 60% at 50% 0%,rgba(233,196,122,.14) 0%,rgba(233,196,122,0) 60%),
+      linear-gradient(180deg,#2a1d13 0%,#17100b 45%,#120c08 100%);
+    border:1px solid rgba(233,196,122,.32);
+    box-shadow:0 24px 60px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07);
+    animation:sheetIn .28s cubic-bezier(.2,1,.3,1);
   }
-  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .sheet::before{content:"";position:absolute;top:0;left:14%;right:14%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.8),transparent);pointer-events:none;z-index:2;}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(22px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
   .sheet-header{
-    flex-shrink:0;
+    position:relative;flex-shrink:0;
     display:flex;align-items:center;justify-content:space-between;
-    padding:14px 16px;
-    border-bottom:1px solid var(--border);
+    padding:14px 14px 12px 18px;
+    border-bottom:1px solid rgba(233,196,122,.16);
+    background:linear-gradient(180deg,rgba(233,196,122,.08),rgba(233,196,122,0));
   }
-  .sheet-header h3{color:var(--gold);font-size:16px;letter-spacing:2px;}
+  .sheet-header h3{color:var(--gold-strong);font-size:16px;letter-spacing:3px;text-shadow:0 0 12px rgba(233,196,122,.4);}
+  .sheet-header .icon-btn{width:34px;height:34px;border-radius:11px;font-size:15px;}
   .sheet-body{
     flex:1;
     overflow-y:auto;
-    padding:14px 16px;
-    padding-bottom:calc(var(--safe-bottom) + 20px);
+    padding:14px 16px calc(var(--safe-bottom) + 18px);
     -webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;
     min-height:0;
@@ -183,134 +240,246 @@
     user-select:text;
   }
   .sheet-body::-webkit-scrollbar{width:4px;}
-  .sheet-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .sheet-body::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+  .section-title{color:var(--gold);font-size:12px;letter-spacing:2px;margin-bottom:8px;}
 
   /* ===== 狀態 ===== */
   #stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
   .stat-item{
-    background:#0f0b08;border:1px solid var(--border);border-radius:8px;
+    background:linear-gradient(160deg,#1f1610,#140e09);
+    border:1px solid rgba(233,196,122,.16);border-radius:12px;
     padding:9px 11px;font-size:13px;
-    display:flex;justify-content:space-between;align-items:center;
+    display:flex;flex-direction:column;gap:5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
   }
-  .stat-item .k{color:var(--muted);}
-  .stat-item .v{color:var(--gold);font-weight:bold;}
+  .stat-item:not(.with-bar){flex-direction:row;justify-content:space-between;align-items:center;gap:8px;}
+  .stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .stat-item .k{color:var(--muted);font-size:12px;letter-spacing:1px;}
+  .stat-item .v{color:var(--gold-strong);font-weight:bold;}
   .stat-item.danger .v{color:var(--red);animation:pulseRed 1.2s infinite;}
   @keyframes pulseRed{0%,100%{opacity:1;}50%{opacity:.5;}}
+  .stat-bar{height:6px;border-radius:999px;background:#2a1f15;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);}
+  .stat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8a6a2a,#f2d58c);transition:width .4s ease;}
+  .stat-item.danger .stat-bar i{background:linear-gradient(90deg,#7a2a2a,#ff7b6b);}
   #skills-list{display:flex;flex-wrap:wrap;gap:6px;}
   .skill-chip{
-    background:linear-gradient(180deg,#2a2015,#1a140d);
-    border:1px solid var(--gold-dim);color:var(--gold);
-    padding:4px 11px;border-radius:12px;font-size:12px;letter-spacing:1px;
+    background:linear-gradient(160deg,#33240f,#1c1309);
+    border:1px solid var(--gold-dim);color:var(--gold-strong);
+    padding:5px 12px;border-radius:999px;font-size:12px;letter-spacing:1px;
+    box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
   }
   #destiny-panel,#season-panel{
-    background:#0f0b08;border:1px solid var(--border);
-    border-radius:8px;padding:10px 12px;font-size:13px;
-    color:var(--muted);margin-top:10px;
+    background:linear-gradient(160deg,rgba(233,196,122,.07),rgba(0,0,0,0));
+    border:1px solid rgba(233,196,122,.2);border-radius:12px;
+    padding:11px 13px;font-size:13px;color:var(--muted);margin-top:10px;
   }
-  #destiny-panel .hint,#season-panel .season{color:var(--gold);font-style:italic;}
+  #destiny-panel .hint,#season-panel .season{color:var(--gold-strong);font-style:italic;}
 
-  /* ===== 設定 ===== */
-  #setup{display:flex;flex-direction:column;gap:10px;}
-  #setup label{font-size:12px;color:var(--muted);letter-spacing:1px;}
+  /* ===== 設定（角色創建） ===== */
+  #setup{display:flex;flex-direction:column;gap:12px;}
+  .setup-hero{text-align:center;padding:6px 0 10px;}
+  .setup-logo{font-size:28px;letter-spacing:10px;color:var(--gold-strong);text-shadow:0 0 22px rgba(233,196,122,.55);font-weight:bold;padding-left:10px;}
+  .setup-sub{font-size:11px;color:var(--muted);letter-spacing:4px;margin-top:8px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  #setup label{font-size:11px;color:var(--muted);letter-spacing:2px;}
   #setup input,#setup select{
-    background:#0f0b08;border:1px solid var(--border);color:var(--text);
-    padding:12px;border-radius:8px;font-size:16px;width:100%;font-family:inherit;
+    background:#120c08;border:1px solid var(--border);color:var(--text);
+    padding:12px 14px;border-radius:12px;font-size:15px;width:100%;font-family:inherit;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.45);
     -webkit-user-select:text;user-select:text;
   }
-  #setup input:focus,#setup select:focus{outline:none;border-color:var(--gold);}
+  #setup input:focus,#setup select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,122,.14),inset 0 2px 5px rgba(0,0,0,.45);}
 
   button.btn{
-    background:linear-gradient(180deg,#8b5a2b,#5c3a1a);
-    border:1px solid var(--gold);color:#f5e6c8;
-    padding:12px 16px;border-radius:10px;font-size:14px;
-    cursor:pointer;font-family:inherit;letter-spacing:1px;
-    min-height:48px;touch-action:manipulation;transition:all .15s;width:100%;
+    background:linear-gradient(180deg,#ffe7ae 0%,#d9ad4d 55%,#a2762a 100%);
+    border:1px solid #fff1cc;color:#2b1a06;font-weight:bold;
+    padding:12px 16px;border-radius:14px;font-size:14px;letter-spacing:2px;
+    cursor:pointer;font-family:inherit;min-height:48px;width:100%;
+    touch-action:manipulation;text-shadow:0 1px 0 rgba(255,255,255,.35);
+    box-shadow:0 5px 16px rgba(233,196,122,.32),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .12s,box-shadow .15s,filter .15s;
   }
-  button.btn:active{transform:scale(.97);}
-  button.btn.secondary{background:var(--panel);border-color:var(--border);color:var(--muted);}
-  button.btn.secondary:active{border-color:var(--gold);color:var(--text);}
+  button.btn:active{transform:scale(.97);filter:brightness(1.05);}
+  button.btn:disabled{opacity:.45;}
+  button.btn.secondary{
+    background:linear-gradient(180deg,#2a1e14,#18110b);
+    border:1px solid rgba(233,196,122,.28);color:var(--gold);font-weight:normal;text-shadow:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.35);
+  }
+  button.btn.secondary:active{border-color:var(--gold);color:var(--gold-strong);box-shadow:0 0 14px rgba(233,196,122,.3);}
 
-  .grade{font-size:56px;text-align:center;color:var(--gold);text-shadow:0 0 24px rgba(212,168,67,.6);animation:gradePop .7s cubic-bezier(.2,1.5,.5,1);}
+  .grade{font-size:64px;text-align:center;color:var(--gold-strong);text-shadow:0 0 24px rgba(233,196,122,.7),0 4px 0 #6a4a18;font-weight:bold;letter-spacing:4px;animation:gradePop .7s cubic-bezier(.2,1.5,.5,1);}
   @keyframes gradePop{0%{transform:scale(0) rotate(-20deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
-  #report-text{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.8;color:var(--text);}
+  #report-text{
+    white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.85;color:var(--text);
+    background:linear-gradient(160deg,#1f1610,#140e09);
+    border:1px solid rgba(233,196,122,.16);border-radius:14px;
+    padding:12px 14px;margin-top:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
 
   /* ===== 對決 ===== */
   #duel-section{display:flex;flex-direction:column;gap:12px;}
   .duel-controls{display:flex;flex-direction:column;gap:8px;}
   .duel-controls select,.duel-controls input,.duel-controls textarea{
-    background:#0f0b08;border:1px solid var(--border);color:var(--text);
-    padding:11px;border-radius:8px;font-size:15px;font-family:inherit;width:100%;
+    background:#120c08;border:1px solid var(--border);color:var(--text);
+    padding:12px 13px;border-radius:12px;font-size:14px;font-family:inherit;width:100%;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.45);
     -webkit-user-select:text;user-select:text;
   }
-  #duel-stage{
-    position:relative;background:radial-gradient(ellipse at center,#1a140d 0%,#0a0705 100%);
-    border:1px solid var(--border);border-radius:12px;
-    min-height:220px;display:none;overflow:hidden;padding:14px;
+  .duel-controls select{
+    -webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    padding-right:34px;
   }
+  .duel-controls select:focus,.duel-controls input:focus,.duel-controls textarea:focus{outline:none;border-color:var(--gold);}
+  #duel-stage{
+    position:relative;border-radius:16px;min-height:250px;display:none;overflow:hidden;padding:14px;
+    background:
+      radial-gradient(circle at 50% 45%,rgba(233,196,122,.16) 0%,rgba(0,0,0,0) 60%),
+      radial-gradient(ellipse at center,#1d150d 0%,#090604 100%);
+    border:1px solid rgba(233,196,122,.3);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.85),0 8px 24px rgba(0,0,0,.5);
+  }
+  #duel-stage::before{content:"";position:absolute;inset:8px;border-radius:12px;border:1px dashed rgba(233,196,122,.14);pointer-events:none;}
+  .vs-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:bold;letter-spacing:2px;font-style:italic;color:rgba(233,196,122,.2);text-shadow:0 0 18px rgba(233,196,122,.3);pointer-events:none;z-index:1;}
   #duel-stage.shake{animation:shake .4s ease;}
   @keyframes shake{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,2px);}40%{transform:translate(4px,-2px);}60%{transform:translate(-3px,1px);}80%{transform:translate(3px,-1px);}}
-  .fighter{position:absolute;text-align:center;transition:transform .35s cubic-bezier(.2,1.5,.5,1);}
-  #fighter-a{top:14px;left:50%;transform:translateX(-50%);}
-  #fighter-b{bottom:14px;left:50%;transform:translateX(-50%);}
+  .fighter{position:absolute;text-align:center;transition:transform .35s cubic-bezier(.2,1.5,.5,1);z-index:2;}
+  #fighter-a{top:16px;left:50%;transform:translateX(-50%);}
+  #fighter-b{bottom:16px;left:50%;transform:translateX(-50%);}
   .fighter .avatar{
-    width:48px;height:48px;border-radius:50%;
-    background:linear-gradient(135deg,#3a2a18,#1a120a);
+    width:64px;height:64px;border-radius:20px;
+    background:linear-gradient(145deg,#3f2c16,#1a120a);
     border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
-    font-size:22px;margin:0 auto 5px;box-shadow:0 0 14px rgba(212,168,67,.4);
+    font-size:30px;margin:0 auto 6px;
+    box-shadow:0 0 20px rgba(233,196,122,.45),inset 0 2px 0 rgba(255,255,255,.12);
     animation:avatarFloat 2.5s ease-in-out infinite;
   }
   @keyframes avatarFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
-  .fighter .fname{font-size:12px;color:var(--gold);letter-spacing:1px;}
-  .fighter .fskills{font-size:9px;color:var(--muted);margin-top:2px;max-width:120px;}
+  .fighter .fname{
+    display:inline-block;font-size:12px;color:#2b1a06;font-weight:bold;letter-spacing:1px;
+    padding:3px 10px;border-radius:999px;
+    background:linear-gradient(180deg,#ffe7ae,#c89a3e);
+    box-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  .fighter .fskills{font-size:9px;color:var(--muted);margin-top:4px;max-width:150px;}
   .clash-line{
     position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
     width:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
-    opacity:0;transition:all .3s;
+    opacity:0;transition:all .3s;z-index:3;
   }
   .clash-line.active{width:70%;opacity:1;box-shadow:0 0 20px var(--gold);}
   .impact{
     position:absolute;top:50%;left:50%;
     transform:translate(-50%,-50%) scale(0);
-    font-size:30px;color:var(--gold);text-shadow:0 0 24px var(--gold);
-    opacity:0;pointer-events:none;
+    font-size:34px;color:var(--gold);text-shadow:0 0 24px var(--gold);
+    opacity:0;pointer-events:none;z-index:4;
   }
   .impact.active{animation:impactPop .6s ease forwards;}
   @keyframes impactPop{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}60%{transform:translate(-50%,-50%) scale(1.6);opacity:1;}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0;}}
-  .spark{position:absolute;width:5px;height:5px;background:var(--gold);border-radius:50%;pointer-events:none;box-shadow:0 0 6px var(--gold);}
+  .spark{position:absolute;width:5px;height:5px;background:var(--gold);border-radius:50%;pointer-events:none;box-shadow:0 0 6px var(--gold);z-index:3;}
   #duel-text{
-    background:#0f0b08;border:1px solid var(--border);border-radius:8px;
-    padding:12px;min-height:80px;font-size:14px;line-height:1.9;
+    background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.18);border-radius:14px;
+    padding:12px 14px;min-height:80px;font-size:13px;line-height:1.9;
     white-space:pre-wrap;color:var(--text);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
   }
-  .winner-badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:13px;margin-bottom:8px;letter-spacing:2px;}
-  .win{background:rgba(42,74,42,.8);color:var(--green);border:1px solid #4a7a4a;}
-  .lose{background:rgba(74,42,42,.8);color:var(--red);border:1px solid #7a4a4a;}
-  .draw{background:rgba(58,58,42,.8);color:#c9a14a;border:1px solid #6a6a4a;}
+  .winner-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;margin-bottom:8px;letter-spacing:2px;font-weight:bold;}
+  .win{background:rgba(42,74,42,.85);color:var(--green);border:1px solid #4a8a4a;box-shadow:0 0 12px rgba(134,224,143,.3);}
+  .lose{background:rgba(74,42,42,.85);color:var(--red);border:1px solid var(--red);box-shadow:0 0 12px rgba(255,112,112,.3);}
+  .draw{background:rgba(58,58,42,.85);color:#e2c05f;border:1px solid #8a8a4a;box-shadow:0 0 12px rgba(226,192,95,.3);}
 
   .card-list{display:flex;flex-direction:column;gap:8px;}
   .card-item{
-    background:#0f0b08;border:1px solid var(--border);border-radius:8px;
+    background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.16);border-radius:12px;
     padding:10px 12px;font-size:13px;
     display:flex;justify-content:space-between;align-items:center;gap:8px;
   }
-  .card-item .name{color:var(--gold);font-weight:bold;}
+  .card-item .name{color:var(--gold-strong);font-weight:bold;}
   .card-item .meta{color:var(--muted);font-size:11px;}
-  .card-item button{padding:6px 12px;min-height:34px;font-size:12px;width:auto;}
+  .card-item button{padding:6px 12px;min-height:34px;font-size:12px;width:auto;flex-shrink:0;}
 
-  #qr-canvas-wrap{background:#fff;padding:10px;border-radius:10px;display:none;margin:10px auto 0;width:fit-content;}
-  #qr-canvas-wrap canvas{display:block;width:180px;height:180px;}
-  #scanner-video{width:100%;max-width:300px;border-radius:10px;background:#000;display:block;margin:0 auto;}
-  #scanner-status{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;}
+  /* ===== 武林卡 / QR ===== */
+  #qr-canvas-wrap{
+    background:linear-gradient(160deg,#fff8e8,#ffffff);padding:12px;border-radius:16px;
+    display:none;margin:12px auto 0;width:fit-content;
+    box-shadow:0 0 0 1px rgba(233,196,122,.5),0 10px 26px rgba(0,0,0,.5);
+  }
+  #qr-canvas-wrap canvas{display:block;width:190px;height:190px;}
+
+  /* ===== 掃描器 ===== */
+  #scanner-panel{display:flex;flex-direction:column;gap:10px;}
+  .scan-frame{
+    position:relative;border-radius:18px;overflow:hidden;background:#050403;
+    border:1px solid rgba(233,196,122,.4);min-height:200px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 30px rgba(0,0,0,.85),0 8px 22px rgba(0,0,0,.5);
+  }
+  .scan-frame::before,.scan-frame::after{
+    content:"";position:absolute;width:26px;height:26px;pointer-events:none;z-index:4;
+    border:3px solid var(--gold);filter:drop-shadow(0 0 6px rgba(233,196,122,.8));
+  }
+  .scan-frame::before{top:8px;left:8px;border-right:none;border-bottom:none;border-radius:8px 0 0 0;}
+  .scan-frame::after{bottom:8px;right:8px;border-left:none;border-top:none;border-radius:0 0 8px 0;}
+  #qr-reader{width:100%;min-height:200px;display:flex;align-items:center;justify-content:center;}
+  #qr-reader video{width:100%!important;height:auto!important;max-height:52vh;object-fit:cover;display:block;border-radius:14px;}
+  #qr-reader img{max-width:100%;max-height:52vh;border-radius:14px;display:block;}
+  .scan-laser{
+    position:absolute;left:6%;right:6%;top:15%;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,#ffd98a,transparent);
+    box-shadow:0 0 18px #ffd98a;opacity:0;pointer-events:none;z-index:3;
+  }
+  #scanner-panel.scanning .scan-laser{opacity:1;animation:laserScan 2.2s linear infinite;}
+  @keyframes laserScan{0%{top:12%;}50%{top:86%;}100%{top:12%;}}
+  #scanner-status{
+    text-align:center;font-size:12px;color:var(--muted);letter-spacing:1px;
+    padding:9px 12px;border-radius:10px;
+    background:rgba(233,196,122,.06);border:1px solid rgba(233,196,122,.14);
+  }
+  #scanner-status.ok{color:var(--green);border-color:rgba(134,224,143,.4);background:rgba(134,224,143,.08);}
+  #scanner-status.err{color:var(--red);border-color:rgba(255,112,112,.4);background:rgba(255,112,112,.08);}
+  .scan-actions{display:flex;gap:8px;}
+  .scan-actions .btn{flex:1;}
+
+  /* ===== 歷代武林卡 / 時間線 ===== */
   .legacy-item{
-    background:#0f0b08;border:1px solid var(--border);border-radius:8px;
+    background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.16);border-radius:12px;
     padding:10px 12px;margin-bottom:8px;font-size:13px;
     display:flex;justify-content:space-between;align-items:center;gap:8px;
   }
-  .legacy-item .lname{color:var(--gold);font-weight:bold;}
+  .legacy-item .lname{color:var(--gold-strong);font-weight:bold;}
   .legacy-item .lmeta{color:var(--muted);font-size:11px;}
-  .timeline-group{margin-bottom:8px;background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
-  .timeline-group summary{cursor:pointer;color:var(--gold);font-size:13px;outline:none;}
-  .timeline-group .ev{font-size:12px;color:var(--text);margin-top:6px;padding-left:8px;border-left:2px solid var(--border);}
+  .timeline-group{margin-bottom:8px;background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.16);border-radius:12px;padding:10px 12px;}
+  .timeline-group summary{cursor:pointer;color:var(--gold);font-size:13px;outline:none;letter-spacing:1px;}
+  .timeline-group .ev{font-size:12px;color:var(--text);margin-top:8px;padding-left:10px;border-left:2px solid var(--gold-dim);}
+
+  /* ===== 選單磚塊 ===== */
+  .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .menu-tile{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+    padding:14px 12px;border-radius:16px;cursor:pointer;font-family:inherit;text-align:left;
+    background:linear-gradient(160deg,#2a1e14,#17100b);
+    border:1px solid rgba(233,196,122,.22);color:var(--text);
+    box-shadow:var(--shadow-card);min-height:88px;touch-action:manipulation;
+    transition:transform .12s,border-color .15s,box-shadow .15s;
+  }
+  .menu-tile:active{transform:scale(.96);border-color:var(--gold);box-shadow:var(--glow-gold);}
+  .menu-tile .mt-ico{font-size:22px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+  .menu-tile .mt-label{font-size:14px;letter-spacing:1px;color:var(--gold-strong);font-weight:bold;display:block;}
+  .menu-tile .mt-sub{font-size:10px;color:var(--muted);letter-spacing:1px;display:block;margin-top:2px;}
+  .menu-tile .mt-body{display:flex;flex-direction:column;gap:3px;}
+  .menu-tile.row{grid-column:span 2;flex-direction:row;align-items:center;gap:14px;min-height:68px;}
+  .menu-tile.row .mt-ico{font-size:26px;}
+  .menu-tile.primary{
+    background:linear-gradient(135deg,#5a3b16 0%,#2e1d0c 75%);
+    border-color:rgba(233,196,122,.6);min-height:76px;
+    box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(233,196,122,.18),inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .menu-tile.primary .mt-label{font-size:16px;letter-spacing:2px;}
+  .menu-tile.danger .mt-label{color:var(--red);}
   #music-bars{position:absolute;bottom:calc(var(--safe-bottom) + 6px);left:8px;z-index:50;display:flex;gap:2px;align-items:flex-end;height:14px;opacity:.3;pointer-events:none;}
   #music-bars .bar{width:2px;background:var(--gold);border-radius:1px;animation:barDance 1s ease-in-out infinite;}
   @keyframes barDance{0%,100%{height:3px;}50%{height:12px;}}
@@ -330,7 +499,17 @@
 
 <div id="app">
   <div id="topbar">
-    <div class="title" id="top-title">武林一生</div>
+    <div class="hero-badge" id="hero-badge">🥷</div>
+    <div class="hero-info">
+      <div class="title" id="top-title">武林一生</div>
+      <div class="hud-row" id="hud-row" style="display:none;">
+        <span class="hud-ico">❤</span>
+        <div class="hud-bar hp"><i id="hud-hp-fill"></i></div>
+        <span class="hud-ico">⚡</span>
+        <div class="hud-bar fp"><i id="hud-fp-fill"></i></div>
+        <span class="hud-season" id="hud-season"></span>
+      </div>
+    </div>
     <button class="icon-btn" id="btn-status">📊</button>
     <button class="icon-btn" id="btn-menu">☰</button>
   </div>
@@ -338,7 +517,7 @@
   <div id="bottom">
     <div id="hint-row"></div>
     <div id="input-area">
-      <input id="player-input" type="text" placeholder="輸入你嘅行動……" autocomplete="off">
+      <input id="player-input" type="text" placeholder="你打算點做？輸入行動……" autocomplete="off">
       <button id="send-btn">➤</button>
     </div>
     <div id="loading">AI 正在推演江湖</div>
@@ -347,22 +526,36 @@
   <!-- 覆蓋層全部放喺 #app 入面 -->
   <div class="overlay" id="setup-overlay">
     <div class="sheet">
-      <div class="sheet-header"><h3>踏入江湖</h3><button class="icon-btn" id="setup-close">✕</button></div>
+      <div class="sheet-header"><h3>⚔ 踏入江湖</h3><button class="icon-btn" id="setup-close">✕</button></div>
       <div class="sheet-body">
         <div id="setup">
-          <label>DeepSeek API Key</label>
-          <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
-          <label>角色姓名</label>
-          <input type="text" id="char-name" placeholder="無名">
-          <label>初始門派 / 身份</label>
-          <input type="text" id="char-origin" placeholder="江湖散人">
-          <label>遊戲模式</label>
-          <select id="game-mode"><option value="normal">正常模式（全隨機）</option><option value="daily">每日挑戰</option></select>
-          <button class="btn" id="start-btn">踏入江湖</button>
-          <button class="btn secondary" id="resume-btn" style="display:none;">繼續上次江湖</button>
+          <div class="setup-hero">
+            <div class="setup-logo">武林一生</div>
+            <div class="setup-sub">一入江湖歲月催</div>
+          </div>
+          <div class="field">
+            <label>🔑 DeepSeek API Key</label>
+            <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="field" style="flex:1;min-width:0;">
+              <label>🧍 角色姓名</label>
+              <input type="text" id="char-name" placeholder="無名">
+            </div>
+            <div class="field" style="flex:1;min-width:0;">
+              <label>🏯 初始身份</label>
+              <input type="text" id="char-origin" placeholder="江湖散人">
+            </div>
+          </div>
+          <div class="field">
+            <label>🎲 遊戲模式</label>
+            <select id="game-mode"><option value="normal">正常模式（全隨機）</option><option value="daily">每日挑戰</option></select>
+          </div>
+          <button class="btn" id="start-btn">⚔ 踏入江湖</button>
+          <button class="btn secondary" id="resume-btn" style="display:none;">▶ 繼續上次江湖</button>
           <div style="display:flex;gap:8px;">
-            <button class="btn secondary" id="export-save-btn" style="flex:1;">匯出存檔</button>
-            <button class="btn secondary" id="import-save-btn" style="flex:1;">匯入存檔</button>
+            <button class="btn secondary" id="export-save-btn" style="flex:1;">📤 匯出存檔</button>
+            <button class="btn secondary" id="import-save-btn" style="flex:1;">📥 匯入存檔</button>
           </div>
           <input type="file" id="import-file" accept="application/json" style="display:none;">
         </div>
@@ -372,31 +565,48 @@
 
   <div class="overlay" id="status-overlay">
     <div class="sheet">
-      <div class="sheet-header"><h3>角色狀態</h3><button class="icon-btn" id="status-close">✕</button></div>
+      <div class="sheet-header"><h3>📊 角色狀態</h3><button class="icon-btn" id="status-close">✕</button></div>
       <div class="sheet-body">
         <div id="stats"></div>
-        <div style="margin-top:12px;">
-          <div style="color:var(--muted);font-size:12px;margin-bottom:6px;">武學技能</div>
+        <div style="margin-top:14px;">
+          <div class="section-title">✨ 武學技能</div>
           <div id="skills-list"><span style="color:var(--muted);font-size:12px;">尚未領悟</span></div>
         </div>
-        <div id="destiny-panel"><span>命格暗示：</span><span class="hint" id="destiny-hint">尚未顯現</span></div>
-        <div id="season-panel"><span>季節：</span><span class="season" id="season-text">春</span></div>
+        <div id="destiny-panel"><span>🔮 命格暗示：</span><span class="hint" id="destiny-hint">尚未顯現</span></div>
+        <div id="season-panel"><span>🍃 季節：</span><span class="season" id="season-text">春</span></div>
       </div>
     </div>
   </div>
 
   <div class="overlay" id="menu-overlay">
     <div class="sheet">
-      <div class="sheet-header"><h3>江湖選單</h3><button class="icon-btn" id="menu-close">✕</button></div>
+      <div class="sheet-header"><h3>🗺 江湖選單</h3><button class="icon-btn" id="menu-close">✕</button></div>
       <div class="sheet-body">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <button class="btn" id="menu-duel">⚔️ 江湖對決</button>
-          <button class="btn secondary" id="menu-report">📜 生涯報告</button>
-          <button class="btn secondary" id="menu-timeline">📖 事件時間線</button>
-          <button class="btn secondary" id="menu-card">📋 武林卡 / QR</button>
-          <button class="btn secondary" id="menu-sound">🔊 音效開關</button>
-          <button class="btn secondary" id="menu-music">🎵 音樂開關</button>
-          <button class="btn secondary" id="menu-restart">🔄 重新開始</button>
+        <div class="menu-grid">
+          <button class="menu-tile row primary" id="menu-duel">
+            <span class="mt-ico">⚔️</span>
+            <span class="mt-body"><span class="mt-label">江湖對決</span><span class="mt-sub">挑戰高手 · 掃描武林卡 QR</span></span>
+          </button>
+          <button class="menu-tile" id="menu-report">
+            <span class="mt-ico">📜</span><span class="mt-label">生涯報告</span><span class="mt-sub">武林史書評級</span>
+          </button>
+          <button class="menu-tile" id="menu-timeline">
+            <span class="mt-ico">📖</span><span class="mt-label">事件時間線</span><span class="mt-sub">一生大事回顧</span>
+          </button>
+          <button class="menu-tile row" id="menu-card">
+            <span class="mt-ico">📋</span>
+            <span class="mt-body"><span class="mt-label">武林卡 / QR</span><span class="mt-sub">複製卡 JSON · 生成 QR Code</span></span>
+          </button>
+          <button class="menu-tile" id="menu-sound">
+            <span class="mt-ico" id="menu-sound-ico">🔊</span><span class="mt-label" id="menu-sound-label">音效</span><span class="mt-sub" id="menu-sound-sub">開</span>
+          </button>
+          <button class="menu-tile" id="menu-music">
+            <span class="mt-ico" id="menu-music-ico">🎵</span><span class="mt-label" id="menu-music-label">音樂</span><span class="mt-sub" id="menu-music-sub">開</span>
+          </button>
+          <button class="menu-tile row danger" id="menu-restart">
+            <span class="mt-ico">🔄</span>
+            <span class="mt-body"><span class="mt-label">重新開始</span><span class="mt-sub">清除目前存檔，重新踏入江湖</span></span>
+          </button>
         </div>
       </div>
     </div>
@@ -409,30 +619,39 @@
         <div id="duel-section">
           <div class="duel-controls">
             <select id="opponent-type">
-              <option value="ai">隨機 AI 高手</option>
-              <option value="player">另一位玩家嘅卡</option>
-              <option value="qr">掃描 QR Code</option>
-              <option value="legacy">歷代武林卡</option>
+              <option value="ai">🤖 隨機 AI 高手</option>
+              <option value="player">📝 另一位玩家嘅卡</option>
+              <option value="qr">📷 掃描 QR Code</option>
+              <option value="legacy">🏛 歷代武林卡</option>
             </select>
             <input type="text" id="opponent-name" placeholder="對手稱號" style="display:none;">
             <textarea id="opponent-card" placeholder="貼上對手嘅武俠卡 JSON" style="display:none;min-height:70px;font-family:monospace;font-size:12px;"></textarea>
-            <button class="btn" id="fight-btn">開打</button>
+            <button class="btn" id="fight-btn">⚔️ 開打</button>
           </div>
           <div id="scanner-panel" style="display:none;">
-            <video id="scanner-video" playsinline></video>
+            <div class="scan-frame">
+              <div id="qr-reader"></div>
+              <div class="scan-laser"></div>
+            </div>
             <div id="scanner-status">準備掃描……</div>
-            <button class="btn secondary" id="stop-scan-btn" style="margin-top:8px;">停止掃描</button>
+            <div class="scan-actions">
+              <button class="btn secondary" id="scan-camera-btn">📷 開啟鏡頭</button>
+              <button class="btn" id="scan-album-btn">🖼️ 相簿</button>
+            </div>
+            <button class="btn secondary" id="stop-scan-btn">停止掃描</button>
+            <input type="file" id="scan-file-input" accept="image/*" style="display:none;">
           </div>
           <div id="legacy-panel" style="display:none;">
-            <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">歷代武林卡</div>
+            <div class="section-title">🏛 歷代武林卡</div>
             <div id="legacy-list"></div>
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="btn secondary" id="export-legacy-btn" style="flex:1;">匯出</button>
-              <button class="btn secondary" id="import-legacy-btn" style="flex:1;">匯入</button>
+              <button class="btn secondary" id="export-legacy-btn" style="flex:1;">📤 匯出</button>
+              <button class="btn secondary" id="import-legacy-btn" style="flex:1;">📥 匯入</button>
             </div>
             <textarea id="legacy-transfer" placeholder="匯出／匯入 JSON" style="display:none;min-height:70px;margin-top:8px;font-family:monospace;font-size:12px;"></textarea>
           </div>
           <div id="duel-stage">
+            <div class="vs-badge">VS</div>
             <div class="clash-line" id="clash-line"></div>
             <div class="impact" id="impact">⚔</div>
             <div class="fighter" id="fighter-a"><div class="avatar">🥷</div><div class="fname" id="fname-a">你</div><div class="fskills" id="fskills-a"></div></div>
@@ -441,7 +660,7 @@
           <div id="duel-text"></div>
           <div id="duel-history" class="card-list"></div>
           <div id="replay-panel" style="display:none;">
-            <div style="color:var(--gold);font-size:14px;margin-bottom:8px;">對決回放</div>
+            <div class="section-title">🎬 對決回放</div>
             <div id="replay-content"></div>
           </div>
         </div>
@@ -470,10 +689,11 @@
     <div class="sheet">
       <div class="sheet-header"><h3>📋 武林卡</h3><button class="icon-btn" id="card-close">✕</button></div>
       <div class="sheet-body">
-        <textarea id="card-json" readonly style="width:100%;min-height:100px;background:#0f0b08;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn secondary" id="copy-card-btn" style="flex:1;">複製卡 JSON</button>
-          <button class="btn" id="gen-qr-btn" style="flex:1;">生成 QR Code</button>
+        <div class="section-title">📜 卡面 JSON</div>
+        <textarea id="card-json" readonly style="width:100%;min-height:100px;background:#120c08;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45);"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn secondary" id="copy-card-btn" style="flex:1;">📋 複製卡 JSON</button>
+          <button class="btn" id="gen-qr-btn" style="flex:1;">📱 生成 QR Code</button>
         </div>
         <div id="qr-canvas-wrap"><canvas id="qr-canvas"></canvas></div>
       </div>
@@ -482,7 +702,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="var _h=document.createElement('script');_h.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(_h);"></script>
 
 <script>
 const API_URL="https://api.deepseek.com/chat/completions";
@@ -727,10 +947,14 @@ $("timeline-close").addEventListener("click",()=>closeOverlay("timeline-overlay"
 $("card-close").addEventListener("click",()=>closeOverlay("card-overlay"));
 
 document.querySelectorAll(".overlay").forEach(o=>{
-  o.addEventListener("click",e=>{if(e.target===o)closeOverlay(o.id);});
+  o.addEventListener("click",e=>{
+    if(e.target!==o)return;
+    closeOverlay(o.id);
+    if(o.id==="duel-overlay"){stopScan();updateMusicForContext();}
+  });
 });
 
-$("menu-duel").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("duel-overlay");renderDuelHistory();updateMusicForContext();});
+$("menu-duel").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("duel-overlay");renderDuelHistory();onOpponentTypeChange();updateMusicForContext();});
 $("menu-report").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("report-overlay");});
 $("menu-timeline").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("timeline-overlay");});
 $("menu-card").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("card-overlay");});
@@ -738,17 +962,27 @@ $("menu-sound").addEventListener("click",toggleSound);
 $("menu-music").addEventListener("click",toggleMusic);
 $("menu-restart").addEventListener("click",()=>{if(confirm("確定重新開始？")){localStorage.removeItem(LS_SAVE);location.reload();}});
 
+function updateSoundUI(){
+  const ico=$("menu-sound-ico"),sub=$("menu-sound-sub");
+  if(ico)ico.textContent=soundEnabled?"🔊":"🔇";
+  if(sub)sub.textContent=soundEnabled?"開":"關";
+}
+function updateMusicUI(){
+  const ico=$("menu-music-ico"),sub=$("menu-music-sub");
+  if(ico)ico.textContent=musicEnabled?"🎵":"🔇";
+  if(sub)sub.textContent=musicEnabled?"開":"關";
+  $("music-bars").classList.toggle("paused",!musicEnabled);
+}
 function toggleSound(){
   soundEnabled=!soundEnabled;
   localStorage.setItem(LS_SOUND,soundEnabled?"on":"off");
-  $("menu-sound").textContent=soundEnabled?"🔊 音效開關（開）":"🔇 音效開關（關）";
+  updateSoundUI();
   if(soundEnabled)SFX.click();
 }
 function toggleMusic(){
   musicEnabled=!musicEnabled;
   localStorage.setItem(LS_MUSIC,musicEnabled?"on":"off");
-  $("menu-music").textContent=musicEnabled?"🎵 音樂開關（開）":"🔇 音樂開關（關）";
-  $("music-bars").classList.toggle("paused",!musicEnabled);
+  updateMusicUI();
   if(musicEnabled){ensureAudio();updateMusicForContext();}else stopMusic();
 }
 
@@ -757,9 +991,8 @@ window.addEventListener("load",()=>{
   const saved=localStorage.getItem(LS_KEY);
   if(saved)$("api-key").value=saved;
   if(localStorage.getItem(LS_SAVE))$("resume-btn").style.display="block";
-  $("menu-sound").textContent=soundEnabled?"🔊 音效開關（開）":"🔇 音效開關（關）";
-  $("menu-music").textContent=musicEnabled?"🎵 音樂開關（開）":"🔇 音樂開關（關）";
-  $("music-bars").classList.toggle("paused",!musicEnabled);
+  updateSoundUI();
+  updateMusicUI();
   updateSeasonParticles();
   openOverlay("setup-overlay");
 });
@@ -772,7 +1005,17 @@ $("opponent-type").addEventListener("change",onOpponentTypeChange);
 $("fight-btn").addEventListener("click",startDuel);
 $("copy-card-btn").addEventListener("click",()=>{$("card-json").select();document.execCommand("copy");alert("已複製！");});
 $("gen-qr-btn").addEventListener("click",generateQR);
-$("stop-scan-btn").addEventListener("click",stopScan);
+$("stop-scan-btn").addEventListener("click",()=>{stopScan();});
+$("scan-camera-btn").addEventListener("click",()=>{
+  if(scanning){setScanStatus("📷 鏡頭已開啟，對準對手嘅 QR Code 即可。","ok");return;}
+  startCameraScan();
+});
+$("scan-album-btn").addEventListener("click",()=>{ $("scan-file-input").click(); });
+$("scan-file-input").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(f)scanFromFile(f);
+});
 $("export-legacy-btn").addEventListener("click",exportLegacy);
 $("import-legacy-btn").addEventListener("click",importLegacy);
 $("export-save-btn").addEventListener("click",exportSave);
@@ -822,6 +1065,7 @@ function startGame(){
 
   closeOverlay("setup-overlay");
   $("top-title").textContent=`${name} · ${state.角色.境界}`;
+  updateHUD();
   updateSeasonParticles();updateMusicForContext();
   addStoryEntry({
     age:16,player:"（踏入江湖）",
@@ -849,6 +1093,7 @@ function resumeGame(){
     localStorage.setItem(LS_KEY,apiKey);
     closeOverlay("setup-overlay");
     $("top-title").textContent=`${state.角色.姓名} · ${state.角色.境界}`;
+    updateHUD();
     updateSeasonParticles();updateMusicForContext();
     $("story").innerHTML="";
     (state.事件記錄||[]).slice(-5).forEach(ev=>{
@@ -881,6 +1126,7 @@ function importSave(e){
       if(apiKey)localStorage.setItem(LS_KEY,apiKey);
       closeOverlay("setup-overlay");
       $("top-title").textContent=`${state.角色.姓名} · ${state.角色.境界}`;
+      updateHUD();
       updateSeasonParticles();updateMusicForContext();
       $("story").innerHTML="";
       (state.事件記錄||[]).slice(-5).forEach(ev=>{
@@ -893,18 +1139,44 @@ function importSave(e){
   reader.readAsText(file);e.target.value="";
 }
 
+function updateHUD(){
+  const row=$("hud-row");
+  if(!row)return;
+  if(!state){row.style.display="none";return;}
+  const s=state;
+  row.style.display="flex";
+  const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
+  const hpFill=$("hud-hp-fill"),fpFill=$("hud-fp-fill");
+  if(hpFill)hpFill.style.width=clamp(s.健康)+"%";
+  if(fpFill)fpFill.style.width=clamp(s.疲勞)+"%";
+  const seasonEl=$("hud-season");
+  if(seasonEl)seasonEl.textContent=`${s.季節}·${Math.floor(s.角色.年齡)}歲`;
+  const badge=$("hero-badge");
+  if(badge)badge.textContent=(s.角色.姓名||"俠").trim().slice(0,1);
+}
+
 function renderStatusModal(){
   if(!state)return;
   const s=state;
+  const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
+  const bars=[
+    {k:"健康",v:`${s.健康} / 100`,pct:clamp(s.健康),danger:s.健康<30},
+    {k:"疲勞",v:`${s.疲勞} / 100`,pct:clamp(s.疲勞),danger:s.疲勞>70}
+  ];
+  const barsHtml=bars.map(b=>
+    `<div class="stat-item with-bar ${b.danger?"danger":""}" style="grid-column:span 2;">
+      <div class="stat-top"><span class="k">${b.k}</span><span class="v">${b.v}</span></div>
+      <div class="stat-bar"><i style="width:${b.pct}%"></i></div>
+    </div>`
+  ).join("");
   const items=[
     ["姓名",s.角色.姓名],["年齡",s.角色.年齡+" 歲"],["身份",s.角色.身份],["境界",s.角色.境界],
     ["內力",s.屬性.內力],["武學",s.屬性.武學],["輕功",s.屬性.輕功],["膽識",s.屬性.膽識],
     ["智謀",s.屬性.智謀],["魅力",s.屬性.魅力],["體魄",s.屬性.體魄],
-    ["健康",s.健康,s.健康<30],["疲勞",s.疲勞,s.疲勞>70],
     ["銀兩",s.銀兩],["正派聲望",s.聲望.正派],["邪派聲望",s.聲望.邪派],
     ["中立聲望",s.聲望.中立],["時代",s.時代],["季節",s.季節],["回合",s.回合數]
   ];
-  $("stats").innerHTML=items.map(([k,v,danger])=>
+  $("stats").innerHTML=barsHtml+items.map(([k,v,danger])=>
     `<div class="stat-item ${danger?"danger":""}"><span class="k">${k}</span><span class="v">${v}</span></div>`
   ).join("");
   const sl=$("skills-list");
@@ -914,6 +1186,7 @@ function renderStatusModal(){
   if(!s.命格暗示||!s.命格暗示.length){dh.textContent="尚未顯現";}
   else{dh.textContent=s.命格暗示.slice(-3).join("；")+(s.命格覺醒?"（命格已覺醒）":"");}
   $("season-text").textContent=s.季節+"（第 "+(Math.floor(s.季節計數/4)+1)+" 年）";
+  updateHUD();
 }
 
 let typingSkip=false;
@@ -1098,6 +1371,7 @@ async function applyResult(playerInput,r,eventCat,dice){
   if(!s.命格覺醒){const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;if(s.角色.年齡>=40||avg>60){s.命格覺醒=true;deltaLines.push("命格覺醒！");}}
   if(r.觸發事件&&r.觸發事件.描述){s.事件記錄.push({年齡:s.角色.年齡,類型:r.觸發事件.類型||"未知",描述:r.觸發事件.描述});}
   $("top-title").textContent=`${s.角色.姓名} · ${s.角色.境界}`;
+  updateHUD();
   addStoryEntry({age:s.角色.年齡,player:playerInput,result:`【${r.判定||"結果"}】${r.敘事||""}`,event:r.觸發事件&&r.觸發事件.描述?`（${r.觸發事件.類型||"事件"}）${r.觸發事件.描述}`:"",delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")});
   if(Array.isArray(r.下回合提示)&&r.下回合提示.length)setHints(r.下回合提示.slice(0,4));
   else setHints(["繼續探索","靜觀其變","尋找機緣"]);
@@ -1215,15 +1489,158 @@ function generateQR(){
   const compact={姓名:myCard.姓名,享年:myCard.享年,身份:myCard.身份,最終境界:myCard.最終境界,屬性:myCard.屬性,聲望:myCard.聲望,技能:myCard.技能,命格:myCard.命格,時代:myCard.時代,物品:(myCard.物品||[]).slice(0,6),健康:myCard.健康,回合數:myCard.回合數,結局:myCard.結局,事件記錄:(myCard.事件記錄||[]).slice(-5)};
   QRCode.toCanvas(canvas,JSON.stringify(compact),{width:180,margin:1,errorCorrectionLevel:"L"},err=>{if(err){alert("QR 生成失敗："+err.message);wrap.style.display="none";}});
 }
-function startScan(){
-  $("scanner-panel").style.display="block";$("scanner-status").textContent="準備掃描……";scannedOpponent=null;
-  if(scanning)return;scanning=true;
-  qrScanner=new Html5Qrcode("scanner-video");
-  qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:180,height:180}},
-    decodedText=>{try{const card=JSON.parse(decodedText);scannedOpponent=card;$("scanner-status").textContent=`✅ 已掃描：${card.姓名||"高手"}，正在開打……`;stopScan();setTimeout(()=>autoFightWithScanned(card),400);}catch(e){$("scanner-status").textContent="❌ QR 內容非有效武林卡，請再試。";}},()=>{}
-  ).catch(err=>{scanning=false;$("scanner-status").textContent="無法啟動鏡頭："+err.message;});
+function setScanStatus(msg,cls){
+  const el=$("scanner-status");if(!el)return;
+  el.textContent=msg;el.className=cls||"";
 }
-function stopScan(){if(qrScanner&&scanning){qrScanner.stop().then(()=>{qrScanner.clear();qrScanner=null;scanning=false;$("scanner-panel").style.display="none";}).catch(()=>{scanning=false;$("scanner-panel").style.display="none";});}else{$("scanner-panel").style.display="none";}}
+function cleanupScanner(){
+  const s=qrScanner;qrScanner=null;
+  if(!s)return;
+  try{s.clear();}catch(e){}
+}
+function scanErrorMsg(err){
+  const name=(err&&err.name)||"";
+  const msg=(err&&err.message)||String(err||"");
+  const all=name+" "+msg;
+  if(/NotAllowed|Permission|denied/i.test(all))
+    return "❌ 鏡頭權限被拒絕。請按網址列左邊嘅鎖頭 → 相機 → 允許，再試一次；亦可直接使用「🖼️ 相簿」掃描截圖。";
+  if(/NotFound|DevicesNotFound|device not found|no camera/i.test(all))
+    return "❌ 搵唔到可用嘅鏡頭，請改用「🖼️ 相簿」掃描圖片。";
+  if(/NotReadable|TrackStart|Could not start video|in use|busy|Being used/i.test(all))
+    return "❌ 鏡頭被其他程式佔用，請先關閉其他用緊相機嘅 App／分頁再試。";
+  if(/Overconstrained|constraint/i.test(all))
+    return "❌ 鏡頭唔支援所需設定，請改用「🖼️ 相簿」掃描。";
+  if(/secure|https/i.test(msg))
+    return "❌ 相機只可以在 HTTPS 或 localhost 環境使用，請改用「🖼️ 相簿」掃描。";
+  return "❌ 無法開啟鏡頭："+(msg||"未知錯誤")+"。請改用「🖼️ 相簿」掃描。";
+}
+function startScan(){
+  const panel=$("scanner-panel");
+  panel.style.display="flex";
+  scannedOpponent=null;
+  if(scanning){
+    panel.classList.add("scanning");
+    setScanStatus("📷 鏡頭已開啟，對準對手嘅 QR Code 即可。","ok");
+    return;
+  }
+  panel.classList.remove("scanning");
+  setScanStatus("準備掃描……");
+  startCameraScan();
+}
+async function tryStartCamera(source){
+  if(scanStopPromise){try{await scanStopPromise;}catch(e){}}
+  cleanupScanner();
+  const reader=$("qr-reader");if(reader)reader.innerHTML="";
+  const inst=new Html5Qrcode("qr-reader",{verbose:false});
+  qrScanner=inst;
+  try{
+    await inst.start(source,{fps:10},onScanSuccess,()=>{});
+  }catch(err){
+    if(qrScanner===inst)qrScanner=null;
+    try{inst.clear();}catch(e){}
+    throw err;
+  }
+  if(qrScanner!==inst){
+    /* 啟動期間已被使用者中止：立即關掉鏡頭 */
+    try{await inst.stop();}catch(e){}
+    try{inst.clear();}catch(e){}
+    throw new Error("scan cancelled");
+  }
+  return inst;
+}
+async function startCameraScan(){
+  if(scanning)return;
+  if(typeof Html5Qrcode==="undefined"){
+    setScanStatus("❌ 掃描程式庫載入失敗，請檢查網絡後重新整理；或改用「🖼️ 相簿」掃描。","err");return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setScanStatus("❌ 此瀏覽器／環境唔支援開啟鏡頭（需 HTTPS 或 localhost），請改用「🖼️ 相簿」掃描。","err");return;
+  }
+  scanning=true;
+  $("scanner-panel").classList.add("scanning");
+  setScanStatus("📷 正在開啟鏡頭……");
+  let cameras=[];
+  try{cameras=await Html5Qrcode.getCameras();}catch(e){}
+  const sources=[];
+  if(cameras&&cameras.length){
+    const back=cameras.find(c=>/back|rear|environment|後置|背面/i.test(c.label||""))||cameras[cameras.length-1];
+    sources.push({deviceId:{exact:back.id}});
+    cameras.forEach(c=>{if(c.id!==back.id)sources.push({deviceId:{exact:c.id}});});
+  }
+  sources.push({facingMode:"environment"});
+  sources.push({facingMode:"user"});
+  let lastErr=null;
+  for(const src of sources){
+    if(!scanning)return;
+    try{
+      await tryStartCamera(src);
+      if(!scanning){stopScan(true);return;}
+      setScanStatus("📷 請對準對手嘅 QR Code……","ok");
+      return;
+    }catch(err){
+      lastErr=err;
+      cleanupScanner();
+      const all=((err&&err.name)||"")+" "+((err&&err.message)||"");
+      if(/scan cancelled/i.test(all))return;
+      if(/NotAllowed|Permission|denied/i.test(all))break;
+    }
+  }
+  scanning=false;
+  cleanupScanner();
+  $("scanner-panel").classList.remove("scanning");
+  setScanStatus(scanErrorMsg(lastErr),"err");
+}
+function onScanSuccess(decodedText){
+  let card=null;
+  try{card=JSON.parse(decodedText);}catch(e){card=null;}
+  if(!card||typeof card!=="object"||Array.isArray(card)){
+    setScanStatus("❌ QR 內容唔係武林卡，請對準正確嘅 QR Code 再試。","err");
+    return;
+  }
+  scannedOpponent=card;
+  setScanStatus(`✅ 已掃描：${card.姓名||"高手"}，正在開打……`,"ok");
+  stopScan(true);
+  setTimeout(()=>{const p=$("scanner-panel");if(p)p.style.display="none";},1500);
+  setTimeout(()=>autoFightWithScanned(card),400);
+}
+async function scanFromFile(file){
+  if(typeof Html5Qrcode==="undefined"){
+    setScanStatus("❌ 掃描程式庫載入失敗，請檢查網絡後重新整理。","err");return;
+  }
+  const panel=$("scanner-panel");
+  panel.style.display="flex";
+  await stopScan(true);
+  setScanStatus("🖼️ 正在辨識圖片中嘅 QR Code……");
+  const tmp=new Html5Qrcode("qr-reader",{verbose:false});
+  try{
+    const text=await tmp.scanFile(file,true);
+    try{tmp.clear();}catch(e){}
+    onScanSuccess(text);
+  }catch(err){
+    try{tmp.clear();}catch(e){}
+    const reader=$("qr-reader");if(reader)reader.innerHTML="";
+    setScanStatus("❌ 圖片中搵唔到有效 QR Code，請揀一張清晰、完整嘅武林卡 QR 圖再試。","err");
+  }
+}
+let scanStopPromise=null;
+function stopScan(keepPanel){
+  const panel=$("scanner-panel");
+  if(panel)panel.classList.remove("scanning");
+  scanning=false;
+  const s=qrScanner;qrScanner=null;
+  const cleanup=()=>{
+    if(!keepPanel&&panel&&!scanning){panel.style.display="none";}
+    if(keepPanel&&!scanning){
+      const reader=$("qr-reader");if(reader)reader.innerHTML="";
+    }
+  };
+  if(!s){cleanup();return Promise.resolve();}
+  let p;
+  try{p=s.stop();}catch(e){p=Promise.resolve();}
+  scanStopPromise=Promise.resolve(p).catch(()=>{}).then(()=>{try{s.clear();}catch(e){}}).then(cleanup);
+  scanStopPromise.then(()=>{scanStopPromise=null;});
+  return scanStopPromise;
+}
 
 async function startDuel(){
   if(busy||!myCard)return;
@@ -1270,7 +1687,7 @@ async function playDuelAnimation(result,nameA,nameB){
   textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${escapeHtml(badgeText)}</span>\n\n`;
   if(result.勝者==="甲")SFX.win();else if(result.勝者==="乙")SFX.lose();
   await typeText(textEl,result.戰報||"",15);
-  if(result.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:#c9a14a;">⚡ 關鍵轉折：${escapeHtml(result.關鍵轉折)}</span>`;
+  if(result.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:var(--gold);">⚡ 關鍵轉折：${escapeHtml(result.關鍵轉折)}</span>`;
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 function typeText(el,text,speed=20){return new Promise(resolve=>{const span=document.createElement("span");el.appendChild(span);let i=0;const timer=setInterval(()=>{if(i>=text.length){clearInterval(timer);resolve();return;}span.textContent+=text[i++];el.scrollTop=el.scrollHeight;},speed);});}
@@ -1295,13 +1712,13 @@ window.replayDuel=async function(idx){
   const rec=duelHistory[idx];if(!rec)return;
   const panel=$("replay-panel");panel.style.display="block";
   const content=$("replay-content");content.innerHTML="";
-  const textEl=document.createElement("div");textEl.style.cssText="background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:12px;min-height:80px;font-size:14px;line-height:1.9;white-space:pre-wrap;color:var(--text);";content.appendChild(textEl);
+  const textEl=document.createElement("div");textEl.style.cssText="background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.18);border-radius:14px;padding:12px 14px;min-height:80px;font-size:13px;line-height:1.9;white-space:pre-wrap;color:var(--text);";content.appendChild(textEl);
   const rounds=Array.isArray(rec.回合)&&rec.回合.length?rec.回合:[rec.戰報||""];
   for(let i=0;i<rounds.length;i++){await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,15);await sleep(200);}
   const badgeClass=rec.結果==="甲"?"win":rec.結果==="乙"?"lose":"draw";const badgeText=rec.結果==="甲"?"勝":rec.結果==="乙"?"負":"平手";
   textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${badgeText}</span>\n\n`;
   await typeText(textEl,rec.戰報||"",12);
-  if(rec.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:#c9a14a;">⚡ 關鍵轉折：${escapeHtml(rec.關鍵轉折)}</span>`;
+  if(rec.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:var(--gold);">⚡ 關鍵轉折：${escapeHtml(rec.關鍵轉折)}</span>`;
 };
 </script>
 </body>
