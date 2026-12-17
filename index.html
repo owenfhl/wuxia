@@ -3,36 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>武林一生 · 音效 · 日夜 · 回放</title>
+<title>武林一生 · 音樂動畫終極版</title>
 <style>
   :root{--bg:#0f0b08;--panel:#1c1510;--panel2:#241b14;--border:#3d2f1f;--gold:#d4a843;--gold-dim:#8a6a2a;--text:#e8dcc8;--muted:#8a7f6a;--red:#e05555;--green:#7fc97f;--blue:#7fa6c9;}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
-  body{font-family:"Noto Serif TC","PMingLiU",serif;background:radial-gradient(ellipse at 50% 0%,#1f1710 0%,#0f0b08 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:12px;overflow-x:hidden;font-size:16px;transition:background 1.5s ease,color 1.5s ease;}
+  body{font-family:"Noto Serif TC","PMingLiU",serif;background:radial-gradient(ellipse at 50% 0%,#1f1710 0%,#0f0b08 70%);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:12px;overflow-x:hidden;font-size:16px;transition:background 2s ease,color 2s ease;}
   body.night{background:radial-gradient(ellipse at 50% 0%,#0e1420 0%,#05070c 70%);}
   body.dawn{background:radial-gradient(ellipse at 50% 0%,#2a1f18 0%,#120c08 70%);}
   body.dusk{background:radial-gradient(ellipse at 50% 0%,#2a1810 0%,#120806 70%);}
+  body.season-spring{--gold:#d4a843;}
+  body.season-summer{--gold:#e0b84a;}
+  body.season-autumn{--gold:#c98a3a;}
+  body.season-winter{--gold:#9ab8d4;}
+
   #app{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
+
+  /* 背景粒子 */
   #particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
   .particle{position:absolute;width:3px;height:3px;background:var(--gold);border-radius:50%;opacity:.25;animation:floatUp linear infinite;}
   @keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:.3;}90%{opacity:.3;}100%{transform:translateY(-10vh) scale(1);opacity:0;}}
+
+  /* 季節粒子 */
+  #season-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .sp{position:absolute;pointer-events:none;animation:spFall linear infinite;}
+  @keyframes spFall{0%{transform:translateY(-10vh) rotate(0);opacity:0;}10%{opacity:.7;}90%{opacity:.7;}100%{transform:translateY(110vh) rotate(360deg);opacity:0;}}
+
   h1{text-align:center;font-size:28px;letter-spacing:5px;color:var(--gold);text-shadow:0 0 20px rgba(212,168,67,.5),0 0 40px rgba(212,168,67,.2);animation:titleGlow 3s ease-in-out infinite;}
   @keyframes titleGlow{0%,100%{text-shadow:0 0 20px rgba(212,168,67,.5),0 0 40px rgba(212,168,67,.2);}50%{text-shadow:0 0 30px rgba(212,168,67,.8),0 0 60px rgba(212,168,67,.4);}}
   .subtitle{text-align:center;font-size:12px;color:var(--muted);margin-top:-6px;letter-spacing:2px;}
-  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:fadeIn .5s ease;}
+
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:fadeIn .5s ease;position:relative;overflow:hidden;}
+  .panel::before{content:"";position:absolute;top:0;left:-100%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:panelScan 4s linear infinite;}
+  @keyframes panelScan{0%{left:-100%;}100%{left:100%;}}
   @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
   #setup{display:flex;flex-direction:column;gap:10px;}
   #setup label{font-size:13px;color:var(--muted);letter-spacing:1px;}
   #setup input,#setup select{background:#0f0b08;border:1px solid var(--border);color:var(--text);padding:13px;border-radius:8px;font-size:16px;width:100%;font-family:inherit;transition:border-color .2s,box-shadow .2s;}
   #setup input:focus,#setup select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.15);}
+
   button{background:linear-gradient(180deg,#8b5a2b,#5c3a1a);border:1px solid var(--gold);color:#f5e6c8;padding:14px 20px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all .2s;position:relative;overflow:hidden;min-height:48px;touch-action:manipulation;}
   button::after{content:"";position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s;}
   button:hover:not(:disabled)::after{left:100%;}
   button:active:not(:disabled){transform:scale(.97);}
-  button:hover:not(:disabled){background:linear-gradient(180deg,#a86b33,#6e4520);}
+  button:hover:not(:disabled){background:linear-gradient(180deg,#a86b33,#6e4520);box-shadow:0 4px 16px rgba(212,168,67,.3);}
   button:disabled{opacity:.4;cursor:not-allowed;}
   button.secondary{background:var(--panel);border-color:var(--border);color:var(--muted);}
   button.secondary:hover:not(:disabled){border-color:var(--gold);color:var(--text);}
+
   #game{display:none;flex-direction:column;gap:12px;}
   #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;}
   .stat-item{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;transition:transform .2s,border-color .2s;}
@@ -41,12 +60,15 @@
   .stat-item .v{color:var(--gold);font-weight:bold;}
   .stat-item.danger .v{color:var(--red);animation:pulseRed 1.2s infinite;}
   @keyframes pulseRed{0%,100%{opacity:1;}50%{opacity:.5;}}
+
   #skills-panel{display:flex;flex-wrap:wrap;gap:6px;background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;}
   #skills-panel .skills-title{color:var(--muted);margin-right:4px;}
   .skill-chip{background:linear-gradient(180deg,#2a2015,#1a140d);border:1px solid var(--gold-dim);color:var(--gold);padding:3px 10px;border-radius:12px;font-size:12px;letter-spacing:1px;animation:skillPop .4s ease;}
   @keyframes skillPop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+
   #destiny-panel,#season-panel{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--muted);}
   #destiny-panel .hint,#season-panel .season{color:var(--gold);font-style:italic;}
+
   #story{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:14px;min-height:240px;max-height:42vh;overflow-y:auto;font-size:15px;line-height:1.9;scroll-behavior:smooth;}
   #story::-webkit-scrollbar{width:6px;}
   #story::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
@@ -59,23 +81,29 @@
   .entry .event-line{color:#c9a14a;margin-top:6px;font-style:italic;}
   .entry .delta{color:var(--green);font-size:13px;margin-top:4px;}
   .entry .delta.neg{color:var(--red);}
+
   #input-area{display:flex;gap:8px;}
   #player-input{flex:1;background:#0f0b08;border:1px solid var(--border);color:var(--text);padding:14px;border-radius:8px;font-size:16px;font-family:inherit;transition:border-color .2s,box-shadow .2s;}
   #player-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.15);}
+
   #hint-row{display:flex;flex-wrap:wrap;gap:8px;}
   .hint-btn{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:10px 14px;border-radius:18px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s;min-height:40px;}
   .hint-btn:active{transform:scale(.95);border-color:var(--gold);color:var(--text);}
+
   #loading{text-align:center;color:var(--gold);font-size:14px;padding:8px;display:none;}
   #loading::after{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;margin-left:8px;animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
+
   #report{display:none;}
   #report pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8;color:var(--text);}
   .grade{font-size:64px;text-align:center;color:var(--gold);text-shadow:0 0 30px rgba(212,168,67,.6);animation:gradePop .8s cubic-bezier(.2,1.5,.5,1);}
   @keyframes gradePop{0%{transform:scale(0) rotate(-20deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+
   #duel-section{display:none;flex-direction:column;gap:12px;}
   .duel-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
   .duel-controls select,.duel-controls input,.duel-controls textarea{background:#0f0b08;border:1px solid var(--border);color:var(--text);padding:11px;border-radius:8px;font-size:15px;font-family:inherit;}
   .duel-controls select:focus,.duel-controls input:focus,.duel-controls textarea:focus{outline:none;border-color:var(--gold);}
+
   #duel-stage{position:relative;background:radial-gradient(ellipse at center,#1a140d 0%,#0a0705 100%);border:1px solid var(--border);border-radius:12px;min-height:300px;display:none;overflow:hidden;padding:16px;}
   #duel-stage.shake{animation:shake .4s ease;}
   @keyframes shake{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,2px);}40%{transform:translate(4px,-2px);}60%{transform:translate(-3px,1px);}80%{transform:translate(3px,-1px);}}
@@ -86,40 +114,66 @@
   @keyframes avatarFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
   .fighter .fname{font-size:13px;color:var(--gold);letter-spacing:1px;}
   .fighter .fskills{font-size:10px;color:var(--muted);margin-top:2px;max-width:140px;}
+
   .clash-line{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:all .3s;}
   .clash-line.active{width:70%;opacity:1;box-shadow:0 0 20px var(--gold);}
   .impact{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:36px;color:var(--gold);text-shadow:0 0 30px var(--gold);opacity:0;pointer-events:none;}
   .impact.active{animation:impactPop .6s ease forwards;}
   @keyframes impactPop{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}60%{transform:translate(-50%,-50%) scale(1.8);opacity:1;}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0;}}
   .spark{position:absolute;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;box-shadow:0 0 8px var(--gold);}
+
+  /* 劍氣動畫 */
+  .sword-qi{position:absolute;width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none;opacity:0;}
+  .sword-qi.active{animation:swordQi .5s ease forwards;}
+  @keyframes swordQi{0%{opacity:0;transform:translateX(-100px) scaleX(0);}50%{opacity:1;transform:translateX(0) scaleX(1);}100%{opacity:0;transform:translateX(100px) scaleX(0);}}
+
+  /* 技能光環 */
+  .skill-aura{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:0;height:0;border-radius:50%;border:2px solid var(--gold);opacity:0;pointer-events:none;}
+  .skill-aura.active{animation:auraExpand .8s ease forwards;}
+  @keyframes auraExpand{0%{width:0;height:0;opacity:1;}100%{width:200px;height:200px;opacity:0;}}
+
   #duel-text{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:14px;min-height:90px;font-size:15px;line-height:1.9;white-space:pre-wrap;color:var(--text);max-height:40vh;overflow-y:auto;}
   .winner-badge{display:inline-block;padding:4px 14px;border-radius:14px;font-size:14px;margin-bottom:10px;letter-spacing:2px;animation:gradePop .5s ease;}
   .win{background:rgba(42,74,42,.8);color:var(--green);border:1px solid #4a7a4a;}
   .lose{background:rgba(74,42,42,.8);color:var(--red);border:1px solid #7a4a4a;}
   .draw{background:rgba(58,58,42,.8);color:#c9a14a;border:1px solid #6a6a4a;}
+
   .card-list{display:flex;flex-direction:column;gap:8px;}
   .card-item{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;animation:slideIn .4s ease;}
   .card-item .name{color:var(--gold);font-weight:bold;}
   .card-item .meta{color:var(--muted);font-size:12px;}
   .card-item button{padding:6px 12px;min-height:36px;font-size:12px;}
+
   #qr-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px;}
   #qr-canvas-wrap{background:#fff;padding:12px;border-radius:10px;display:none;animation:fadeIn .5s ease;}
   #qr-canvas-wrap canvas{display:block;width:200px;height:200px;}
   #scanner-panel{display:none;}
   #scanner-video{width:100%;max-width:340px;border-radius:10px;background:#000;display:block;margin:0 auto;}
   #scanner-status{text-align:center;font-size:13px;color:var(--muted);margin-top:8px;}
+
   #legacy-panel{display:none;}
   .legacy-item{background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;animation:slideIn .4s ease;}
   .legacy-item .lname{color:var(--gold);font-weight:bold;}
   .legacy-item .lmeta{color:var(--muted);font-size:12px;}
+
   #replay-panel{display:none;}
   #timeline-panel{display:none;}
   .timeline-group{margin-bottom:8px;background:#0f0b08;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
   .timeline-group summary{cursor:pointer;color:var(--gold);font-size:14px;letter-spacing:1px;outline:none;}
   .timeline-group summary::-webkit-details-marker{color:var(--gold);}
   .timeline-group .ev{font-size:13px;color:var(--text);margin-top:6px;padding-left:8px;border-left:2px solid var(--border);}
-  #sound-toggle{position:fixed;top:10px;right:10px;z-index:50;background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:50%;font-size:16px;cursor:pointer;min-height:36px;width:36px;display:flex;align-items:center;justify-content:center;}
-  #sound-toggle:hover{border-color:var(--gold);color:var(--gold);}
+
+  #sound-toggle,#music-toggle{position:fixed;top:10px;z-index:50;background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:50%;font-size:16px;cursor:pointer;min-height:36px;width:36px;display:flex;align-items:center;justify-content:center;}
+  #sound-toggle{right:10px;}
+  #music-toggle{right:54px;}
+  #sound-toggle:hover,#music-toggle:hover{border-color:var(--gold);color:var(--gold);}
+
+  /* 音樂波動畫 */
+  #music-bars{position:fixed;bottom:10px;left:10px;z-index:50;display:flex;gap:3px;align-items:flex-end;height:20px;opacity:.4;}
+  #music-bars .bar{width:3px;background:var(--gold);border-radius:2px;animation:barDance 1s ease-in-out infinite;}
+  @keyframes barDance{0%,100%{height:4px;}50%{height:18px;}}
+  #music-bars.paused .bar{animation-play-state:paused;height:4px;}
+
   @media(max-width:600px){
     body{padding:8px;font-size:15px;}
     #stats{grid-template-columns:repeat(2,1fr);}
@@ -133,10 +187,20 @@
 </head>
 <body>
 <div id="particles"></div>
+<div id="season-particles"></div>
+<button id="music-toggle" title="音樂開關">🎵</button>
 <button id="sound-toggle" title="音效開關">🔊</button>
+<div id="music-bars">
+  <div class="bar" style="animation-delay:0s;"></div>
+  <div class="bar" style="animation-delay:.15s;"></div>
+  <div class="bar" style="animation-delay:.3s;"></div>
+  <div class="bar" style="animation-delay:.45s;"></div>
+  <div class="bar" style="animation-delay:.6s;"></div>
+</div>
+
 <div id="app">
   <h1>武林一生</h1>
-  <p class="subtitle">音效 · 日夜 · 回放 · 時間線</p>
+  <p class="subtitle">多首背景音樂 · 季節粒子 · 劍氣動畫</p>
 
   <div id="setup" class="panel">
     <label>DeepSeek API Key（只存於瀏覽器 localStorage，不外傳）</label>
@@ -268,6 +332,7 @@ const LS_SAVE="wuxia_save";
 const LS_LEGACY="wuxia_legacy";
 const LS_DUELS="wuxia_duels";
 const LS_SOUND="wuxia_sound";
+const LS_MUSIC="wuxia_music";
 
 /* ===== 命格專屬事件 ===== */
 const DESTINY_EVENTS={
@@ -311,24 +376,13 @@ const DESTINY_EVENTS={
 };
 
 const DESTINY_CLASH={
-  "天煞孤星":["桃花劫","紅鸞星帶情"],
-  "桃花劫":["天煞孤星","孤辰星帶獨"],
-  "短命鬼":["天梁星帶壽","天同星帶福"],
-  "將星轉世":["文曲星轉世","文昌星帶名"],
-  "武曲星下凡":["文曲星轉世","文曲星帶才"],
-  "七殺星入命":["天同星帶福","天梁星帶壽"],
-  "破軍星當頭":["祿存星帶財"],
-  "貪狼星纏身":["華蓋星帶隱"],
-  "巨門星口舌":["文昌星帶名"],
-  "太陰星帶陰":["太陽星帶光"],
-  "火星帶急":["天機星帶智"],
-  "鈴星帶驚":["天同星帶福"],
-  "地空星帶虛":["祿存星帶財"],
-  "地劫星帶險":["福緣深厚"],
-  "破碎星帶損":["福緣深厚"],
-  "蜚廉星帶謗":["天魁星帶貴"],
-  "孤辰星帶獨":["紅鸞星帶情"],
-  "寡宿星帶寂":["天喜星帶喜"]
+  "天煞孤星":["桃花劫","紅鸞星帶情"],"桃花劫":["天煞孤星","孤辰星帶獨"],
+  "短命鬼":["天梁星帶壽","天同星帶福"],"將星轉世":["文曲星轉世","文昌星帶名"],
+  "武曲星下凡":["文曲星轉世","文曲星帶才"],"七殺星入命":["天同星帶福","天梁星帶壽"],
+  "破軍星當頭":["祿存星帶財"],"貪狼星纏身":["華蓋星帶隱"],"巨門星口舌":["文昌星帶名"],
+  "太陰星帶陰":["太陽星帶光"],"火星帶急":["天機星帶智"],"鈴星帶驚":["天同星帶福"],
+  "地空星帶虛":["祿存星帶財"],"地劫星帶險":["福緣深厚"],"破碎星帶損":["福緣深厚"],
+  "蜚廉星帶謗":["天魁星帶貴"],"孤辰星帶獨":["紅鸞星帶情"],"寡宿星帶寂":["天喜星帶喜"]
 };
 
 const DESTINY_ENDINGS={
@@ -427,11 +481,16 @@ let scannedOpponent=null;
 let scanning=false;
 let pendingInput="";
 let soundEnabled=localStorage.getItem(LS_SOUND)!=="off";
+let musicEnabled=localStorage.getItem(LS_MUSIC)!=="off";
 
 const $=id=>document.getElementById(id);
 
-/* ===== Web Audio 音效 ===== */
+/* ===== Web Audio 音效 + 背景音樂 ===== */
 let audioCtx=null;
+let musicNodes=[];
+let musicTimer=null;
+let currentTrack=null;
+
 function ensureAudio(){
   if(!audioCtx){
     try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
@@ -439,19 +498,18 @@ function ensureAudio(){
   if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
   return audioCtx;
 }
+
 function playTone(freq,duration,type="sine",volume=0.08){
   if(!soundEnabled)return;
-  const ctx=ensureAudio();
-  if(!ctx)return;
-  const osc=ctx.createOscillator();
-  const gain=ctx.createGain();
-  osc.type=type;
-  osc.frequency.value=freq;
+  const ctx=ensureAudio();if(!ctx)return;
+  const osc=ctx.createOscillator();const gain=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;
   gain.gain.setValueAtTime(volume,ctx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
   osc.connect(gain);gain.connect(ctx.destination);
   osc.start();osc.stop(ctx.currentTime+duration);
 }
+
 const SFX={
   click:()=>playTone(440,0.08,"square",0.04),
   action:()=>{playTone(523,0.1,"sine",0.06);setTimeout(()=>playTone(659,0.12,"sine",0.05),80);},
@@ -461,6 +519,70 @@ const SFX={
   skill:()=>{playTone(880,0.1,"triangle",0.05);setTimeout(()=>playTone(1100,0.15,"triangle",0.05),80);},
   error:()=>playTone(150,0.3,"sawtooth",0.06)
 };
+
+/* ===== 多首背景音樂（五聲音階合成） ===== */
+const MUSIC_TRACKS={
+  spring:{name:"春風",notes:[261.63,293.66,329.63,392.00,440.00],tempo:600,type:"sine",vol:0.04},
+  summer:{name:"夏雨",notes:[293.66,329.63,369.99,440.00,493.88],tempo:500,type:"triangle",vol:0.04},
+  autumn:{name:"秋葉",notes:[220.00,261.63,293.66,329.63,392.00],tempo:700,type:"sine",vol:0.04},
+  winter:{name:"冬雪",notes:[196.00,220.00,261.63,293.66,329.63],tempo:800,type:"sine",vol:0.035},
+  night:{name:"夜行",notes:[174.61,196.00,220.00,261.63,293.66],tempo:900,type:"sine",vol:0.03},
+  duel:{name:"對決",notes:[220.00,261.63,329.63,392.00,523.25],tempo:300,type:"sawtooth",vol:0.035}
+};
+
+function stopMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  musicNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  musicNodes=[];
+  currentTrack=null;
+}
+
+function startMusic(trackKey){
+  if(!musicEnabled)return;
+  if(currentTrack===trackKey&&musicTimer)return;
+  stopMusic();
+  const ctx=ensureAudio();if(!ctx)return;
+  const track=MUSIC_TRACKS[trackKey]||MUSIC_TRACKS.spring;
+  currentTrack=trackKey;
+  let idx=0;
+  const playNote=()=>{
+    if(!musicEnabled||!audioCtx)return;
+    const freq=track.notes[idx%track.notes.length];
+    idx++;
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type=track.type;
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0,ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(track.vol,ctx.currentTime+0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+track.tempo/1000*0.9);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+track.tempo/1000);
+    musicNodes.push(osc);
+  };
+  playNote();
+  musicTimer=setInterval(playNote,track.tempo);
+}
+
+function updateMusicForContext(){
+  if(!musicEnabled)return;
+  if($("duel-stage").style.display==="block"){startMusic("duel");return;}
+  const tod=timeOfDay%4;
+  if(tod===3){startMusic("night");return;}
+  const seasonMap={春:"spring",夏:"summer",秋:"autumn",冬:"winter"};
+  startMusic(seasonMap[state?state.季節:"春"]||"spring");
+}
+
+$("music-toggle").addEventListener("click",()=>{
+  musicEnabled=!musicEnabled;
+  localStorage.setItem(LS_MUSIC,musicEnabled?"on":"off");
+  $("music-toggle").textContent=musicEnabled?"🎵":"🔇";
+  $("music-bars").classList.toggle("paused",!musicEnabled);
+  if(musicEnabled){ensureAudio();updateMusicForContext();}else stopMusic();
+});
+$("music-toggle").textContent=musicEnabled?"🎵":"🔇";
+$("music-bars").classList.toggle("paused",!musicEnabled);
+
 $("sound-toggle").addEventListener("click",()=>{
   soundEnabled=!soundEnabled;
   localStorage.setItem(LS_SOUND,soundEnabled?"on":"off");
@@ -476,12 +598,28 @@ function updateTimeOfDay(){
   document.body.classList.remove("dawn","dusk","night");
   const p=phases[timeOfDay%4];
   if(p)document.body.classList.add(p);
+  updateMusicForContext();
 }
-function advanceTimeOfDay(){
-  timeOfDay++;
-  updateTimeOfDay();
+function advanceTimeOfDay(){timeOfDay++;updateTimeOfDay();}
+
+/* ===== 季節粒子 ===== */
+function updateSeasonParticles(){
+  const el=$("season-particles");
+  el.innerHTML="";
+  const season=state?state.季節:"春";
+  const icons={春:["🌸","🌿"],夏:["💧","☀️"],秋:["🍂","🍁"],冬:["❄️","🌨️"]};
+  const arr=icons[season]||icons.春;
+  for(let i=0;i<20;i++){
+    const sp=document.createElement("div");
+    sp.className="sp";
+    sp.textContent=arr[Math.floor(Math.random()*arr.length)];
+    sp.style.left=Math.random()*100+"%";
+    sp.style.fontSize=(10+Math.random()*14)+"px";
+    sp.style.animationDuration=(8+Math.random()*12)+"s";
+    sp.style.animationDelay=(Math.random()*10)+"s";
+    el.appendChild(sp);
+  }
 }
-updateTimeOfDay();
 
 (function initParticles(){
   const c=$("particles");
@@ -499,6 +637,7 @@ window.addEventListener("load",()=>{
   const saved=localStorage.getItem(LS_KEY);
   if(saved)$("api-key").value=saved;
   if(localStorage.getItem(LS_SAVE))$("resume-btn").style.display="block";
+  updateSeasonParticles();
 });
 
 $("start-btn").addEventListener("click",startGame);
@@ -507,7 +646,7 @@ $("send-btn").addEventListener("click",sendAction);
 $("player-input").addEventListener("keydown",e=>{if(e.key==="Enter")sendAction();});
 $("restart-btn").addEventListener("click",()=>{localStorage.removeItem(LS_SAVE);location.reload();});
 $("duel-btn").addEventListener("click",openDuel);
-$("back-to-report-btn").addEventListener("click",()=>{stopScan();$("duel-section").style.display="none";$("report").style.display="block";});
+$("back-to-report-btn").addEventListener("click",()=>{stopScan();$("duel-section").style.display="none";$("report").style.display="block";updateMusicForContext();});
 $("opponent-type").addEventListener("change",onOpponentTypeChange);
 $("fight-btn").addEventListener("click",startDuel);
 $("copy-card-btn").addEventListener("click",()=>{$("card-json").select();document.execCommand("copy");alert("已複製！");});
@@ -539,7 +678,7 @@ function startGame(){
   apiKey=$("api-key").value.trim();
   if(!apiKey){alert("請填入 DeepSeek API Key");SFX.error();return;}
   localStorage.setItem(LS_KEY,apiKey);
-  SFX.click();
+  SFX.click();ensureAudio();
 
   const name=$("char-name").value.trim()||"無名";
   const origin=$("char-origin").value.trim()||"江湖散人";
@@ -563,6 +702,7 @@ function startGame(){
   $("setup").style.display="none";
   $("game").style.display="flex";
   renderStats();renderSkills();renderDestinyHint();renderSeason();
+  updateSeasonParticles();updateMusicForContext();
   addStoryEntry({
     age:16,player:"（踏入江湖）",
     result:`你叫${name}，以${origin}身份踏入江湖。十六歲，血氣方剛，前路茫茫。\n【時代】${era.名}——${era.描述}\n【江湖地圖】${map.地名.join("、")}`,
@@ -590,30 +730,28 @@ function resumeGame(){
     $("setup").style.display="none";
     $("game").style.display="flex";
     renderStats();renderSkills();renderDestinyHint();renderSeason();
+    updateSeasonParticles();updateMusicForContext();
     $("story").innerHTML="";
     (state.事件記錄||[]).slice(-5).forEach(ev=>{
       addStoryEntry({age:ev.年齡,player:"（歷史）",result:ev.描述,event:"",delta:"",instant:true});
     });
     setHints(["繼續探索","靜觀其變","尋找機緣"]);
-    SFX.click();
+    SFX.click();ensureAudio();
   }catch(e){alert("存檔損壞："+e.message);SFX.error();}
 }
 
 function saveGame(){if(!state)return;try{localStorage.setItem(LS_SAVE,JSON.stringify(state));}catch(e){}}
 
-/* ===== 存檔匯出／匯入 ===== */
 function exportSave(){
   if(!state){alert("尚未開始遊戲");return;}
   const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
   a.href=url;a.download=`wuxia_save_${state.角色.姓名||"無名"}.json`;
-  a.click();URL.revokeObjectURL(url);
-  SFX.click();
+  a.click();URL.revokeObjectURL(url);SFX.click();
 }
 function importSave(e){
-  const file=e.target.files[0];
-  if(!file)return;
+  const file=e.target.files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=ev=>{
     try{
@@ -622,21 +760,18 @@ function importSave(e){
       state=data;
       apiKey=$("api-key").value.trim()||localStorage.getItem(LS_KEY)||"";
       if(apiKey)localStorage.setItem(LS_KEY,apiKey);
-      $("setup").style.display="none";
-      $("game").style.display="flex";
+      $("setup").style.display="none";$("game").style.display="flex";
       renderStats();renderSkills();renderDestinyHint();renderSeason();
+      updateSeasonParticles();updateMusicForContext();
       $("story").innerHTML="";
       (state.事件記錄||[]).slice(-5).forEach(ev=>{
         addStoryEntry({age:ev.年齡,player:"（歷史）",result:ev.描述,event:"",delta:"",instant:true});
       });
       setHints(["繼續探索","靜觀其變","尋找機緣"]);
-      saveGame();
-      alert("存檔已載入！");
-      SFX.action();
+      saveGame();alert("存檔已載入！");SFX.action();
     }catch(err){alert("匯入失敗："+err.message);SFX.error();}
   };
-  reader.readAsText(file);
-  e.target.value="";
+  reader.readAsText(file);e.target.value="";
 }
 
 function renderStats(){
@@ -665,16 +800,15 @@ function renderDestinyHint(){
 }
 function renderSeason(){
   $("season-text").textContent=state.季節+"（第 "+(Math.floor(state.季節計數/4)+1)+" 年）";
+  document.body.classList.remove("season-spring","season-summer","season-autumn","season-winter");
+  const map={春:"season-spring",夏:"season-summer",秋:"season-autumn",冬:"season-winter"};
+  document.body.classList.add(map[state.季節]||"season-spring");
 }
 
-/* ===== 打字機敘事（可跳過） ===== */
+/* ===== 打字機 ===== */
 let typingSkip=false;
-document.addEventListener("click",e=>{
-  if(typingSkip){typingSkip=false;}
-});
-document.addEventListener("keydown",e=>{
-  if(e.key===" "||e.key==="Escape")typingSkip=false;
-});
+document.addEventListener("click",()=>{if(typingSkip)typingSkip=false;});
+document.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Escape")typingSkip=false;});
 
 function addStoryEntry({age,player,result,event,delta,instant}){
   const div=document.createElement("div");
@@ -692,25 +826,19 @@ function addStoryEntry({age,player,result,event,delta,instant}){
   typeStoryText(resultEl,result);
   $("story").scrollTop=$("story").scrollHeight;
 }
-
 function typeStoryText(el,text){
   return new Promise(resolve=>{
     let i=0;typingSkip=true;
     const timer=setInterval(()=>{
-      if(i>=text.length||typingSkip===false){
-        el.textContent=text;clearInterval(timer);typingSkip=false;resolve();return;
-      }
-      el.textContent+=text[i++];
-      $("story").scrollTop=$("story").scrollHeight;
+      if(i>=text.length||typingSkip===false){el.textContent=text;clearInterval(timer);typingSkip=false;resolve();return;}
+      el.textContent+=text[i++];$("story").scrollTop=$("story").scrollHeight;
     },22);
   });
 }
-
 function setHints(arr){
   $("hint-row").innerHTML="";
   arr.forEach(h=>{
-    const b=document.createElement("button");
-    b.className="hint-btn";b.textContent=h;
+    const b=document.createElement("button");b.className="hint-btn";b.textContent=h;
     b.addEventListener("click",()=>{$("player-input").value=h;$("player-input").focus();SFX.click();});
     $("hint-row").appendChild(b);
   });
@@ -903,6 +1031,7 @@ async function applyResult(playerInput,r,eventCat,dice){
   if(r.地圖變動)s.地圖.變動=r.地圖變動;
 
   s.季節計數++;s.季節=SEASONS[s.季節計數%4];renderSeason();
+  updateSeasonParticles();
   advanceTimeOfDay();
 
   if(!s.命格覺醒){
@@ -1017,7 +1146,6 @@ async function endGame(endingReason){
   }catch(e){biog="（AI 傳記生成失敗，以下為原始數據）";}
 
   $("grade").textContent=grade;
-
   const lines=[];
   lines.push("【武林生涯總覽】");
   lines.push(`姓名：${summary.姓名}`);
@@ -1058,7 +1186,6 @@ async function endGame(endingReason){
   lines.push("【武林史書記載】");
   lines.push(biog);
   $("report-text").textContent=lines.join("\n");
-
   renderTimeline(summary.事件記錄);
 }
 
@@ -1077,7 +1204,6 @@ function renderTimeline(events){
   `).join("");
 }
 
-/* ===== QR ===== */
 function generateQR(){
   if(!myCard){alert("尚未有武林卡");return;}
   const wrap=$("qr-canvas-wrap");wrap.style.display="block";
@@ -1107,7 +1233,7 @@ function stopScan(){
 function openDuel(){
   $("report").style.display="none";$("duel-section").style.display="flex";
   $("duel-text").textContent="選擇對手類型，然後按「開打」。";
-  renderDuelHistory();
+  renderDuelHistory();updateMusicForContext();
 }
 
 async function startDuel(){
@@ -1135,31 +1261,43 @@ async function runDuel(cardA,cardB,nameB){
   $("fskills-b").textContent=(cardB.技能||[]).map(s=>`「${s.名稱}」`).join(" ")||"無技能";
   $("fighter-a").style.transform="translateX(-50%) translateY(0)";
   $("fighter-b").style.transform="translateX(-50%) translateY(0)";
+  startMusic("duel");
   try{
     const result=await judgeDuel(cardA,cardB,nameB);
     await playDuelAnimation(result,cardA.姓名||"你",nameB);
     const record={時間:new Date().toLocaleTimeString(),對手:nameB,結果:result.勝者,戰報:result.戰報,關鍵轉折:result.關鍵轉折||"",回合:result.回合||[]};
     duelHistory.unshift(record);saveDuelRecord(record);renderDuelHistory();
   }catch(e){$("duel-text").textContent="對決失敗："+e.message;SFX.error();}
-  finally{busy=false;$("fight-btn").disabled=false;}
+  finally{busy=false;$("fight-btn").disabled=false;updateMusicForContext();}
 }
 
 function spawnSparks(stage,count){
   for(let i=0;i<count;i++){
-    const sp=document.createElement("div");
-    sp.className="spark";
-    sp.style.left="50%";sp.style.top="50%";
-    sp.style.transform="translate(-50%,-50%)";
+    const sp=document.createElement("div");sp.className="spark";
+    sp.style.left="50%";sp.style.top="50%";sp.style.transform="translate(-50%,-50%)";
     stage.appendChild(sp);
-    const angle=Math.random()*Math.PI*2;
-    const dist=40+Math.random()*80;
-    const dx=Math.cos(angle)*dist;
-    const dy=Math.sin(angle)*dist;
+    const angle=Math.random()*Math.PI*2;const dist=40+Math.random()*80;
+    const dx=Math.cos(angle)*dist;const dy=Math.sin(angle)*dist;
     sp.animate([
       {transform:"translate(-50%,-50%) scale(1)",opacity:1},
       {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`,opacity:0}
     ],{duration:600+Math.random()*300,easing:"ease-out"}).onfinish=()=>sp.remove();
   }
+}
+
+function spawnSwordQi(stage){
+  const qi=document.createElement("div");qi.className="sword-qi";
+  qi.style.top=(30+Math.random()*40)+"%";qi.style.left="0";
+  stage.appendChild(qi);
+  requestAnimationFrame(()=>qi.classList.add("active"));
+  setTimeout(()=>qi.remove(),700);
+}
+
+function spawnSkillAura(stage){
+  const aura=document.createElement("div");aura.className="skill-aura";
+  stage.appendChild(aura);
+  requestAnimationFrame(()=>aura.classList.add("active"));
+  setTimeout(()=>aura.remove(),900);
 }
 
 async function playDuelAnimation(result,nameA,nameB){
@@ -1176,7 +1314,8 @@ async function playDuelAnimation(result,nameA,nameB){
     if(isMobile){fa.style.transform="translateX(-50%) translateY(55px)";fb.style.transform="translateX(-50%) translateY(-55px)";}
     await sleep(350);
     clash.classList.add("active");impact.classList.add("active");
-    stage.classList.add("shake");spawnSparks(stage,8);
+    stage.classList.add("shake");spawnSparks(stage,8);spawnSwordQi(stage);
+    if(Math.random()<0.5)spawnSkillAura(stage);
     SFX.clash();
     await sleep(450);
     clash.classList.remove("active");impact.classList.remove("active");stage.classList.remove("shake");
