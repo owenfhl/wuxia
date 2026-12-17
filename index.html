@@ -137,6 +137,7 @@
   .entry .event-line{
     color:#e2b765;margin-top:8px;font-size:13px;padding:8px 10px;
     border-radius:10px;background:rgba(233,196,122,.07);border-left:2px solid var(--gold);
+    white-space:pre-line;
   }
   .entry .delta{color:var(--green);font-size:12px;margin-top:8px;letter-spacing:.5px;}
 
@@ -153,6 +154,30 @@
   #bottom::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,196,122,.55),transparent);}
   #hint-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   #hint-row::-webkit-scrollbar{display:none;}
+  #quest-bar{
+    display:flex;flex-direction:column;gap:6px;flex-shrink:0;
+    background:linear-gradient(135deg,rgba(92,60,22,.55),rgba(30,20,12,.9));
+    border:1px solid rgba(233,196,122,.34);border-radius:12px;
+    padding:8px 11px;font-size:11.5px;line-height:1.5;color:var(--gold-strong);
+    max-height:32vh;overflow-y:auto;
+  }
+  #quest-bar .ch-head{display:flex;align-items:center;gap:6px;}
+  #quest-bar .ch-title{flex:1;min-width:0;font-size:12px;font-weight:bold;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #quest-bar .ch-due{flex-shrink:0;font-size:10px;color:var(--gold);background:rgba(0,0,0,.35);border:1px solid rgba(233,196,122,.3);border-radius:999px;padding:1px 8px;}
+  #quest-bar .ch-bar{height:6px;border-radius:999px;background:#241a11;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.65);}
+  #quest-bar .ch-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8a6a2a,#f2d58c);transition:width .45s ease;}
+  #quest-bar .ch-meta{display:flex;gap:8px;justify-content:space-between;color:var(--text);font-size:11px;}
+  #quest-bar .ch-meta span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #quest-bar .ch-pct{color:var(--gold);flex-shrink:0;}
+  #quest-bar .ch-stages{display:flex;gap:4px;flex-wrap:wrap;}
+  #quest-bar .ch-stage{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid rgba(233,196,122,.22);color:var(--muted);background:rgba(0,0,0,.25);}
+  #quest-bar .ch-stage.done{color:var(--green);border-color:rgba(134,224,143,.5);}
+  #quest-bar .ch-stage.cur{color:var(--gold-strong);border-color:var(--gold);box-shadow:0 0 8px rgba(233,196,122,.3);}
+  #quest-bar .ch-sides{display:flex;gap:4px;flex-wrap:wrap;}
+  #quest-bar .sq-chip{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid rgba(233,196,122,.2);background:rgba(0,0,0,.25);color:var(--text);}
+  #quest-bar .sq-chip.done{color:var(--green);border-color:rgba(134,224,143,.45);}
+  #quest-bar .sq-chip.miss{color:var(--red);border-color:rgba(255,112,112,.45);text-decoration:line-through;}
+  #quest-bar .ch-scene{font-size:11px;color:var(--muted);border-top:1px dashed rgba(233,196,122,.18);padding-top:5px;word-break:break-word;}
   .hint-btn{
     flex-shrink:0;background:linear-gradient(180deg,#251a11,#17100b);
     border:1px solid rgba(233,196,122,.24);color:var(--gold);
@@ -336,7 +361,7 @@
   }
   .duel-controls select:focus,.duel-controls input:focus,.duel-controls textarea:focus{outline:none;border-color:var(--gold);}
   #duel-stage{
-    position:relative;border-radius:16px;min-height:250px;display:none;overflow:hidden;padding:14px;
+    position:relative;border-radius:16px;min-height:290px;display:none;overflow:hidden;padding:14px;
     background:
       radial-gradient(circle at 50% 45%,rgba(233,196,122,.16) 0%,rgba(0,0,0,0) 60%),
       radial-gradient(ellipse at center,#1d150d 0%,#090604 100%);
@@ -344,42 +369,69 @@
     box-shadow:inset 0 0 40px rgba(0,0,0,.85),0 8px 24px rgba(0,0,0,.5);
   }
   #duel-stage::before{content:"";position:absolute;inset:8px;border-radius:12px;border:1px dashed rgba(233,196,122,.14);pointer-events:none;}
-  .vs-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:bold;letter-spacing:2px;font-style:italic;color:rgba(233,196,122,.2);text-shadow:0 0 18px rgba(233,196,122,.3);pointer-events:none;z-index:1;}
-  #duel-stage.shake{animation:shake .4s ease;}
-  @keyframes shake{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,2px);}40%{transform:translate(4px,-2px);}60%{transform:translate(-3px,1px);}80%{transform:translate(3px,-1px);}}
-  .fighter{position:absolute;text-align:center;transition:transform .35s cubic-bezier(.2,1.5,.5,1);z-index:2;}
-  #fighter-a{top:16px;left:50%;transform:translateX(-50%);}
-  #fighter-b{bottom:16px;left:50%;transform:translateX(-50%);}
-  .fighter .avatar{
-    width:64px;height:64px;border-radius:20px;
+  #duel-stage.shake{animation:shake .32s ease;}
+  @keyframes shake{0%,100%{transform:translate(0,0);}20%{transform:translate(-5px,3px);}40%{transform:translate(5px,-3px);}60%{transform:translate(-4px,2px);}80%{transform:translate(4px,-2px);}}
+  .bt-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:2;}
+  .bt-row.bt-bottom{margin-top:70px;}
+  .bt-side{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+  .bt-side.bt-b{flex-direction:row-reverse;text-align:right;}
+  .bt-card{flex:1;min-width:0;background:linear-gradient(160deg,rgba(38,27,18,.92),rgba(20,14,10,.92));border:1px solid rgba(233,196,122,.28);border-radius:12px;padding:8px 10px;box-shadow:0 4px 12px rgba(0,0,0,.45);}
+  .bt-name{font-size:12px;color:var(--gold-strong);font-weight:bold;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hp-track{position:relative;height:12px;border-radius:999px;background:#241a11;border:1px solid rgba(0,0,0,.75);box-shadow:inset 0 2px 4px rgba(0,0,0,.7);overflow:hidden;margin:5px 0 3px;}
+  .hp-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2f8a45,#7ce08a);box-shadow:0 0 8px rgba(124,224,138,.55);transition:width .32s cubic-bezier(.2,1,.3,1),background .3s;}
+  .hp-track i.mid{background:linear-gradient(90deg,#a8862a,#f3d268);box-shadow:0 0 8px rgba(243,210,104,.55);}
+  .hp-track i.low{background:linear-gradient(90deg,#8a2a2a,#ff6b6b);box-shadow:0 0 10px rgba(255,107,107,.7);}
+  .hp-track.low{animation:hpPulse .6s ease-in-out infinite;}
+  @keyframes hpPulse{0%,100%{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 0 rgba(255,107,107,0);}50%{box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 12px rgba(255,107,107,.85);}}
+  .bt-hpnum{font-size:10px;color:var(--muted);letter-spacing:1px;}
+  .bt-card .fskills{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bt-avatar{
+    width:58px;height:58px;flex-shrink:0;border-radius:18px;
     background:linear-gradient(145deg,#3f2c16,#1a120a);
     border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
-    font-size:30px;margin:0 auto 6px;
+    font-size:28px;
     box-shadow:0 0 20px rgba(233,196,122,.45),inset 0 2px 0 rgba(255,255,255,.12);
-    animation:avatarFloat 2.5s ease-in-out infinite;
+    transition:transform .18s ease,filter .18s ease,box-shadow .2s;
   }
-  @keyframes avatarFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
-  .fighter .fname{
-    display:inline-block;font-size:12px;color:#2b1a06;font-weight:bold;letter-spacing:1px;
-    padding:3px 10px;border-radius:999px;
-    background:linear-gradient(180deg,#ffe7ae,#c89a3e);
-    box-shadow:0 2px 8px rgba(0,0,0,.5);
+  .bt-side.bt-b .bt-avatar{transform:scaleX(-1);}
+  .bt-avatar.lunge-r{transform:translateX(26px) scale(1.08);}
+  .bt-side.bt-b .bt-avatar.lunge-l{transform:scaleX(-1) translateX(26px) scale(1.08);}
+  .bt-avatar.hit{filter:brightness(2.2) saturate(0);box-shadow:0 0 26px rgba(255,90,90,.9);}
+  .bt-avatar.ko{filter:grayscale(1) brightness(.55);transform:rotate(18deg) scale(.92);}
+  .bt-side.bt-b .bt-avatar.ko{transform:scaleX(-1) rotate(18deg) scale(.92);}
+  .bt-vs{font-size:18px;font-weight:bold;font-style:italic;color:rgba(233,196,122,.45);letter-spacing:2px;flex-shrink:0;}
+  .bt-banner{
+    position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.7);
+    font-size:20px;font-weight:bold;letter-spacing:2px;color:var(--gold-strong);
+    text-shadow:0 0 18px rgba(233,196,122,.85),0 2px 0 #6a4a18;
+    opacity:0;pointer-events:none;z-index:6;white-space:nowrap;transition:opacity .16s,transform .16s;
   }
-  .fighter .fskills{font-size:9px;color:var(--muted);margin-top:4px;max-width:150px;}
-  .clash-line{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
-    opacity:0;transition:all .3s;z-index:3;
+  .bt-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .bt-banner.special{color:#fff3c4;font-size:23px;text-shadow:0 0 24px rgba(255,220,120,1),0 0 48px rgba(255,160,60,.7),0 2px 0 #6a4a18;animation:specialPop .5s ease;}
+  @keyframes specialPop{0%{transform:translate(-50%,-50%) scale(.4) rotate(-6deg);}60%{transform:translate(-50%,-50%) scale(1.18) rotate(2deg);}100%{transform:translate(-50%,-50%) scale(1) rotate(0);}}
+  .bt-vsbadge{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:26px;font-weight:bold;letter-spacing:4px;font-style:italic;color:var(--gold-strong);
+    text-shadow:0 0 26px rgba(233,196,122,.9);z-index:7;pointer-events:none;white-space:nowrap;
+    animation:vsIn .6s cubic-bezier(.2,1.6,.4,1);
   }
-  .clash-line.active{width:70%;opacity:1;box-shadow:0 0 20px var(--gold);}
-  .impact{
-    position:absolute;top:50%;left:50%;
-    transform:translate(-50%,-50%) scale(0);
-    font-size:34px;color:var(--gold);text-shadow:0 0 24px var(--gold);
-    opacity:0;pointer-events:none;z-index:4;
+  .bt-vsbadge.hide{display:none;}
+  @keyframes vsIn{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0;}60%{transform:translate(-50%,-50%) scale(.92);opacity:1;}100%{transform:translate(-50%,-50%) scale(1);}}
+  .bt-float{position:absolute;inset:0;pointer-events:none;z-index:5;}
+  .dmg-float{
+    position:absolute;transform:translate(-50%,-50%);
+    font-size:19px;font-weight:bold;color:#ffd0c0;text-shadow:0 0 10px rgba(255,90,90,.9),0 2px 0 #4a1010;
+    animation:dmgFloat .95s ease-out forwards;white-space:nowrap;
   }
-  .impact.active{animation:impactPop .6s ease forwards;}
-  @keyframes impactPop{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}60%{transform:translate(-50%,-50%) scale(1.6);opacity:1;}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0;}}
+  .dmg-float.crit{font-size:23px;color:#fff0b0;text-shadow:0 0 14px rgba(255,200,80,1),0 2px 0 #5a3a06;}
+  .dmg-float.miss{color:#bfe3ff;font-size:17px;text-shadow:0 0 10px rgba(140,200,255,.8);}
+  @keyframes dmgFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(.5);}18%{opacity:1;transform:translate(-50%,-70%) scale(1.25);}100%{opacity:0;transform:translate(-50%,-170%) scale(1);}}
+  .bt-combo{
+    position:absolute;right:10px;top:8px;font-size:12px;font-weight:bold;color:var(--gold-strong);
+    background:rgba(0,0,0,.45);border:1px solid rgba(233,196,122,.45);border-radius:999px;
+    padding:3px 10px;opacity:0;transition:opacity .2s;z-index:6;letter-spacing:1px;
+  }
+  .bt-combo.show{opacity:1;}
   .spark{position:absolute;width:5px;height:5px;background:var(--gold);border-radius:50%;pointer-events:none;box-shadow:0 0 6px var(--gold);z-index:3;}
   #duel-text{
     background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.18);border-radius:14px;
@@ -405,10 +457,14 @@
   /* ===== 武林卡 / QR ===== */
   #qr-canvas-wrap{
     background:linear-gradient(160deg,#fff8e8,#ffffff);padding:12px;border-radius:16px;
-    display:none;margin:12px auto 0;width:fit-content;
+    display:none;margin:12px auto 0;width:fit-content;max-width:100%;
     box-shadow:0 0 0 1px rgba(233,196,122,.5),0 10px 26px rgba(0,0,0,.5);
   }
-  #qr-canvas-wrap canvas{display:block;width:190px;height:190px;}
+  #qr-box{display:flex;justify-content:center;}
+  #qr-box svg{display:block;width:210px;height:210px;max-width:70vw;max-height:70vw;}
+  #qr-status{margin-top:8px;font-size:11px;line-height:1.5;color:#4a3a22;text-align:center;max-width:220px;word-break:break-word;}
+  #qr-status.ok{color:#1f6b2f;}
+  #qr-status.err{color:#a02020;}
 
   /* ===== 掃描器 ===== */
   #scanner-panel{display:flex;flex-direction:column;gap:10px;}
@@ -515,12 +571,13 @@
   </div>
   <div id="story"></div>
   <div id="bottom">
+    <div id="quest-bar" style="display:none;"></div>
     <div id="hint-row"></div>
     <div id="input-area">
       <input id="player-input" type="text" placeholder="你打算點做？輸入行動……" autocomplete="off">
       <button id="send-btn">➤</button>
     </div>
-    <div id="loading">AI 正在推演江湖</div>
+    <div id="loading">AI 幫你行去下個時間點……</div>
   </div>
 
   <!-- 覆蓋層全部放喺 #app 入面 -->
@@ -651,11 +708,32 @@
             <textarea id="legacy-transfer" placeholder="匯出／匯入 JSON" style="display:none;min-height:70px;margin-top:8px;font-family:monospace;font-size:12px;"></textarea>
           </div>
           <div id="duel-stage">
-            <div class="vs-badge">VS</div>
-            <div class="clash-line" id="clash-line"></div>
-            <div class="impact" id="impact">⚔</div>
-            <div class="fighter" id="fighter-a"><div class="avatar">🥷</div><div class="fname" id="fname-a">你</div><div class="fskills" id="fskills-a"></div></div>
-            <div class="fighter" id="fighter-b"><div class="avatar">🥷</div><div class="fname" id="fname-b">對手</div><div class="fskills" id="fskills-b"></div></div>
+            <div class="bt-row">
+              <div class="bt-side bt-b">
+                <div class="bt-card">
+                  <div class="bt-name" id="fname-b">對手</div>
+                  <div class="hp-track" id="hptrack-b"><i id="hp-b"></i></div>
+                  <div class="bt-hpnum" id="hpnum-b">HP</div>
+                  <div class="fskills" id="fskills-b"></div>
+                </div>
+                <div class="bt-avatar" id="avatar-b">👹</div>
+              </div>
+            </div>
+            <div class="bt-row bt-bottom">
+              <div class="bt-side bt-a">
+                <div class="bt-avatar" id="avatar-a">🥷</div>
+                <div class="bt-card">
+                  <div class="bt-name" id="fname-a">你</div>
+                  <div class="hp-track" id="hptrack-a"><i id="hp-a"></i></div>
+                  <div class="bt-hpnum" id="hpnum-a">HP</div>
+                  <div class="fskills" id="fskills-a"></div>
+                </div>
+              </div>
+            </div>
+            <div class="bt-banner" id="move-banner"></div>
+            <div class="bt-combo" id="combo-badge"></div>
+            <div class="bt-float" id="float-layer"></div>
+            <div class="bt-vsbadge" id="bt-vsbadge">⚔ 開戰 ⚔</div>
           </div>
           <div id="duel-text"></div>
           <div id="duel-history" class="card-list"></div>
@@ -674,6 +752,9 @@
       <div class="sheet-body">
         <div class="grade" id="grade"></div>
         <pre id="report-text"></pre>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn" id="report-restart-btn" style="flex:1;">🔄 再開新一局</button>
+        </div>
       </div>
     </div>
   </div>
@@ -695,13 +776,13 @@
           <button class="btn secondary" id="copy-card-btn" style="flex:1;">📋 複製卡 JSON</button>
           <button class="btn" id="gen-qr-btn" style="flex:1;">📱 生成 QR Code</button>
         </div>
-        <div id="qr-canvas-wrap"><canvas id="qr-canvas"></canvas></div>
+        <div id="qr-canvas-wrap"><div id="qr-box"></div><div id="qr-status"></div></div>
       </div>
     </div>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" onerror="var _q=document.createElement('script');_q.src='https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js';document.head.appendChild(_q);"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="var _h=document.createElement('script');_h.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(_h);"></script>
 
 <script>
@@ -782,16 +863,34 @@ const SEASON_EVENT_BIAS={
   冬:{自然:1.4,秘境:1.2,江湖:0.9,門派:0.9,朝廷:0.8,奇遇:0.9,市井:0.8,人情:0.9}
 };
 const EVENT_CATS={
-  "江湖":["商隊劫案","鏢局失鏢","江湖追殺令","渡口風波","碼頭械鬥","賭坊風雲","茶館說書","夜市偶遇","街頭賣藝","橋頭乞丐","酒館醉漢","客棧掌櫃"],
-  "門派":["武林大會","門派內鬥","少林封山","華山論劍","嵩山訪僧","終南隱居","蜀中唐門","江南霹靂堂","鹽幫爭利","幫派火併"],
-  "朝廷":["朝廷密令","官府招安","京師密探","邊疆戰事","鏢銀失竊","鹽鐵專賣","漕運風波","稅吏下鄉","官兵圍剿"],
-  "秘境":["古墓探險","奇遇高人","秘境開啟","山洞藏寶","懸崖採藥","石壁刻字","古寺藏經","雲海論劍","蓬萊仙島","崑崙雪蓮"],
-  "奇聞":["白狐報恩","黑貓引路","流星墜落","地震異象","山洪暴發","夢中奇境","幻境試煉","天機洩露","星象異變","龍脈傳說"],
-  "市井":["鐵匠鋪奇遇","藥鋪掌櫃","當鋪死當","書肆孤本","古玩市場","裁縫鋪密語","廟會奇遇","賭棋贏寶","私塾教書","義莊守夜"],
-  "自然":["雪山迷途","沙漠商旅","山林隱士","溪畔垂釣","竹林迷陣","溫泉療傷","海盜來襲","船難漂流","孤島求生","沼澤瘴氣"],
-  "人情":["舊友重逢","仇家追蹤","鏢師託孤","藥王谷求醫","乞丐幫密語","戲班子暗號","青樓情報","書院辯論","棋局悟道","畫舫夜宴"]
+  "江湖":["商隊劫案","鏢局失鏢","江湖追殺令","渡口風波","碼頭械鬥","賭坊風雲","茶館說書","夜市偶遇","街頭賣藝","橋頭乞丐","酒館醉漢","客棧掌櫃","黑店迷魂","押鏢遇雨","江湖郎中","酒樓講數","街市比武","破廟避雨","鹽船過埠","當街搶親"],
+  "門派":["武林大會","門派內鬥","少林封山","華山論劍","嵩山訪僧","終南隱居","蜀中唐門","江南霹靂堂","鹽幫爭利","幫派火併","峨眉問劍","武當論道","青城訪友","師門大比","藏經閣失竊","掌門病危","掃地僧指點","外門弟子出走","掌門壽宴"],
+  "朝廷":["朝廷密令","官府招安","京師密探","邊疆戰事","鏢銀失竊","鹽鐵專賣","漕運風波","稅吏下鄉","官兵圍剿","錦衣衛查案","海防倭寇","驛站急報","糧倉失火","城門宵禁","捕快追贓","王府招客卿"],
+  "秘境":["古墓探險","奇遇高人","秘境開啟","山洞藏寶","懸崖採藥","石壁刻字","古寺藏經","雲海論劍","蓬萊仙島","崑崙雪蓮","深潭古洞","荒村鬼屋","雪山古廟","絕壁棧道","地底暗河","千年銀杏樹","古戰場遺甲","雲夢澤迷霧"],
+  "奇聞":["白狐報恩","黑貓引路","流星墜落","地震異象","山洪暴發","夢中奇境","幻境試煉","天機洩露","星象異變","龍脈傳說","夜半鬼敲門","井中月光","老樹開口","天降隕鐵","群鴉報喪","河中見龍影","古鏡照人","夢見白鶴"],
+  "市井":["鐵匠鋪奇遇","藥鋪掌櫃","當鋪死當","書肆孤本","古玩市場","裁縫鋪密語","廟會奇遇","賭棋贏寶","私塾教書","義莊守夜","茶檔吹水","當街賣藝","廟街夜市","賭檔睇場","紙紮鋪怪事","牙行講價","街坊請食飯","橋底聽故"],
+  "自然":["雪山迷途","沙漠商旅","山林隱士","溪畔垂釣","竹林迷陣","溫泉療傷","海盜來襲","船難漂流","孤島求生","沼澤瘴氣","大漠風沙","雪嶺狼群","急流翻艇","雷雨山崩","海邊拾貝","荒島野果","密林迷路","寒潭捕魚"],
+  "人情":["舊友重逢","仇家追蹤","鏢師託孤","藥王谷求醫","乞丐幫密語","戲班子暗號","青樓情報","書院辯論","棋局悟道","畫舫夜宴","同門反目","酒後吐真言","救命之恩","舊債上門","師父家書","少年玩伴","陌生姑娘送藥","掌櫃收留"]
 };
 const VARIABLE_POOL=["天氣突變","心情起伏","舊傷發作","貴人相助","小人暗算","巧合機緣","夢中啟示","直覺敏銳","耳鳴警示","腳步聲異常","風向轉變","氣味異常","光影錯覺","時間感扭曲","記憶閃回","似曾相識","莫名信任","無端猜忌","手氣正順","運勢低迷","血氣上湧","靈光一閃","心神不寧","胸口發悶","脊背發涼","掌心出汗","眼皮跳動","耳根發熱"];
+/* 每回合隨機小插曲：增加隨機性、減少重複感 */
+const FLAVOR_POOL=[
+  "路邊檔賣嘅糖水特別甜","突然落起大雨，全身濕透","有隻黃狗一路跟住你","抬頭見到怪雲","客棧老闆娘多送一碟小菜",
+  "街上有人賣假藥","聽到隔籬枱講八卦","執到半個爛銅錢","有細路攔路賣花","風吹起一張尋人告示",
+  "馬車轆過水氹濺到你","隔籬有人唱曲","半夜聽到打更聲","見到隻貓叼住條魚","茶樓有人賭棋",
+  "舊傷痕突然痕癢","今日手氣唔錯","廟口香火好旺","有人問路順便請你飲茶","河邊有人洗衫唱歌",
+  "街市好熱鬧，有人雜耍","聞到隔籬屋煲湯","有隻麻雀飛入你窗口","路過見人擺檔占卦","見到官兵巡街",
+  "有老翁同你講古","樹上跌咗個果落嚟","鞋底磨穿咗","天邊有隻鷹盤旋","有人送咗你張平安符"
+];
+/* 開局第一個任務（隨機） */
+const OPENING_QUESTS=[
+  {標題:"盤川見底",描述:"身上得返幾十兩，要諗辦法搵錢開飯。",選項:["去碼頭幫人搬貨","應徵鏢局做趟子手","去酒樓洗碗換餐飯"]},
+  {標題:"街頭擂台",描述:"街市有人擺擂台招徒弟，圍觀好多人。",選項:["上台試兩手","喺下面睇人打","問下收幾錢學費"]},
+  {標題:"破廟過夜",描述:"天色已黑，前面有間破廟可以借宿。",選項:["入去睇下有冇嘢食","執柴生火過夜","去鎮上搵客棧"]},
+  {標題:"鏢局招人",描述:"鎮上鏢局貼出告示，請人押鏢去鄰省。",選項:["入去問下請唔請人","打聽呢趟鏢有幾險","唔理，自己去搵師傅"]},
+  {標題:"藥鋪打雜",描述:"藥鋪老闆話缺人執藥，包食包住。",選項:["應承打雜","偷師學下藥理","嫌太悶，轉頭走"]},
+  {標題:"渡口等船",描述:"渡口人多船少，大家都在等過江。",選項:["排隊等船","搭艇仔過江","同等船嘅人吹水打聽消息"]}
+];
 const DESTINY_POOL=["天煞孤星","福緣深厚","桃花劫","將星轉世","短命鬼","貴人命","剋師命","武曲星下凡","文曲星轉世","紫微星照命","七殺星入命","破軍星當頭","貪狼星纏身","巨門星口舌","祿存星帶財","天機星帶智","天梁星帶壽","天同星帶福","太陰星帶陰","太陽星帶光","火星帶急","鈴星帶驚","地空星帶虛","地劫星帶險","左輔星帶助","右弼星帶緣","文昌星帶名","文曲星帶才","天魁星帶貴","天鉞星帶威","紅鸞星帶情","天喜星帶喜","孤辰星帶獨","寡宿星帶寂","破碎星帶損","蜚廉星帶謗","華蓋星帶隱"];
 const ERA_POOL=[
   {名:"魔教當道",描述:"魔教勢力如日中天，正派門派各自為政。",權重:{江湖:1.4,門派:0.8,朝廷:0.6,秘境:1.0,奇聞:1.2,市井:0.9,自然:1.0,人情:1.0}},
@@ -806,6 +905,35 @@ const SPECIAL_ENDINGS=[
   {名:"開宗立派",機率:0.04},{名:"走火入魔",機率:0.04},{名:"武林盟主",機率:0.02},
   {名:"孤獨終老",機率:0.06},{名:"穿越異界",機率:0.005}
 ];
+/* ===== 主線章節／大篇章：系統後備池（AI 冇畀就用呢啲，保證流程唔會斷） ===== */
+const ARC_THEMES=["血玉令牌之謎","失傳劍譜重現","魔教內亂","朝廷緝捕令","武林盟主之爭","邊關戰雲","神醫失蹤案","鹽幫走私網","古墓詛咒","門派滅門慘案","江湖懸賞榜","秘境寶圖爭奪"];
+const CHAPTER_POOL=[
+  {標題:"破廟夜雨",類型:"江湖",概要:"破廟避雨，撞見有人偷偷藏起一包嘢。",目標:"睇清藏起嘅係乜",地點:"荒山破廟",人物:"獨臂刀客",階段:["入廟避雨","發現可疑","問清來歷"]},
+  {標題:"鏢局託鏢",類型:"江湖",概要:"鏢局急住搵人押一趟神秘暗鏢。",目標:"安全送到目的地",地點:"洛陽鏢局",人物:"鏢頭老周",階段:["接鏢講價","路上遇伏","交鏢收錢"]},
+  {標題:"掌門病危",類型:"門派",概要:"門派掌門突然病重，幾房弟子開始爭位。",目標:"睇清邊個靠得住",地點:"山門",人物:"二師兄",階段:["探病問安","暗查藥方","表明立場"]},
+  {標題:"古墓傳說",類型:"秘境",概要:"山民話後山有個古墓，入去嘅人都冇返出嚟。",目標:"查明古墓真相",地點:"後山古墓",人物:"守墓老人",階段:["打聽傳說","準備落墓","墓中見真章"]},
+  {標題:"官府緝拿",類型:"朝廷",概要:"官府貼出告示，緝拿一個疑似同你有關嘅人。",目標:"洗清嫌疑",地點:"縣城衙門",人物:"捕頭陳九",階段:["打聽風聲","搵證據","對質衙門"]},
+  {標題:"藥鋪奇方",類型:"市井",概要:"藥鋪老闆手握一張失傳藥方，惹來唔少人問價。",目標:"保住藥方",地點:"同仁藥鋪",人物:"藥鋪老闆",階段:["上門問藥","有人搶方","決定藥方去向"]},
+  {標題:"渡口風波",類型:"江湖",概要:"渡口有人包起所有船，唔畀人過江。",目標:"搞清楚邊個包船",地點:"渡口",人物:"船家阿水",階段:["去到渡口","打聽內情","搵到包船人"]},
+  {標題:"雪山迷途",類型:"自然",概要:"風雪封山，你同幾個行商被困山腰。",目標:"帶大家安全落山",地點:"雪山",人物:"行商老李",階段:["搵地方避雪","諗辦法落山","安全脫險"]},
+  {標題:"舊友重逢",類型:"人情",概要:"多年冇見嘅舊友突然上門，神色慌張。",目標:"問清佢隱瞞咩",地點:"客棧",人物:"舊友阿誠",階段:["重逢敘舊","發現隱瞞","講清講楚"]},
+  {標題:"廟會比武",類型:"市井",概要:"廟會擺下擂台，獎品係一把古劍。",目標:"贏返把古劍",地點:"廟會",人物:"擂台主持",階段:["報名上台","連場硬仗","決賽對高手"]},
+  {標題:"夜半叩門",類型:"奇聞",概要:"半夜有人敲門，開門卻見唔到人，地下有封信。",目標:"查清送信人",地點:"你住嘅客棧",人物:"神秘送信人",階段:["執起封信","按信赴約","揭穿送信人"]},
+  {標題:"鹽幫講數",類型:"江湖",概要:"鹽幫同漕幫為咗碼頭利益準備講數。",目標:"唔好捲入血案",地點:"碼頭",人物:"鹽幫大佬",階段:["去碼頭睇風","被拉去講數","化解衝突"]},
+  {標題:"少林封山",類型:"門派",概要:"少林突然封山，傳聞藏經閣唔見咗嘢。",目標:"打聽封山原因",地點:"少林山門",人物:"知客僧",階段:["山門問話","結識知客僧","查清傳聞"]},
+  {標題:"邊城戰報",類型:"朝廷",概要:"邊城傳來戰報，朝廷急徵江湖好手助拳。",目標:"決定去唔去邊城",地點:"邊城",人物:"守將韓將軍",階段:["收到徵召","打聽戰況","作出抉擇"]}
+];
+const SIDE_QUEST_POOL=[
+  {標題:"打聽消息",描述:"去茶樓打聽呢件事嘅風聲。",獎勵:"銀兩+15"},
+  {標題:"買藥看門口",描述:"去藥鋪買樽金創藥看門口。",獎勵:"健康+5"},
+  {標題:"還清飯錢",描述:"欠人嘅飯錢還清佢，積返啲人情。",獎勵:"聲望+2"},
+  {標題:"幫人尋物",描述:"街坊唔見咗隻玉鐲，幫佢搵返。",獎勵:"銀兩+20"},
+  {標題:"練武半日",描述:"搵個靜地方練返兩套拳。",獎勵:"武學+2"},
+  {標題:"請人飲茶",描述:"請個知情人飲茶套料。",獎勵:"聲望+2"},
+  {標題:"送信一程",描述:"幫人送封信去隔離鎮。",獎勵:"銀兩+18"},
+  {標題:"守夜睇更",描述:"幫鏢局守一晚夜。",獎勵:"銀兩+12"},
+  {標題:"打坐回氣",描述:"搵個清靜地方打坐回氣。",獎勵:"內力+2"}
+];
 
 const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職責：
 1. 分析玩家輸入的行動是否合理，判定成功/失敗/部分成功。
@@ -815,7 +943,7 @@ const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職�
 5. 嚴禁讓角色一回合無敵或瞬間登頂，保持成長曲線平滑。
 6. 角色年齡增長，健康隨年齡與行為下降，最終會死亡或歸隱。
 7. 屬性上限100，健康上限100，不可超過。
-8. 每次行動年齡推進0.25至1年，疲勞增加5至15，疲勞滿100強制休息事件。
+8. 時間流逝：系統每回合會自動隨機推進0.5至2年（去下一個時間點），所以「年齡推進」照填1就得（系統會覆蓋）。一般行動疲勞增加2至6；玩家明顯係休息、瞓覺、療傷、養傷、打坐、調息、住客棧、浸溫泉之類，疲勞就要減少（-15至-35），健康要回復（+5至+12）。疲勞滿100系統會自動幫佢抖一次，唔使你處理。
 9. 死亡條件：健康≤0、年齡>80、或特定劇情失敗。
 10. 語言：全部用香港廣東話口語（繁體字），好似朋友講故仔咁自然，多用「佢、嘅、咗、唔、啲、睇、搵、嚟、搞、點知、跟住、之後、好彩、慘在」等字；保留武俠味，但唔好寫文言、詩詞或長篇環境描寫。敘事要短：60–90字內、最多三句，講重點同結果就得；「觸發事件.描述」20字內、「影響」15字內、「人物互動.變化」15字內、「下回合提示」每句12字內，全部用口語。
 11. 你只可以輸出合法JSON，唔好有任何其他文字或markdown代碼塊標記。
@@ -831,8 +959,16 @@ const SYSTEM_PROMPT=`你是一個武俠遊戲的裁判與敘事者。你的職�
 21. 季節：根據當前季節，事件描述要符合季節特徵（春天多花、夏天多雨、秋天多葉、冬天多雪）。
 22. 回憶錄：系統會提供角色早年回憶錄摘要，你要連貫地參考，唔好重複已發生嘅大事。
 23. 命格專屬事件：如果系統指定嘅選項中有命格專屬事件，優先使用。
-24. 人生長度：一局大約50至60回合。回合數少過48時，除非玩家自己找死（例如重傷硬闖絕地、當場自盡），否則唔好輸出「結局」。回合數到50之後要開始收尾：身體轉差、舊患發作、仇家上門、心願已了之類；回合數到56之後，盡量在「結局」欄畀一個合理結局（一句口語）。到第60回合系統會強制結束。
-25. 節奏：每回合只講一件主要嘅事，唔好一次過交代太多劇情；下回合提示要短、好笑、易明，畀玩家一眼就知可以點揀。`;
+24. 人生長度：一局大約50至60回合。回合數少過50時，除非玩家自己找死（例如重傷硬闖絕地、當場自盡），否則唔好輸出「結局」。回合數到50之後要開始收尾：身體轉差、舊患發作、仇家上門、心願已了之類；回合數到56之後，盡量在「結局」欄畀一個合理結局（一句口語）。到第60回合系統會強制結束。時間會自己流逝（每回合系統隨機推進0.5至1.5年），角色由16歲行到老，好似睇住一個人嘅一生。
+25. 節奏：每回合只講一件主要嘅事，唔好一次過交代太多劇情；下回合提示要短、好笑、易明，畀玩家一眼就知可以點揀。
+26. 健康／疲勞平衡：普通日子、無打交、無受傷、無中毒、無行險路嘅話，「健康變化」應該係0或者輕微上升（0至+5），唔好每回合都扣健康；只有真正受傷、患病、走火入魔、硬闖險地先扣（-3至-12）。玩家休息時要畀「疲勞變化」負數（-15至-35），健康+5至+12；唔係休息嘅回合，「疲勞變化」都唔好超過+8。下回合提示要間中出現「去客棧抖下」「打坐回氣」「搵大夫療傷」呢類回氣選項。
+27. 回合流程（一定要跟足）：① 先解決玩家對「當前事件」嘅行動，敘事要收咗呢件事；② 敘事開頭用半句交代時間流逝（例：「轉眼過咗大半年」「一年後嘅秋天」）；③ 更新「主線進展」同「支線更新」；④ 「觸發事件」＝去到下一個時間點撞到嘅場景（類型必須由系統指定選項揀1個；如果系統話本章到期，就寫新章節嘅開場）；⑤ 「下回合提示」＝玩家面對呢個新場景嘅3個口語選項，每句12字內。
+28. 減少重複：唔可以重複最近已發生嘅事件、人物、地點、招式名；每回合場景、天氣、人物都要唔同，唔好翻用舊橋段。如果系統提供咗「隨機小插曲」，要自然融入敘事（半句就夠），但唔好搶主線。
+29. 主線章節（每章0至3年）：系統會提供「當前主線章節」（標題、概要、目標、階段、進度、期限）。每回合只推進一步，玩家做啱方向就加進度（一次+15至+45），做錯方向就加好少（0至+10）；進度唔好倒退。
+30. 支線任務：每章有1至3個支線（有標題、期限、獎勵）。玩家行動明顯幫到某條支線，就在「支線更新」標「完成」；明顯搞砸就標「失敗」；否則唔使輸出。格式：[{"標題":"原本標題","狀態":"完成","一句":"12字內口語"}]。
+31. 新章節：只有「本章到期：係」或者本章進度到100時，才輸出「新章節」。新章節要係全新奇遇（新地點、新人物、新衝突），唔可以重複最近章節嘅橋段、人物、地點；「類型」要由系統指定選項揀1個；「階段」畀3個短標題；「支線」畀1至2條。其他時候「新章節」填 null。
+32. 江湖大篇章：每3至5章為一個大篇章，系統會話你知「要開新篇章」。嗰陣在「新篇章」畀一個4至8字嘅大篇章名（例：血玉令牌之謎、魔教內亂）。同一篇章內嘅章節要圍繞呢個大事件嘅線索、人物或餘波發展；新篇章可以承接舊篇章餘波，也可以開新方向。唔使開新篇章時「新篇章」填 null。
+33. 主線／支線文字要短：「主線進展.一句」15字內、「支線更新.一句」12字內、「新章節.概要」25字內、「新章節.目標」15字內，全部廣東話口語。`;
 const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡數據（包括隱藏技能、變數、命格），模擬一場公平而精彩的對決。
 規則：
 1. 綜合評估雙方屬性、境界、聲望、物品、健康、年齡、事件經歷、技能、變數、命格。
@@ -843,7 +979,7 @@ const DUEL_SYSTEM_PROMPT=`你是一個武俠對決裁判。根據雙方武林卡
 6. 戰報用香港廣東話口語（繁體字），好似旁述講拳咁，120字內，最多四句；「回合」每條40字內、講一個招式交鋒就夠；「關鍵轉折」20字內。唔好寫文言。
 7. 只輸出合法JSON：{"勝者":"甲/乙/平手","戰報":"...","關鍵轉折":"...","回合":["第1回合描述","第2回合描述","第3回合描述"]}`;
 
-let state=null,apiKey="",busy=false,myCard=null,duelHistory=[],qrScanner=null,scannedOpponent=null,scanning=false,pendingInput="";
+let state=null,apiKey="",busy=false,myCard=null,duelHistory=[],qrScanner=null,scannedOpponent=null,scanning=false,pendingInput="",gameEnded=false;
 let soundEnabled=localStorage.getItem(LS_SOUND)!=="off";
 let musicEnabled=localStorage.getItem(LS_MUSIC)!=="off";
 let timeOfDay=0;
@@ -860,6 +996,11 @@ const SFX={
   win:()=>{playTone(523,0.15,"sine",0.07);setTimeout(()=>playTone(659,0.15,"sine",0.07),120);setTimeout(()=>playTone(784,0.3,"sine",0.07),240);},
   lose:()=>{playTone(392,0.2,"sine",0.07);setTimeout(()=>playTone(330,0.2,"sine",0.07),150);setTimeout(()=>playTone(262,0.4,"sine",0.07),300);},
   skill:()=>{playTone(880,0.1,"triangle",0.05);setTimeout(()=>playTone(1100,0.15,"triangle",0.05),80);},
+  hit:()=>{playTone(180,0.08,"square",0.07);setTimeout(()=>playTone(110,0.12,"sawtooth",0.06),40);},
+  crit:()=>{playTone(320,0.07,"sawtooth",0.08);setTimeout(()=>playTone(520,0.12,"square",0.07),60);},
+  special:()=>{playTone(660,0.08,"triangle",0.07);setTimeout(()=>playTone(880,0.1,"triangle",0.07),70);setTimeout(()=>playTone(1320,0.18,"triangle",0.06),150);},
+  ko:()=>{playTone(220,0.2,"sawtooth",0.09);setTimeout(()=>playTone(120,0.4,"sawtooth",0.08),160);},
+  swish:()=>playTone(700,0.07,"sine",0.04),
   error:()=>playTone(150,0.3,"sawtooth",0.06)
 };
 const MUSIC_TRACKS={
@@ -945,6 +1086,9 @@ $("menu-close").addEventListener("click",()=>closeOverlay("menu-overlay"));
 $("setup-close").addEventListener("click",()=>closeOverlay("setup-overlay"));
 $("duel-close").addEventListener("click",()=>{stopScan();closeOverlay("duel-overlay");updateMusicForContext();});
 $("report-close").addEventListener("click",()=>closeOverlay("report-overlay"));
+$("report-restart-btn").addEventListener("click",()=>{
+  if(confirm("呢局嘅武林卡已經存入「歷代卡」，用新角色再開一局？")){localStorage.removeItem(LS_SAVE);location.reload();}
+});
 $("timeline-close").addEventListener("click",()=>closeOverlay("timeline-overlay"));
 $("card-close").addEventListener("click",()=>closeOverlay("card-overlay"));
 
@@ -957,7 +1101,11 @@ document.querySelectorAll(".overlay").forEach(o=>{
 });
 
 $("menu-duel").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("duel-overlay");renderDuelHistory();onOpponentTypeChange();updateMusicForContext();});
-$("menu-report").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("report-overlay");});
+$("menu-report").addEventListener("click",()=>{
+  closeOverlay("menu-overlay");
+  if(!gameEnded&&!myCard&&state){alert("仲打緊江湖，玩完今局先有生涯報告。");return;}
+  openOverlay("report-overlay");
+});
 $("menu-timeline").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("timeline-overlay");});
 $("menu-card").addEventListener("click",()=>{closeOverlay("menu-overlay");openOverlay("card-overlay");});
 $("menu-sound").addEventListener("click",toggleSound);
@@ -1040,10 +1188,21 @@ function getSeed(){
 }
 function seededRandom(seed){let s=seed;return function(){s=(s*9301+49297)%233280;return s/233280;};}
 
+function resetGameUI(){
+  gameEnded=false;
+  $("send-btn").disabled=false;
+  $("player-input").disabled=false;
+  $("player-input").placeholder="你打算點做？輸入行動……";
+  $("player-input").value="";
+  $("hint-row").innerHTML="";
+  const qb=$("quest-bar");if(qb)qb.style.display="none";
+}
+
 function startGame(){
   apiKey=$("api-key").value.trim();
   if(!apiKey){alert("請填入 DeepSeek API Key");SFX.error();return;}
   localStorage.setItem(LS_KEY,apiKey);
+  resetGameUI();
   SFX.click();ensureAudio();
 
   const name=$("char-name").value.trim()||"無名";
@@ -1054,6 +1213,7 @@ function startGame(){
   const era=ERA_POOL[Math.floor(rnd()*ERA_POOL.length)];
   const map=generateRandomMap(rnd);
 
+  const q=OPENING_QUESTS[Math.floor(Math.random()*OPENING_QUESTS.length)];
   state={
     角色:{姓名:name,年齡:16,門派:"無",身份:origin,境界:"初窺門徑"},
     屬性:{內力:30,武學:20,輕功:25,膽識:40,智謀:35,魅力:30,體魄:50},
@@ -1062,8 +1222,13 @@ function startGame(){
     時代:era.名,時代描述:era.描述,地圖:map,
     江湖大勢:{正派勢力:50,邪派勢力:50,朝廷控制:50,天災指數:20},
     人物關係:{},恩怨:[],健康:100,疲勞:0,
-    季節:"春",季節計數:0,回憶錄:"",回合數:0,事件記錄:[],seed:seed
+    季節:"春",季節計數:0,回憶錄:"",回合數:0,事件記錄:[],seed:seed,
+    當前事件:{類型:"新手事件",標題:q.標題,描述:`【${q.標題}】${q.描述}`,影響:""},
+    主線:null,支線:[],章節記錄:[],篇章:null,章號:0,
+    近期提示:[]
   };
+  state.篇章=newArc(null);state.篇章.章數=0;state.章號=0;
+  startChapterInternal({標題:q.標題,類型:"新手事件",概要:q.描述,目標:"喺江湖企穩陣腳",地點:(map.地名&&map.地名[0])||"",人物:"",期限年數:rollChapterYears(),階段:["摸清門路","搵到機會","企穩陣腳"],支線:null});
 
   closeOverlay("setup-overlay");
   $("top-title").textContent=`${name} · ${state.角色.境界}`;
@@ -1071,10 +1236,10 @@ function startGame(){
   updateSeasonParticles();updateMusicForContext();
   addStoryEntry({
     age:16,player:"（踏入江湖）",
-    result:`你叫${name}，以${origin}身份出道。今年十六歲，血氣方剛，前面條路點行都未知。\n【時代】${era.名}——${era.描述}\n【江湖地圖】${map.地名.join("、")}\n（呢一局大約50–60回合，慢慢玩，唔使急。）`,
+    result:`你叫${name}，以${origin}身份出道。今年十六歲，血氣方剛，前面條路點行都未知。\n【時代】${era.名}——${era.描述}\n【江湖地圖】${map.地名.join("、")}\n【大篇章】${state.篇章.名}——第1章「${state.主線.標題}」（每章0–3年，期限約${state.主線.期限年數}年）\n【開場】${q.標題}——${q.描述}\n（呢一局大約50–60回合，時間會自己流逝，每個回應就解決眼前一件事，再行去下個時間點。慢慢玩，唔使急。）`,
     event:"",delta:"",instant:true
   });
-  setHints(["去附近鎮仔打聽下消息","搵間武館拜師學藝","去客棧瞓返一晚"]);
+  setHints(q.選項);
   saveGame();
 }
 
@@ -1090,6 +1255,8 @@ function resumeGame(){
   if(!raw){alert("冇存檔");return;}
   try{
     state=JSON.parse(raw);
+    ensureQuestState();
+    resetGameUI();
     apiKey=$("api-key").value.trim()||localStorage.getItem(LS_KEY)||"";
     if(!apiKey){alert("請填入 API Key");return;}
     localStorage.setItem(LS_KEY,apiKey);
@@ -1101,12 +1268,12 @@ function resumeGame(){
     (state.事件記錄||[]).slice(-5).forEach(ev=>{
       addStoryEntry({age:ev.年齡,player:"（歷史）",result:ev.描述,event:"",delta:"",instant:true});
     });
-    setHints(["繼續探索","靜觀其變","尋找機緣"]);
+    setHints((state.當前事件&&Array.isArray(state.當前事件.選項)&&state.當前事件.選項.length)?state.當前事件.選項:pickRandom(["周圍行下睇有咩著數","企喺度睇定啲先","試下搵下有冇機遇","問下路邊街坊"],3));
     SFX.click();ensureAudio();
   }catch(e){alert("存檔損壞："+e.message);SFX.error();}
 }
 
-function saveGame(){if(!state)return;try{localStorage.setItem(LS_SAVE,JSON.stringify(state));}catch(e){}}
+function saveGame(){if(!state||gameEnded)return;try{localStorage.setItem(LS_SAVE,JSON.stringify(state));}catch(e){}}
 
 function exportSave(){
   if(!state){alert("尚未開始遊戲");return;}
@@ -1124,6 +1291,8 @@ function importSave(e){
       const data=JSON.parse(ev.target.result);
       if(!data.角色||!data.屬性)throw new Error("唔似武林存檔");
       state=data;
+      ensureQuestState();
+      resetGameUI();
       apiKey=$("api-key").value.trim()||localStorage.getItem(LS_KEY)||"";
       if(apiKey)localStorage.setItem(LS_KEY,apiKey);
       closeOverlay("setup-overlay");
@@ -1134,7 +1303,7 @@ function importSave(e){
       (state.事件記錄||[]).slice(-5).forEach(ev=>{
         addStoryEntry({age:ev.年齡,player:"（歷史）",result:ev.描述,event:"",delta:"",instant:true});
       });
-      setHints(["繼續探索","靜觀其變","尋找機緣"]);
+      setHints((state.當前事件&&Array.isArray(state.當前事件.選項)&&state.當前事件.選項.length)?state.當前事件.選項:pickRandom(["周圍行下睇有咩著數","企喺度睇定啲先","試下搵下有冇機遇","問下路邊街坊"],3));
       saveGame();alert("存檔已載入！");SFX.action();
     }catch(err){alert("匯入失敗："+err.message);SFX.error();}
   };
@@ -1176,7 +1345,8 @@ function renderStatusModal(){
     ["內力",s.屬性.內力],["武學",s.屬性.武學],["輕功",s.屬性.輕功],["膽識",s.屬性.膽識],
     ["智謀",s.屬性.智謀],["魅力",s.屬性.魅力],["體魄",s.屬性.體魄],
     ["銀兩",s.銀兩],["正派聲望",s.聲望.正派],["邪派聲望",s.聲望.邪派],
-    ["中立聲望",s.聲望.中立],["時代",s.時代],["季節",s.季節],["回合",`${s.回合數} / 60`]
+    ["中立聲望",s.聲望.中立],["時代",s.時代],["季節",s.季節],["回合",`${s.回合數} / 60`],
+    ["主線篇章",s.主線?`${s.主線.篇章}・第${s.主線.章號}章`:"—"],["本章進度",s.主線?`${s.主線.進度||0}%`:"—"]
   ];
   $("stats").innerHTML=barsHtml+items.map(([k,v,danger])=>
     `<div class="stat-item ${danger?"danger":""}"><span class="k">${k}</span><span class="v">${v}</span></div>`
@@ -1222,14 +1392,191 @@ function typeStoryText(el,text){
 }
 function setHints(arr){
   $("hint-row").innerHTML="";
-  arr.forEach(h=>{
+  let list=(Array.isArray(arr)?arr:[]).filter(h=>typeof h==="string"&&h.trim()).slice(0,4);
+  /* 避免同上一回合提示一模一樣 */
+  if(state){
+    const recent=Array.isArray(state.近期提示)?state.近期提示:[];
+    const fresh=list.filter(h=>!recent.includes(h));
+    if(fresh.length>=2)list=fresh;
+    state.近期提示=list.slice(0,3);
+    if(state.當前事件)state.當前事件.選項=list;
+  }
+  list.forEach(h=>{
     const b=document.createElement("button");b.className="hint-btn";b.textContent=h;
     b.addEventListener("click",()=>{$("player-input").value=h;$("player-input").focus();SFX.click();});
     $("hint-row").appendChild(b);
   });
+  renderQuestBar();
+}
+/* 底部主線章節卡：大篇章＋章號＋進度＋階段＋支線＋當前場景 */
+function renderQuestBar(){
+  const bar=$("quest-bar");if(!bar)return;
+  const s=state;if(!s||!s.主線){bar.style.display="none";return;}
+  const ch=s.主線;
+  const remain=Math.max(0,Math.round((ch.期限-s.角色.年齡)*10)/10);
+  const pct=clamp(Math.round(ch.進度||0),0,100);
+  const stages=(ch.階段||[]).map((st,i)=>`<span class="ch-stage ${i<(ch.階段序||0)?"done":i===(ch.階段序||0)?"cur":""}">${escapeHtml(st)}</span>`).join("");
+  const sides=(s.支線||[]).map(sq=>{
+    const ico=sq.狀態==="完成"?"✅":sq.狀態==="錯過"?"❌":"⏳";
+    const cls=sq.狀態==="完成"?"done":sq.狀態==="錯過"?"miss":"open";
+    return `<span class="sq-chip ${cls}">${ico} ${escapeHtml(sq.標題)}</span>`;
+  }).join("");
+  const scene=(s.當前事件&&s.當前事件.描述)?`<div class="ch-scene">🎬 ${escapeHtml(s.當前事件.描述)}</div>`:"";
+  bar.innerHTML=`
+    <div class="ch-head"><span class="ch-ico">📜</span><span class="ch-title">${escapeHtml(ch.篇章||"")}・第${ch.章號||""}章「${escapeHtml(ch.標題||"")}」</span><span class="ch-due">⏳ ${remain}年</span></div>
+    <div class="ch-bar"><i style="width:${pct}%"></i></div>
+    <div class="ch-meta"><span>🎯 ${escapeHtml(ch.目標||"")}</span><span class="ch-pct">${pct}%</span></div>
+    ${stages?`<div class="ch-stages">${stages}</div>`:""}
+    ${sides?`<div class="ch-sides">${sides}</div>`:""}
+    ${scene}
+  `;
+  bar.style.display="flex";
 }
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function pickRandom(arr,n){const copy=[...arr];const out=[];for(let i=0;i<n&&copy.length;i++){const idx=Math.floor(Math.random()*copy.length);out.push(copy.splice(idx,1)[0]);}return out;}
+function numOf(v){const n=parseFloat(String(v===null||v===undefined?"":v).replace(/[^\d.\-]/g,""));return Number.isFinite(n)?n:NaN;}
+
+/* ===== 主線章節／支線系統（A+C：每章0–3年新事件，每3–5章一個大篇章） ===== */
+function rollChapterYears(){const pool=[2,2,3,3,3];return pool[Math.floor(Math.random()*pool.length)];}
+function newArc(arcFromAI){
+  const name=(arcFromAI&&arcFromAI.名)?String(arcFromAI.名).slice(0,12):pickRandom(ARC_THEMES,1)[0];
+  return {名:name,章數:0,長度:3+Math.floor(Math.random()*3)};
+}
+function makeChapter(source){
+  const s=state;
+  const src=(source&&typeof source==="object")?source:{};
+  const rawYears=numOf(src.期限年數);
+  const years=Math.max(0.5,Math.min(3,(Number.isFinite(rawYears)&&rawYears>0)?rawYears:rollChapterYears()));
+  let stages=(Array.isArray(src.階段)&&src.階段.length?src.階段:["開端","轉折","了結"]).slice(0,4)
+    .map((x,i)=>typeof x==="string"?x:((x&&(x.名||x.標題))||("階段"+(i+1))))
+    .map(x=>String(x).slice(0,10));
+  if(stages.length<2)stages=["開端","轉折","了結"];
+  const sides=[];
+  const rawSides=Array.isArray(src.支線)?src.支線:[];
+  rawSides.slice(0,3).forEach(sq=>{
+    if(!sq)return;
+    const t=typeof sq==="string"?sq:String(sq.標題||sq.名||"");
+    if(!t)return;
+    const title=String(t).slice(0,16);
+    if(sides.some(x=>x.標題===title))return;
+    const dl=Math.max(0.5,Math.min(years,0.5+Math.random()*years));
+    sides.push({標題:title,描述:String((typeof sq==="object"&&sq.描述)||"完成佢有著數").slice(0,30),期限:Math.round((s.角色.年齡+dl)*10)/10,獎勵:String((typeof sq==="object"&&sq.獎勵)||"銀兩+15").slice(0,12),狀態:"進行中"});
+  });
+  if(!sides.length){
+    pickRandom(SIDE_QUEST_POOL,1+Math.floor(Math.random()*2)).forEach(sq=>{
+      const dl=Math.max(0.5,Math.min(years,0.5+Math.random()*years));
+      sides.push({標題:sq.標題,描述:sq.描述,期限:Math.round((s.角色.年齡+dl)*10)/10,獎勵:sq.獎勵,狀態:"進行中"});
+    });
+  }
+  return {
+    標題:String(src.標題||"江湖奇遇").slice(0,18),
+    類型:String(src.類型||"江湖").slice(0,10),
+    概要:String(src.概要||"江湖上又有新嘅傳聞。").slice(0,60),
+    目標:String(src.目標||"查清件事").slice(0,36),
+    地點:String(src.地點||"").slice(0,12),
+    人物:String(src.人物||"").slice(0,12),
+    起始年齡:s.角色.年齡,
+    期限:Math.round((s.角色.年齡+years)*10)/10,
+    期限年數:years,
+    階段:stages,階段序:0,進度:0,狀態:"進行中",
+    支線:sides
+  };
+}
+function fallbackChapterSource(){
+  const c=pickRandom(CHAPTER_POOL,1)[0];
+  return {標題:c.標題,類型:c.類型,概要:c.概要,目標:c.目標,地點:c.地點,人物:c.人物,期限年數:rollChapterYears(),階段:c.階段.slice(),支線:null};
+}
+function startChapterInternal(source){
+  const s=state;
+  if(!s.篇章)s.篇章=newArc(null);
+  s.篇章.章數=(s.篇章.章數||0)+1;
+  s.章號=(s.章號||0)+1;
+  const ch=makeChapter(source);
+  const sides=ch.支線||[];delete ch.支線;
+  ch.章號=s.章號;ch.篇章=s.篇章.名;ch.篇章第=s.篇章.章數;
+  s.主線=ch;s.支線=sides;
+  return ch;
+}
+function ensureQuestState(){
+  const s=state;if(!s)return;
+  if(!Array.isArray(s.章節記錄))s.章節記錄=[];
+  if(!Array.isArray(s.支線))s.支線=[];
+  if(!s.主線){
+    if(!s.篇章)s.篇章=newArc(null);
+    s.章號=s.章號||0;
+    startChapterInternal(fallbackChapterSource());
+  }
+}
+
+function applyRewardText(txt){
+  const s=state;if(!s)return "";
+  const raw=String(txt||"");const out=[];let m;
+  if((m=raw.match(/銀兩\s*\+?\s*(\d+)/))){const n=Number(m[1])||0;s.銀兩=(Number(s.銀兩)||0)+n;out.push(`銀兩+${n}`);}
+  if((m=raw.match(/聲望\s*\+?\s*(\d+)/))){const n=Number(m[1])||0;s.聲望.正派=Math.min(200,(Number(s.聲望.正派)||0)+n);out.push(`正派聲望+${n}`);}
+  if((m=raw.match(/健康\s*\+?\s*(\d+)/))){const n=Number(m[1])||0;s.健康=clamp((Number(s.健康)||0)+n,0,100);out.push(`健康+${n}`);}
+  if((m=raw.match(/(內力|武學|輕功|膽識|智謀|魅力|體魄)\s*\+?\s*(\d+)/))){const k=m[1],n=Number(m[2])||0;s.屬性[k]=clamp((Number(s.屬性[k])||0)+n,0,100);out.push(`${k}+${n}`);}
+  return out.join("、");
+}
+function applyQuestProgress(r){
+  const s=state;const notes=[];
+  if(!s.主線)return notes;
+  const p=r&&r.主線進展;
+  if(p&&typeof p==="object"){
+    const inc=Math.round(numOf(p.進度));
+    if(Number.isFinite(inc))s.主線.進度=clamp(Math.max(s.主線.進度||0,inc),0,100);
+    const st=Math.round(numOf(p.階段));
+    if(Number.isFinite(st)&&st>=1)s.主線.階段序=Math.max(0,Math.min(s.主線.階段.length-1,st-1));
+    if(p.一句)notes.push(`📌 主線 ${s.主線.進度}%：${String(p.一句).slice(0,28)}`);
+  }
+  const ups=Array.isArray(r&&r.支線更新)?r.支線更新:[];
+  ups.slice(0,3).forEach(u=>{
+    if(!u)return;
+    const t=String(typeof u==="string"?u:(u.標題||u.名||"")).trim();
+    if(!t)return;
+    const sq=(s.支線||[]).find(x=>x.狀態==="進行中"&&(x.標題===t||t.includes(x.標題)||x.標題.includes(t)));
+    if(!sq)return;
+    const st=String((typeof u==="object"&&u.狀態)||"");
+    if(/失敗|錯過|搞砸/.test(st)){sq.狀態="錯過";notes.push(`❌ 支線失敗：${sq.標題}${u.一句?"（"+String(u.一句).slice(0,16)+"）":""}`);}
+    else if(/完成|成功|搞掂/.test(st)){
+      sq.狀態="完成";
+      const got=applyRewardText(sq.獎勵);
+      notes.push(`✅ 支線完成：${sq.標題}${got?"（"+got+"）":""}`);
+    }
+  });
+  return notes;
+}
+function tickChapter(r){
+  const s=state;const notes=[];let started=false;
+  if(!s.主線)return {notes,started};
+  (s.支線||[]).forEach(sq=>{if(sq.狀態==="進行中"&&s.角色.年齡>=sq.期限){sq.狀態="錯過";notes.push(`❌ 錯過支線：${sq.標題}`);}});
+  const due=s.角色.年齡>=s.主線.期限;
+  const done=(s.主線.進度||0)>=100;
+  if(!due&&!done)return {notes,started};
+  const ok=(s.主線.進度||0)>=55||s.主線.階段序>=s.主線.階段.length-1;
+  const rec={章號:s.主線.章號,篇章:s.主線.篇章,標題:s.主線.標題,類型:s.主線.類型,概要:s.主線.概要,起始年齡:Math.round(s.主線.起始年齡),結束年齡:Math.round(s.角色.年齡),結果:ok?"完成":"未了結",進度:s.主線.進度||0,支線:(s.支線||[]).map(x=>({標題:x.標題,狀態:x.狀態}))};
+  s.章節記錄.push(rec);
+  if(ok){
+    const rw=10+Math.floor(Math.random()*16);
+    s.銀兩=(Number(s.銀兩)||0)+rw;s.聲望.正派=Math.min(200,(Number(s.聲望.正派)||0)+2);
+    notes.push(`📖 第${rec.章號}章「${rec.標題}」了結（${rec.進度}%）：銀兩+${rw}、聲望+2`);
+  }else{
+    notes.push(`📖 第${rec.章號}章「${rec.標題}」未了了之（${rec.進度}%）`);
+  }
+  const needNewArc=!s.篇章||(s.篇章.章數||0)>=(s.篇章.長度||4);
+  if(needNewArc){
+    s.篇章=newArc(r&&r.新篇章);
+    notes.push(`🌏 新篇章：${s.篇章.名}`);
+  }
+  let src=(r&&r.新章節&&typeof r.新章節==="object")?r.新章節:null;
+  if(!src||!String(src.標題||"").trim())src=fallbackChapterSource();
+  const rawY=numOf(src.期限年數);
+  src.期限年數=(Number.isFinite(rawY)&&rawY>0)?Math.max(0.5,Math.min(3,rawY)):rollChapterYears();
+  const ch=startChapterInternal(src);
+  notes.push(`📜 第${ch.章號}章「${ch.標題}」開始（${ch.篇章}｜${Math.round(ch.起始年齡*10)/10}→${ch.期限}歲）`);
+  s.當前事件={類型:"主線章節",標題:ch.標題,描述:`【${ch.篇章}】第${ch.章號}章「${ch.標題}」——${ch.概要}（目標：${ch.目標}）`,影響:"",選項:[]};
+  started=true;
+  return {notes,started};
+}
 
 function pickEventByWeight(){
   const era=ERA_POOL.find(e=>e.名===state.時代)||ERA_POOL[0];
@@ -1242,7 +1589,9 @@ function pickEventByWeight(){
   let choices=[];
   const destinyPool=DESTINY_EVENTS[state.命格]||[];
   if(destinyPool.length&&Math.random()<0.5)choices.push(destinyPool[Math.floor(Math.random()*destinyPool.length)]);
-  const pool=EVENT_CATS[chosen].filter(e=>!choices.includes(e));
+  const usedTypes=new Set((state.事件記錄||[]).slice(-14).map(e=>e.類型));
+  let pool=EVENT_CATS[chosen].filter(e=>!choices.includes(e)&&!usedTypes.has(e));
+  if(pool.length<3)pool=EVENT_CATS[chosen].filter(e=>!choices.includes(e));
   const more=pickRandom(pool,3-choices.length);
   choices=choices.concat(more);
   if(choices.length<3){const more2=pickRandom(EVENT_CATS[chosen].filter(e=>!choices.includes(e)),3-choices.length);choices=choices.concat(more2);}
@@ -1250,16 +1599,19 @@ function pickEventByWeight(){
 }
 
 function buildCompactState(){
+  const s=state;
   return {
-    角色:state.角色,屬性:state.屬性,聲望:state.聲望,健康:state.健康,疲勞:state.疲勞,
-    銀兩:state.銀兩,物品:state.物品,技能:state.技能,時代:state.時代,季節:state.季節,
-    命格暗示:state.命格暗示,江湖大勢:state.江湖大勢,地圖:state.地圖,人物關係:state.人物關係,
-    回憶錄:state.回憶錄||"（尚無）",最近事件:(state.事件記錄||[]).slice(-10),回合數:state.回合數
+    角色:s.角色,屬性:s.屬性,聲望:s.聲望,健康:s.健康,疲勞:s.疲勞,
+    銀兩:s.銀兩,物品:s.物品,技能:s.技能,時代:s.時代,季節:s.季節,
+    命格暗示:s.命格暗示,江湖大勢:s.江湖大勢,地圖:s.地圖,人物關係:s.人物關係,
+    回憶錄:s.回憶錄||"（尚無）",最近事件:(s.事件記錄||[]).slice(-10),回合數:s.回合數,
+    當前事件:s.當前事件||null,篇章:s.篇章?s.篇章.名:null,
+    近期章節:(s.章節記錄||[]).slice(-3)
   };
 }
 
 async function sendAction(){
-  if(busy||!state)return;
+  if(busy||!state||gameEnded)return;
   const input=$("player-input").value.trim();
   if(!input)return;
   busy=true;pendingInput=input;
@@ -1271,14 +1623,18 @@ async function sendAction(){
     const dice=rollHiddenDice();
     const aiResult=await callDeepSeekWithRetry(input,ev.choices,varHint,ev.cat,dice);
     await applyResult(input,aiResult,ev.cat,dice);
-    if(state.回合數>0&&state.回合數%10===0)await compressMemoir();
-    saveGame();
+    if(!gameEnded){
+      if(state.回合數>0&&state.回合數%10===0)await compressMemoir();
+      saveGame();
+    }
   }catch(err){
     console.error(err);SFX.error();
     $("player-input").value=pendingInput;
     alert("江湖訊號中斷："+err.message+"\n已保留你嘅輸入，請再試。");
   }finally{
-    busy=false;$("send-btn").disabled=false;$("loading").style.display="none";
+    busy=false;$("loading").style.display="none";
+    if(gameEnded){$("send-btn").disabled=true;$("player-input").disabled=true;}
+    else $("send-btn").disabled=false;
   }
 }
 
@@ -1329,7 +1685,14 @@ async function callDeepSeekWithRetry(playerInput,eventChoices,variableHint,event
 
 async function callDeepSeek(playerInput,eventChoices,variableHint,eventCat,dice){
   const compact=buildCompactState();
-  const userPrompt=`當前角色狀態（精簡）：\n${JSON.stringify(compact)}\n\n玩家輸入：${playerInput}\n\n事件類別：${eventCat}\n事件類型選項（必須揀1個）：${JSON.stringify(eventChoices)}\n隱藏變數提示：${JSON.stringify(variableHint)}\n隱藏骰子結果（影響強度，唔好直接講出）：${dice.名}（係數${dice.係數}）\n當前季節：${state.季節}\n已進行回合數：${state.回合數}（今局預計50–60回合：≥50開始收尾，≥56要準備「結局」）\n\n請嚴格輸出以下JSON格式（不要markdown代碼塊標記）：\n{\n  "判定": "成功/失敗/部分成功",\n  "敘事": "60–90字港式口語敘事（最多3句，講重點）",\n  "屬性變化": {"內力": 2},\n  "聲望變化": {"正派": 1, "邪派": 0, "中立": 0},\n  "銀兩變化": 0,\n  "觸發事件": {"類型": "從指定選項揀1個", "描述": "20字內口語事件描述", "影響": "15字內口語影響"},\n  "健康變化": -3,\n  "疲勞變化": 10,\n  "年齡推進": 0.5,\n  "新境界": "境界名（可留空）",\n  "物品變化": {"獲得": [], "失去": []},\n  "新技能": {"名稱": "技能名", "描述": "技能描述"} 或 null,\n  "變數": "隱藏變數描述" 或 null,\n  "命格暗示": "隱晦暗示" 或 null,\n  "江湖大勢變化": {"正派勢力": 1, "邪派勢力": 0, "朝廷控制": 0, "天災指數": 0} 或 null,\n  "人物互動": {"人物": "姓名", "關係": "師徒/仇敵/情人/友人/陌生人", "變化": "15字內口語"} 或 null,\n  "地圖變動": "描述" 或 null,\n  "下回合提示": ["12字內口語選項1", "12字內口語選項2", "12字內口語選項3"],\n  "結局": null（只在第50回合後、或者玩家自己找死先填，一句口語）\n}`;
+  const flavor=FLAVOR_POOL[Math.floor(Math.random()*FLAVOR_POOL.length)];
+  const recentEvents=(state.事件記錄||[]).slice(-12).map(e=>e.描述);
+  const ch=state.主線||null;
+  const due=!!(ch&&state.角色.年齡>=ch.期限);
+  const needNewArc=!state.篇章||((state.篇章.章數||0)>=(state.篇章.長度||4));
+  const chapterInfo=ch?{章號:ch.章號,篇章:ch.篇章,標題:ch.標題,類型:ch.類型,概要:ch.概要,目標:ch.目標,地點:ch.地點,人物:ch.人物,期限:ch.期限,剩餘年:Math.round((ch.期限-state.角色.年齡)*10)/10,進度:ch.進度,階段:ch.階段,當前階段:(ch.階段序||0)+1}:null;
+  const sideInfo=(state.支線||[]).map(sq=>({標題:sq.標題,描述:sq.描述,期限:sq.期限,獎勵:sq.獎勵,狀態:sq.狀態}));
+  const userPrompt=`當前角色狀態（精簡）：\n${JSON.stringify(compact)}\n\n玩家輸入：${playerInput}\n\n當前事件（玩家今回合要解決嘅事）：${JSON.stringify(state.當前事件||null)}\n本回合隨機小插曲（要自然融入敘事，半句就夠）：${flavor}\n\n事件類別：${eventCat}\n事件類型選項（必須揀1個，用於「觸發事件.類型」同「新章節.類型」）：${JSON.stringify(eventChoices)}\n最近已發生事件（唔可以重複或類似）：${JSON.stringify(recentEvents)}\n隱藏變數提示：${JSON.stringify(variableHint)}\n隱藏骰子結果（影響強度，唔好直接講出）：${dice.名}（係數${dice.係數}）\n當前季節：${state.季節}\n已進行回合數：${state.回合數}（今局預計50–60回合：≥50開始收尾，≥56要準備「結局」）\n當前主線章節：${JSON.stringify(chapterInfo)}\n支線任務：${JSON.stringify(sideInfo)}\n本章到期：${due?"係！今回合要結算本章，一定要輸出「新章節」":"否"}\n要開新篇章：${needNewArc?"係！今回合一定要輸出「新篇章」":"否"}\n本回合流程：①解決玩家對「當前事件」嘅行動→②敘事開頭交代時間流逝（約半年至一年半）→③更新「主線進展」「支線更新」→④「觸發事件」填下一個場景（到期就寫新章節開場）→⑤「下回合提示」填3個選項。\n\n請嚴格輸出以下JSON格式（不要markdown代碼塊標記）：\n{\n  "判定": "成功/失敗/部分成功",\n  "敘事": "60–90字港式口語敘事（最多3句，講重點）",\n  "屬性變化": {"內力": 2},\n  "聲望變化": {"正派": 1, "邪派": 0, "中立": 0},\n  "銀兩變化": 0,\n  "觸發事件": {"類型": "從指定選項揀1個", "描述": "20字內口語：下個時間點撞到嘅新事件", "影響": "15字內口語影響／懸念"},\n  "健康變化": 0（平時0或微升；受傷先負；休息/療傷最多+12）,\n  "疲勞變化": 2至6（休息/打坐要負數，-15至-35）,\n  "年齡推進": 1（系統會隨機決定，照填1）,\n  "新境界": "境界名（可留空）",\n  "物品變化": {"獲得": [], "失去": []},\n  "新技能": {"名稱": "技能名", "描述": "技能描述"} 或 null,\n  "變數": "隱藏變數描述" 或 null,\n  "命格暗示": "隱晦暗示" 或 null,\n  "江湖大勢變化": {"正派勢力": 1, "邪派勢力": 0, "朝廷控制": 0, "天災指數": 0} 或 null,\n  "人物互動": {"人物": "姓名", "關係": "師徒/仇敵/情人/友人/陌生人", "變化": "15字內口語"} 或 null,\n  "地圖變動": "描述" 或 null,\n  "主線進展": {"進度": 60, "階段": 2, "一句": "15字內口語（今回合推進咗乜）"},\n  "支線更新": [{"標題": "支線標題", "狀態": "完成/失敗", "一句": "12字內口語"}],\n  "新章節": null 或 {"標題": "8字內", "類型": "從指定選項揀1個", "概要": "25字內口語", "目標": "15字內", "地點": "地名", "人物": "人名", "期限年數": 2, "階段": ["階段1", "階段2", "階段3"], "支線": [{"標題": "6字內", "描述": "15字內", "獎勵": "銀兩+15"}]}（只在「本章到期：係」或進度到100先填）,\n  "新篇章": {"名": "4至8字大篇章名"} 或 null（只在「要開新篇章：係」先填）,\n  "下回合提示": ["12字內口語選項1", "12字內口語選項2", "12字內口語選項3"],\n  "結局": null（只在第50回合後、或者玩家自己找死先填，一句口語）\n}`;
   const res=await fetch(API_URL,{
     method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
     body:JSON.stringify({
@@ -1348,18 +1711,55 @@ async function callDeepSeek(playerInput,eventChoices,variableHint,eventCat,dice)
   }
 }
 
-const HARD_LIMITS={屬性單次上限:8,聲望單次上限:10,健康單次上限:15,年齡推進上限:1,年齡推進下限:0.25,疲勞單次上限:15,疲勞單次下限:5};
+const HARD_LIMITS={屬性單次上限:8,聲望單次上限:10,健康單次上限:15,年齡推進上限:1,年齡推進下限:0.25,疲勞單次上限:15,疲勞單次下限:-35};
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
 
 async function applyResult(playerInput,r,eventCat,dice){
   const s=state;s.回合數++;
   const deltaLines=[];let clamped=false;const diceMul=dice?dice.係數:1;
+  /* 玩家明顯係休息／療傷：嘅話系統會額外幫佢回氣 */
+  const resting=/(休息|歇|瞓|睡|療傷|養傷|療|打坐|調息|運功|靜養|休養|溫泉|醫館|藥鋪|敷藥|食藥|食飯|放鬆|住客棧|過夜)/.test(playerInput||"");
+  const prevQuest=s.當前事件||null;/* 呢回合要解決嘅「當前事件」 */
   if(r.屬性變化){for(const [k,v] of Object.entries(r.屬性變化)){if(s.屬性[k]===undefined)continue;let nv=Number(v)*diceMul;if(Math.abs(nv)>HARD_LIMITS.屬性單次上限){nv=Math.sign(nv)*HARD_LIMITS.屬性單次上限;clamped=true;}s.屬性[k]=clamp(s.屬性[k]+nv,0,100);deltaLines.push(`${k} ${nv>0?"+":""}${Math.round(nv)}`);}}
   if(r.聲望變化){for(const [k,v] of Object.entries(r.聲望變化)){if(s.聲望[k]===undefined)continue;let nv=Number(v);if(Math.abs(nv)>HARD_LIMITS.聲望單次上限){nv=Math.sign(nv)*HARD_LIMITS.聲望單次上限;clamped=true;}s.聲望[k]=clamp(s.聲望[k]+nv,-100,100);}}
   if(typeof r.銀兩變化==="number")s.銀兩=Math.max(0,s.銀兩+r.銀兩變化);
+  /* 隨機小插曲：路邊執到／唔見錢，加隨機性 */
+  if(Math.random()<0.22){
+    const amt=3+Math.floor(Math.random()*18);
+    if(Math.random()<0.6){s.銀兩+=amt;deltaLines.push(`路邊執到 ${amt} 兩`);}
+    else if(s.銀兩>amt){s.銀兩-=amt;deltaLines.push(`唔見咗 ${amt} 兩`);}
+  }
+  /* 隨機小領悟／小退步 */
+  if(Math.random()<0.18){
+    const keys=Object.keys(s.屬性);const k=keys[Math.floor(Math.random()*keys.length)];const up=Math.random()<0.65?1:-1;
+    s.屬性[k]=clamp(s.屬性[k]+up*2,0,100);deltaLines.push(`小領悟：${k} ${up>0?"+2":"-2"}`);
+  }
   if(typeof r.健康變化==="number"){let nv=r.健康變化*diceMul;if(Math.abs(nv)>HARD_LIMITS.健康單次上限){nv=Math.sign(nv)*HARD_LIMITS.健康單次上限;clamped=true;}s.健康=clamp(s.健康+nv,0,100);}
-  if(typeof r.疲勞變化==="number"){let nv=clamp(r.疲勞變化,HARD_LIMITS.疲勞單次下限,HARD_LIMITS.疲勞單次上限);s.疲勞=clamp(s.疲勞+nv,0,100);}
-  if(typeof r.年齡推進==="number"){let nv=clamp(r.年齡推進,HARD_LIMITS.年齡推進下限,HARD_LIMITS.年齡推進上限);s.角色.年齡=Math.round((s.角色.年齡+nv)*10)/10;}
+  {let raw=(typeof r.疲勞變化==="number")?r.疲勞變化:(resting?-20:(2+Math.floor(Math.random()*5)));if(!resting&&raw>8)raw=8;const nv=clamp(raw,HARD_LIMITS.疲勞單次下限,HARD_LIMITS.疲勞單次上限);s.疲勞=clamp(s.疲勞+nv,0,100);if(nv<0)deltaLines.push(`疲勞 ${Math.round(nv)}`);}
+  /* 健康／疲勞平衡：休息回氣、疲勞爆燈強制休息、自然回氣 */
+  if(resting){
+    const fBefore=s.疲勞,hBefore=s.健康;
+    const fRec=clamp(Math.round(s.疲勞*0.45),12,30);
+    s.疲勞=clamp(s.疲勞-fRec,0,100);
+    if(s.健康<100)s.健康=clamp(s.健康+12,0,100);
+    const fGain=Math.round(fBefore-s.疲勞),hGain=Math.round(s.健康-hBefore);
+    if(fGain>0||hGain>0)deltaLines.push(`休息回氣：${fGain>0?`疲勞-${fGain}`:""}${fGain>0&&hGain>0?"　":""}${hGain>0?`健康+${hGain}`:""}`);
+  }
+  if(s.疲勞>=100){
+    s.疲勞=35;
+    const restHeal=s.健康>0?8:0;
+    if(restHeal)s.健康=clamp(s.健康+restHeal,0,100);
+    deltaLines.push(`疲勞爆燈，被迫停低休息（疲勞→35${restHeal?"，健康+8":""}）`);
+  }
+  if(!resting&&s.疲勞<55&&s.健康<85&&s.健康>0){
+    const regen=clamp(Math.ceil((85-s.健康)/5),2,8);
+    s.健康=clamp(s.健康+regen,0,100);
+    deltaLines.push(`自然回氣：健康+${regen}`);
+  }
+  /* 時間自己流逝：每次隨機跳 0.5–1.5 年，去到下一個時間點（AI 嘅年齡推進唔用，系統隨機決定） */
+  const yearsPassed=Math.round((0.5+Math.random()*1.0)*10)/10;
+  s.角色.年齡=Math.round((s.角色.年齡+yearsPassed)*10)/10;
+  deltaLines.push(`歲月流逝：+${yearsPassed}年`);
   if(r.新境界&&r.新境界!=="無"&&r.新境界!=="")s.角色.境界=r.新境界;
   if(r.物品變化){(r.物品變化.獲得||[]).forEach(it=>{if(!s.物品.includes(it))s.物品.push(it);});(r.物品變化.失去||[]).forEach(it=>{const idx=s.物品.indexOf(it);if(idx>=0)s.物品.splice(idx,1);});}
   if(r.新技能&&r.新技能.名稱&&s.技能.length<6){s.技能.push({名稱:r.新技能.名稱,描述:r.新技能.描述||""});SFX.skill();deltaLines.push(`領悟技能「${r.新技能.名稱}」`);}
@@ -1368,22 +1768,62 @@ async function applyResult(playerInput,r,eventCat,dice){
   if(r.江湖大勢變化){for(const [k,v] of Object.entries(r.江湖大勢變化)){if(s.江湖大勢[k]===undefined)continue;s.江湖大勢[k]=clamp(s.江湖大勢[k]+Number(v),0,100);}}
   if(r.人物互動&&r.人物互動.人物){const p=r.人物互動.人物;if(!s.人物關係[p])s.人物關係[p]={關係:r.人物互動.關係||"陌生人",描述:""};else s.人物關係[p].關係=r.人物互動.關係||s.人物關係[p].關係;s.人物關係[p].描述=r.人物互動.變化||"";}
   if(r.地圖變動)s.地圖.變動=r.地圖變動;
-  s.季節計數++;s.季節=SEASONS[s.季節計數%4];
+  /* 季節跟住隨機跳：每次推進 1–3 個季節 */
+  const seasonStep=1+Math.floor(Math.random()*3);
+  s.季節計數+=seasonStep;s.季節=SEASONS[s.季節計數%4];
   updateSeasonParticles();advanceTimeOfDay();
+  deltaLines.push(`轉眼係${s.季節}天`);
   if(!s.命格覺醒){const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;if(s.角色.年齡>=40||avg>60){s.命格覺醒=true;deltaLines.push("命格覺醒！");}}
-  if(r.觸發事件&&r.觸發事件.描述){s.事件記錄.push({年齡:s.角色.年齡,類型:r.觸發事件.類型||"未知",描述:r.觸發事件.描述});}
-  $("top-title").textContent=`${s.角色.姓名} · ${s.角色.境界}`;
+  /* 主線進展／支線更新（AI 判定，系統校正） */
+  ensureQuestState();
+  const progNotes=applyQuestProgress(r)||[];
+  let newEvType="",newEvDesc="";
+  if(r.觸發事件&&r.觸發事件.描述){
+    newEvType=r.觸發事件.類型||"江湖事件";newEvDesc=r.觸發事件.描述;
+    s.事件記錄.push({年齡:s.角色.年齡,類型:newEvType,描述:newEvDesc});
+    if(s.事件記錄.length>80)s.事件記錄=s.事件記錄.slice(-80);
+    /* 下一個時間點撞到嘅新事件＝下回合嘅「當前事件」 */
+    s.當前事件={類型:newEvType,標題:newEvType,描述:newEvDesc+(r.觸發事件.影響?`（${r.觸發事件.影響}）`:""),影響:r.觸發事件.影響||""};
+  }
+  /* 章節到期結算／新章節／新篇章（系統控制，AI 冇畀就用後備池） */
+  const tick=tickChapter(r);
+  if(tick.started){
+    newEvType=s.當前事件.類型||"主線章節";newEvDesc=s.當前事件.描述||"";
+    s.事件記錄.push({年齡:s.角色.年齡,類型:"新章節",描述:`第${s.主線.章號}章「${s.主線.標題}」：${s.主線.概要}`});
+    if(s.事件記錄.length>80)s.事件記錄=s.事件記錄.slice(-80);
+  }
+  $("top-title").textContent=`${s.角色.姓名} · ${s.角色.境界} · ${s.角色.年齡}歲`;
   updateHUD();
-  addStoryEntry({age:s.角色.年齡,player:playerInput,result:`【${r.判定||"結果"}】${r.敘事||""}`,event:r.觸發事件&&r.觸發事件.描述?`（${r.觸發事件.類型||"事件"}）${r.觸發事件.描述}`:"",delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")});
+  const questParts=[];
+  if(prevQuest&&prevQuest.描述)questParts.push(`✅ 完成：${prevQuest.標題||prevQuest.類型||"事件"}`);
+  if(newEvDesc)questParts.push(tick.started?`🎯 新章節：${newEvDesc}`:`🎯 新事件（${newEvType}）：${newEvDesc}`);
+  const questLine=questParts.join("　➜　");
+  const noteLines=progNotes.concat(tick.notes||[]);
+  const eventText=[questLine].concat(noteLines).filter(Boolean).join("\n");
+  addStoryEntry({age:s.角色.年齡,player:playerInput,result:`【${r.判定||"結果"}】${r.敘事||""}`,event:eventText,delta:deltaLines.join("　")+(clamped?"　（部分變化已由系統校正）":"")});
   if(Array.isArray(r.下回合提示)&&r.下回合提示.length)setHints(r.下回合提示.slice(0,4));
-  else setHints(["周圍行下睇有咩著數","企喺度睇定啲先","試下搵下有冇機遇"]);
-  const ending=r.結局||checkAutoEnd()||checkSpecialEnding();
+  else setHints(pickRandom(["周圍行下睇有咩著數","企喺度睇定啲先","試下搵下有冇機遇","問下路邊街坊","執下身邊嘅嘢"],3));
+  let aiEnding=normalizeEnding(r.結局);
+  /* 前期（<50回合）只接受「就嚟死」嘅情況，避免AI亂咁提早完場 */
+  if(aiEnding&&(s.回合數||0)<50&&s.健康>20)aiEnding=null;
+  const ending=aiEnding||checkAutoEnd()||checkSpecialEnding();
   if(ending)endGame(ending);
+}
+/* AI 好易將「無」「未結束」「null」等字串填落結局欄，要先過濾，否則每回合都會彈生涯報告 */
+function normalizeEnding(v){
+  if(v===null||v===undefined||v===false||v===0)return null;
+  const t=String(v).trim();
+  if(!t)return null;
+  if(/^(無|冇|沒有|無結局|冇結局|未結束|尚未結束|未完|繼續|遊戲繼續|none|null|nil|n\/a|na|-|—|--|否|false|0|\.+)$/i.test(t))return null;
+  if(/^(無|冇|沒有|未|尚未).*(結局|結束|玩完|完場|劇情|變化)/.test(t))return null;
+  if(/null|undefined|^無特別|^無特殊/i.test(t))return null;
+  if(t.length>40)return null;/* 太長唔似結局句子 */
+  return t;
 }
 
 function checkAutoEnd(){
   if(state.健康<=0)return "身體頂唔住，你倒咗喺江湖路上。";
-  if(state.角色.年齡>=80)return "八十歲了，你喺屋企安然離世，一生落幕。";
+  if(state.角色.年齡>=78)return "七十八歲了，你喺屋企安然離世，一生落幕。";
   const t=state.回合數||0;
   if(t>=60)return "大限已到，你收山歸隱，江湖再無你嘅傳說。";
   if(t>=50){
@@ -1396,7 +1836,7 @@ function checkAutoEnd(){
 function checkSpecialEnding(){
   const s=state;
   const t=s.回合數||0;
-  if(t<48)return null;/* 前期唔好無啦啦完場，保持每局約50–60回合 */
+  if(t<50)return null;/* 前期唔好無啦啦完場，保持每局約50–60回合 */
   const avg=(s.屬性.內力+s.屬性.武學+s.屬性.輕功+s.屬性.膽識+s.屬性.智謀+s.屬性.魅力+s.屬性.體魄)/7;
   for(const e of SPECIAL_ENDINGS){
     if(Math.random()<e.機率){
@@ -1430,14 +1870,21 @@ function exportLegacy(){const ta=$("legacy-transfer");ta.style.display="block";t
 function importLegacy(){const ta=$("legacy-transfer");ta.style.display="block";const raw=ta.value.trim();if(!raw){alert("請貼上歷代卡 JSON");return;}try{const arr=JSON.parse(raw);if(!Array.isArray(arr))throw new Error("唔係陣列");const existing=loadLegacy();const merged=[...arr,...existing].slice(0,30);localStorage.setItem(LS_LEGACY,JSON.stringify(merged));renderLegacyList();alert("已匯入 "+arr.length+" 張卡。");}catch(e){alert("匯入失敗："+e.message);}}
 
 async function endGame(endingReason){
-  if(state.健康<=0||state.角色.年齡>=80)SFX.lose();else SFX.win();
+  if(gameEnded)return;/* 防止重複觸發，唔好不停彈生涯報告 */
+  gameEnded=true;
+  $("send-btn").disabled=true;$("player-input").disabled=true;
+  $("player-input").placeholder="本局已經完咗，去 ☰ 選單重新開始";
+  $("hint-row").innerHTML="";
+  const qb=$("quest-bar");if(qb)qb.style.display="none";
+  if(state.健康<=0||state.角色.年齡>=78)SFX.lose();else SFX.win();
   const summary={
     姓名:state.角色.姓名,享年:state.角色.年齡,身份:state.角色.身份,
     最終境界:state.角色.境界,屬性:state.屬性,聲望:state.聲望,
     銀兩:state.銀兩,物品:state.物品,技能:state.技能,變數:state.變數,
     命格:state.命格,命格覺醒:state.命格覺醒,時代:state.時代,江湖大勢:state.江湖大勢,
     人物關係:state.人物關係,地圖:state.地圖,季節:state.季節,回憶錄:state.回憶錄,
-    健康:state.健康,回合數:state.回合數,結局:endingReason,事件記錄:state.事件記錄
+    健康:state.健康,回合數:state.回合數,結局:endingReason,事件記錄:state.事件記錄,
+    章節記錄:state.章節記錄||[]
   };
   myCard=summary;saveLegacy(summary);localStorage.removeItem(LS_SAVE);
   $("card-json").value=JSON.stringify(summary,null,2);
@@ -1450,7 +1897,7 @@ async function endGame(endingReason){
       body:JSON.stringify({
         model:"deepseek-chat",
         messages:[
-          {role:"system",content:"你是武林史官。根據角色一生數據（包括命格、時代、江湖大勢、人物關係、回憶錄），用香港廣東話口語、似朋友講你嘅一生咁寫150字內傳記（唔好文言），並給出S/A/B/C/D綜合評級。只輸出JSON：{\"傳記\":\"...\",\"評級\":\"S\"}"},
+          {role:"system",content:"你是武林史官。根據角色一生數據（包括命格、時代、江湖大勢、人物關係、回憶錄、章節記錄），用香港廣東話口語、似朋友講你嘅一生咁寫150字內傳記（唔好文言），並給出S/A/B/C/D綜合評級。只輸出JSON：{\"傳記\":\"...\",\"評級\":\"S\"}"},
           {role:"user",content:JSON.stringify(summary)}
         ],
         temperature:0.7,max_tokens:900,response_format:{type:"json_object"}
@@ -1472,6 +1919,18 @@ async function endGame(endingReason){
   lines.push("【江湖大勢】");lines.push(`  正派勢力：${summary.江湖大勢.正派勢力}　邪派勢力：${summary.江湖大勢.邪派勢力}　朝廷控制：${summary.江湖大勢.朝廷控制}　天災指數：${summary.江湖大勢.天災指數}`);lines.push("");
   lines.push("【人物關係】");const rels=Object.entries(summary.人物關係||{});if(rels.length)rels.forEach(([p,info])=>lines.push(`  ${p}（${info.關係}）— ${info.描述}`));else lines.push("  （無）");lines.push("");
   lines.push(`銀兩：${summary.銀兩}`);lines.push(`物品：${summary.物品.length?summary.物品.join("、"):"無"}`);lines.push(`總回合數：${summary.回合數}`);lines.push("");
+  lines.push("【江湖章節】");
+  const chapterRecs=Array.isArray(summary.章節記錄)?summary.章節記錄:[];
+  if(chapterRecs.length){
+    const okN=chapterRecs.filter(c=>c.結果==="完成").length;
+    let sideTotal=0,sideDone=0;
+    chapterRecs.forEach(c=>{(c.支線||[]).forEach(sq=>{sideTotal++;if(sq.狀態==="完成")sideDone++;});});
+    const arcs=[...new Set(chapterRecs.map(c=>c.篇章).filter(Boolean))];
+    lines.push(`  共 ${chapterRecs.length} 章、${arcs.length} 個大篇章（完成 ${okN}、未了 ${chapterRecs.length-okN}）；支線完成 ${sideDone}/${sideTotal}`);
+    lines.push(`  大篇章：${arcs.join("、")||"（無）"}`);
+    chapterRecs.forEach(c=>lines.push(`  第${c.章號}章〔${c.篇章}〕${c.標題}（${c.結果}，${c.起始年齡}–${c.結束年齡}歲，進度${c.進度}%）`));
+  }else lines.push("  （無）");
+  lines.push("");
   lines.push("【一生重大事件】");if(summary.事件記錄.length)summary.事件記錄.forEach(ev=>lines.push(`  ${ev.年齡}歲〔${ev.類型}〕${ev.描述}`));else lines.push("  （無）");lines.push("");
   if(summary.回憶錄){lines.push("【早年回憶錄】");lines.push(summary.回憶錄);lines.push("");}
   lines.push("【武林史書記載】");lines.push(biog);
@@ -1493,12 +1952,77 @@ function renderTimeline(events){
   `).join("");
 }
 
-function generateQR(){
-  if(!myCard){alert("尚未有武林卡");return;}
-  const wrap=$("qr-canvas-wrap");wrap.style.display="block";
-  const canvas=$("qr-canvas");
-  const compact={姓名:myCard.姓名,享年:myCard.享年,身份:myCard.身份,最終境界:myCard.最終境界,屬性:myCard.屬性,聲望:myCard.聲望,技能:myCard.技能,命格:myCard.命格,時代:myCard.時代,物品:(myCard.物品||[]).slice(0,6),健康:myCard.健康,回合數:myCard.回合數,結局:myCard.結局,事件記錄:(myCard.事件記錄||[]).slice(-5)};
-  QRCode.toCanvas(canvas,JSON.stringify(compact),{width:180,margin:1,errorCorrectionLevel:"L"},err=>{if(err){alert("QR 生成失敗："+err.message);wrap.style.display="none";}});
+/* ===== QR Code：純 SVG 生成（唔用 canvas），瘦身 payload＋CDN 後備＋錯誤提示 ===== */
+let qrLibPromise=null;
+function loadQrLib(){
+  if(typeof QRCode!=="undefined")return Promise.resolve(true);
+  if(qrLibPromise)return qrLibPromise;
+  const urls=["https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js","https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js","https://cdn.staticfile.org/qrcode/1.5.3/qrcode.min.js"];
+  qrLibPromise=new Promise(resolve=>{
+    let i=0;
+    const tryNext=()=>{
+      if(typeof QRCode!=="undefined"){resolve(true);return;}
+      if(i>=urls.length){resolve(false);return;}
+      const sc=document.createElement("script");
+      sc.src=urls[i++];
+      sc.onload=()=>{if(typeof QRCode!=="undefined")resolve(true);else tryNext();};
+      sc.onerror=()=>{sc.remove();tryNext();};
+      document.head.appendChild(sc);
+    };
+    tryNext();
+  });
+  return qrLibPromise;
+}
+function qrToSvg(payload){
+  return new Promise((resolve,reject)=>{
+    try{
+      const p=QRCode.toString(payload,{type:"svg",errorCorrectionLevel:"M",margin:4,width:220},(err,svg)=>{if(err)reject(err);else resolve(svg);});
+      if(p&&typeof p.then==="function")p.then(resolve,reject);
+    }catch(e){reject(e);}
+  });
+}
+/* 迷你卡：key 名縮短、屬性取整、技能只留名、唔帶事件記錄，大約 300–500 bytes（QR 易掃好多） */
+function buildQrPayload(){
+  const c=myCard||{};const a=c.屬性||{};const p=c.聲望||{};
+  return {
+    v:1,n:String(c.姓名||"").slice(0,8),r:String(c.最終境界||"").slice(0,8),
+    a:[a.內力,a.武學,a.輕功,a.膽識,a.智謀,a.魅力,a.體魄].map(x=>Math.round(Number(x)||0)),
+    p:[p.正派,p.邪派,p.中立].map(x=>Math.round(Number(x)||0)),
+    s:(c.技能||[]).slice(0,5).map(x=>String((x&&x.名稱)||"").slice(0,8)).filter(Boolean),
+    d:String(c.命格||"").slice(0,8),e:String(c.時代||"").slice(0,8),g:String(c.結局||"").slice(0,18)
+  };
+}
+/* 掃到迷你 QR 卡（v:1）就還原成完整武林卡格式；舊版完整 JSON 都照收 */
+function expandScannedCard(obj){
+  if(obj&&obj.v===1&&Array.isArray(obj.a)){
+    const a=obj.a,p=Array.isArray(obj.p)?obj.p:[0,0,0];
+    return {
+      姓名:obj.n||"神秘高手",享年:0,身份:"江湖高手",最終境界:obj.r||"江湖高手",
+      屬性:{內力:a[0]||30,武學:a[1]||30,輕功:a[2]||30,膽識:a[3]||30,智謀:a[4]||30,魅力:a[5]||30,體魄:a[6]||30},
+      聲望:{正派:p[0]||0,邪派:p[1]||0,中立:p[2]||0},
+      技能:(Array.isArray(obj.s)?obj.s:[]).map(n=>({名稱:String(n),描述:""})),
+      命格:obj.d||"",時代:obj.e||"",物品:[],健康:85,回合數:0,結局:obj.g||"",事件記錄:[]
+    };
+  }
+  return obj;
+}
+async function generateQR(){
+  if(!myCard){alert("尚未有武林卡（打完一局先有）");return;}
+  const wrap=$("qr-canvas-wrap"),box=$("qr-box"),st=$("qr-status");
+  wrap.style.display="block";box.innerHTML="";st.textContent="生成緊 QR Code……";st.className="";
+  const payload=JSON.stringify(buildQrPayload());
+  const bytes=(typeof TextEncoder!=="undefined")?new TextEncoder().encode(payload).length:payload.length;
+  const ok=await loadQrLib();
+  if(!ok){st.textContent="❌ QR 程式庫載入失敗（網絡問題）。可以先用「📋 複製卡 JSON」傳畀對方。";st.className="err";SFX.error();return;}
+  try{
+    const svg=await qrToSvg(payload);
+    box.innerHTML=svg;
+    st.textContent=`✅ 已生成（${bytes} bytes）——對方去「掃描 QR Code」用鏡頭／相簿掃。`;
+    st.className="ok";
+    SFX.action();
+  }catch(err){
+    st.textContent="❌ QR 生成失敗："+((err&&err.message)||err);st.className="err";SFX.error();
+  }
 }
 function setScanStatus(msg,cls){
   const el=$("scanner-status");if(!el)return;
@@ -1608,6 +2132,7 @@ function onScanSuccess(decodedText){
     setScanStatus("❌ QR 內容唔係武林卡，請對準正確嘅 QR Code 再試。","err");
     return;
   }
+  card=expandScannedCard(card);
   scannedOpponent=card;
   setScanStatus(`✅ 已掃描：${card.姓名||"高手"}，正在開打……`,"ok");
   stopScan(true);
@@ -1658,59 +2183,190 @@ async function startDuel(){
   const type=$("opponent-type").value;
   if(type==="qr"){if(!scannedOpponent){$("duel-text").textContent="請先掃描 QR Code。";return;}await autoFightWithScanned(scannedOpponent);return;}
   let opponent=null,opponentName="對手";
-  if(type==="player"){const raw=$("opponent-card").value.trim();if(!raw){alert("請貼上對手嘅武林卡 JSON");return;}try{opponent=JSON.parse(raw);opponentName=$("opponent-name").value.trim()||opponent.姓名||"神秘高手";}catch(e){alert("對手卡 JSON 格式錯誤："+e.message);return;}}
+  if(type==="player"){const raw=$("opponent-card").value.trim();if(!raw){alert("請貼上對手嘅武林卡 JSON");return;}try{opponent=expandScannedCard(JSON.parse(raw));opponentName=$("opponent-name").value.trim()||opponent.姓名||"神秘高手";}catch(e){alert("對手卡 JSON 格式錯誤："+e.message);return;}}
   else if(type==="legacy"){$("duel-text").textContent="請從下方歷代武林卡揀一個挑戰。";return;}
   else{try{opponent=await generateAIopponent();opponentName=opponent.姓名||"無名高手";}catch(e){alert("生成對手失敗："+e.message);return;}}
   await runDuel(myCard,opponent,opponentName);
 }
 async function autoFightWithScanned(card){if(busy||!myCard)return;await runDuel(myCard,card,card.姓名||"神秘高手");}
 
+/* ===== 自動回合制對戰（Pokémon 式：系統計數值、HP、傷害，100% 自動旁觀） ===== */
+const GENERIC_MOVES=[
+  {名:"推掌",威力:1.0,類型:"外功"},{名:"掃堂腿",威力:1.05,類型:"外功"},{名:"點穴手",威力:1.1,類型:"內功"},
+  {名:"鐵頭功",威力:1.15,類型:"外功"},{名:"燕子穿雲",威力:1.1,類型:"輕功"},{名:"崩拳",威力:1.2,類型:"外功"},
+  {名:"寒冰掌",威力:1.25,類型:"內功"},{名:"旋風腿",威力:1.2,類型:"外功"}
+];
+const BATTLE_FLAVOR=["台下有人叫好！","風吹起塵土，兩人衣角翻飛。","圍觀嘅人越嚟越多。","有人嗌：呢場好睇！","鑼聲一響，全場靜晒。","兩人眼神一接，殺氣畢現。"];
+function buildFighter(card,name){
+  const a=(card&&card.屬性)||{};const num=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
+  const 體魄=num(a.體魄,45),內力=num(a.內力,35),武學=num(a.武學,30),輕功=num(a.輕功,30),膽識=num(a.膽識,35),智謀=num(a.智謀,30);
+  const maxHp=Math.round(60+體魄*0.9+內力*0.4);
+  const skills=(card&&Array.isArray(card.技能))?card.技能.filter(x=>x&&x.名稱):[];
+  const moves=skills.slice(0,5).map((x,i)=>({名:String(x.名稱).slice(0,7),威力:1.05+(i%3)*0.1+Math.random()*0.15,類型:["內功","外功","輕功"][i%3]}));
+  if(moves.length<3)pickRandom(GENERIC_MOVES,3-moves.length).forEach(m=>moves.push({...m}));
+  return {
+    name:name||"高手",maxHp,hp:maxHp,
+    atk:武學+內力*0.4+膽識*0.15,
+    def:體魄*0.5+內力*0.3,
+    spd:輕功+智謀*0.2,
+    crit:Math.max(0.05,Math.min(0.35,膽識/300)),
+    dodge:Math.max(0.02,Math.min(0.30,輕功/400)),
+    rage:0,moves,card
+  };
+}
+function calcBattleDamage(att,dfn,move,isSpecial){
+  let base=(att.atk*100/(dfn.def+60))*1.05*move.威力*(isSpecial?1.8:1);
+  base*=0.85+Math.random()*0.3;
+  const crit=Math.random()<att.crit;
+  if(crit)base*=1.6;
+  return {dmg:Math.max(4,Math.round(base)),crit};
+}
+function setBattleHp(side,f){
+  const fill=$("hp-"+side),num=$("hpnum-"+side),track=$("hptrack-"+side);
+  const pct=Math.max(0,Math.min(100,f.hp/f.maxHp*100));
+  if(fill){fill.style.width=pct+"%";fill.classList.toggle("mid",pct<=50&&pct>25);fill.classList.toggle("low",pct<=25);}
+  if(num)num.textContent=`HP ${Math.max(0,Math.round(f.hp))} / ${f.maxHp}`;
+  if(track)track.classList.toggle("low",pct<=25);
+}
+function spawnFloat(side,text,cls){
+  const layer=$("float-layer");if(!layer)return;
+  const el=document.createElement("div");el.className="dmg-float "+(cls||"");
+  el.textContent=text;
+  el.style.left=(side==="a"?"24%":"76%");
+  el.style.top=(side==="a"?"76%":"20%");
+  layer.appendChild(el);setTimeout(()=>el.remove(),1100);
+}
+function spawnSparksAt(stage,leftPct,topPct,count){
+  if(!stage)return;
+  for(let i=0;i<count;i++){
+    const sp=document.createElement("div");sp.className="spark";
+    sp.style.left=leftPct+"%";sp.style.top=topPct+"%";
+    stage.appendChild(sp);
+    const angle=Math.random()*Math.PI*2,dist=24+Math.random()*54;
+    const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
+    sp.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`,opacity:0}],{duration:420+Math.random()*280,easing:"ease-out"}).onfinish=()=>sp.remove();
+  }
+}
+function setComboBadge(text,show){
+  const el=$("combo-badge");if(!el)return;
+  el.textContent=text||"";
+  el.classList.toggle("show",!!show);
+}
+async function battleAttack(att,dfn,attSide,defSide,move,isSpecial){
+  const aEl=$("avatar-"+attSide),dEl=$("avatar-"+defSide),stage=$("duel-stage"),banner=$("move-banner");
+  if(aEl)aEl.classList.add(attSide==="a"?"lunge-r":"lunge-l");
+  if(banner){banner.textContent=(isSpecial?"❗絕招・":"▶ ")+move.名;banner.className="bt-banner show"+(isSpecial?" special":"");}
+  await sleep(240);
+  if(aEl)aEl.classList.remove("lunge-r","lunge-l");
+  if(Math.random()<dfn.dodge){
+    spawnFloat(defSide,"閃開！","miss");SFX.swish();
+    if(banner)banner.classList.remove("show");
+    return {text:`${att.name}使出「${move.名}」，俾${dfn.name}側身閃開！`,dmg:0,crit:false,miss:true};
+  }
+  const res=calcBattleDamage(att,dfn,move,isSpecial);
+  dfn.hp=Math.max(0,dfn.hp-res.dmg);
+  if(dEl)dEl.classList.add("hit");
+  if(stage)stage.classList.add("shake");
+  spawnSparksAt(stage,defSide==="a"?30:70,defSide==="a"?72:26,res.crit?11:7);
+  spawnFloat(defSide,`-${res.dmg}${res.crit?" 爆擊!":""}`,res.crit?"crit":"");
+  setBattleHp(defSide,dfn);
+  if(isSpecial)SFX.special();else if(res.crit)SFX.crit();else SFX.hit();
+  await sleep(190);
+  if(dEl)dEl.classList.remove("hit");
+  if(stage)stage.classList.remove("shake");
+  if(banner)banner.classList.remove("show");
+  const note=isSpecial?"（絕招！）":(res.crit?"（爆擊！）":"");
+  return {text:`${att.name}使出「${move.名}」${note}，${dfn.name}中招，-${res.dmg} HP。`,dmg:res.dmg,crit:res.crit,miss:false};
+}
+async function playAutoBattle(A,B){
+  const log=[];const textEl=$("duel-text");
+  textEl.innerHTML="";
+  const vsb=$("bt-vsbadge");if(vsb)vsb.classList.remove("hide");
+  setBattleHp("a",A);setBattleHp("b",B);
+  await sleep(900);
+  if(vsb)vsb.classList.add("hide");
+  let round=0,lastCrit="",combo=0;
+  while(A.hp>0&&B.hp>0&&round<18){
+    round++;
+    const first=A.spd>=B.spd;
+    const order=first?[[A,"a",B,"b"],[B,"b",A,"a"]]:[[B,"b",A,"a"],[A,"a",B,"b"]];
+    const roundLines=[];
+    for(const [att,as,dfn,ds] of order){
+      if(A.hp<=0||B.hp<=0)break;
+      att.rage=Math.min(100,att.rage+18+Math.random()*10);
+      const isSpecial=att.rage>=100;
+      if(isSpecial)att.rage=0;
+      const move=att.moves[Math.floor(Math.random()*att.moves.length)];
+      const res=await battleAttack(att,dfn,as,ds,move,isSpecial);
+      roundLines.push(res.text);
+      log.push(`第${round}回合｜${res.text}`);
+      if(res.crit)lastCrit=res.text;
+      if(res.dmg>0){combo++;setComboBadge(`連擊 ×${combo}`,combo>=2);}else{combo=0;setComboBadge("",false);}
+      await sleep(300);
+    }
+    if(roundLines.length){
+      textEl.innerHTML+=`<span style="color:var(--gold);">【第 ${round} 回合】</span>${escapeHtml(roundLines.join("　"))}\n`;
+      textEl.scrollTop=textEl.scrollHeight;
+    }
+    if(round%3===0){const fl=pickRandom(BATTLE_FLAVOR,1)[0];textEl.innerHTML+=`<span style="color:var(--muted);">　${escapeHtml(fl)}</span>\n`;}
+    await sleep(240);
+  }
+  let winner;
+  if(A.hp<=0&&B.hp<=0)winner="平";
+  else if(B.hp<=0)winner="甲";
+  else if(A.hp<=0)winner="乙";
+  else winner=(A.hp/A.maxHp)>=(B.hp/B.maxHp)?"甲":"乙";
+  const koSide=winner==="甲"?"b":winner==="乙"?"a":null;
+  if(koSide){const k=$("avatar-"+koSide);if(k)k.classList.add("ko");SFX.ko();}
+  const banner=$("move-banner");
+  if(banner){banner.textContent=winner==="平"?"⚖ 平手":"⚔ KO！";banner.className="bt-banner show"+(winner==="甲"?" special":"");}
+  setComboBadge("",false);
+  await sleep(500);
+  const winName=winner==="甲"?A.name:winner==="乙"?B.name:"雙方";
+  const reportTxt=winner==="平"?`${A.name}同${B.name}打咗${round}回合，平分秋色。`:`${winName}打咗${round}回合，以剩返 ${Math.max(0,Math.round(winner==="甲"?A.hp:B.hp))} HP 勝出。`;
+  log.push(`賽果：${reportTxt}`);
+  return {勝者:winner,回合:log,戰報:reportTxt,關鍵轉折:lastCrit?`爆擊：${lastCrit}`:"",rounds:round};
+}
 async function runDuel(cardA,cardB,nameB){
-  busy=true;$("fight-btn").disabled=true;$("duel-text").textContent="";
+  busy=true;$("fight-btn").disabled=true;
   const stage=$("duel-stage");stage.style.display="block";
-  $("fname-a").textContent=cardA.姓名||"你";$("fname-b").textContent=nameB;
+  const nameA=cardA.姓名||"你";
+  $("fname-a").textContent=nameA;$("fname-b").textContent=nameB;
   $("fskills-a").textContent=(cardA.技能||[]).map(s=>`「${s.名稱}」`).join(" ")||"無技能";
   $("fskills-b").textContent=(cardB.技能||[]).map(s=>`「${s.名稱}」`).join(" ")||"無技能";
-  $("fighter-a").style.transform="translateX(-50%) translateY(0)";
-  $("fighter-b").style.transform="translateX(-50%) translateY(0)";
+  const avA=$("avatar-a"),avB=$("avatar-b");
+  if(avA)avA.className="bt-avatar";if(avB)avB.className="bt-avatar";
+  const fl=$("float-layer");if(fl)fl.innerHTML="";
+  const txt=$("duel-text");txt.innerHTML="";
+  const rp=$("replay-panel");if(rp)rp.style.display="none";
   startMusic("duel");
+  const A=buildFighter(cardA,nameA),B=buildFighter(cardB,nameB);
+  /* 命格相剋：相剋方攻擊力 +10% */
+  const da=cardA.命格,db=cardB.命格;
+  if(da&&db){
+    if((DESTINY_CLASH[da]||[]).includes(db))A.atk*=1.1;
+    else if((DESTINY_CLASH[db]||[]).includes(da))B.atk*=1.1;
+  }
   try{
-    const result=await judgeDuel(cardA,cardB,nameB);
-    await playDuelAnimation(result,cardA.姓名||"你",nameB);
+    const result=await playAutoBattle(A,B);
+    const badgeClass=result.勝者==="甲"?"win":result.勝者==="乙"?"lose":"draw";
+    const badgeText=result.勝者==="甲"?`${nameA} 勝`:result.勝者==="乙"?`${nameB} 勝`:"平手";
+    txt.innerHTML+=`<span class="winner-badge ${badgeClass}">${escapeHtml(badgeText)}</span>\n\n`;
+    txt.innerHTML+=`<span style="color:var(--gold);">⚡ 關鍵轉折：</span>${escapeHtml(result.關鍵轉折||"（打到最後一口氣）")}\n`;
+    txt.scrollTop=txt.scrollHeight;
+    if(result.勝者==="甲")SFX.win();else if(result.勝者==="乙")SFX.lose();
     const record={時間:new Date().toLocaleTimeString(),對手:nameB,結果:result.勝者,戰報:result.戰報,關鍵轉折:result.關鍵轉折||"",回合:result.回合||[]};
     duelHistory.unshift(record);saveDuelRecord(record);renderDuelHistory();
-  }catch(e){$("duel-text").textContent="對決失敗："+e.message;SFX.error();}
-  finally{busy=false;$("fight-btn").disabled=false;updateMusicForContext();}
-}
-function spawnSparks(stage,count){for(let i=0;i<count;i++){const sp=document.createElement("div");sp.className="spark";sp.style.left="50%";sp.style.top="50%";sp.style.transform="translate(-50%,-50%)";stage.appendChild(sp);const angle=Math.random()*Math.PI*2;const dist=30+Math.random()*60;const dx=Math.cos(angle)*dist;const dy=Math.sin(angle)*dist;sp.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0)`,opacity:0}],{duration:500+Math.random()*300,easing:"ease-out"}).onfinish=()=>sp.remove();}}
-async function playDuelAnimation(result,nameA,nameB){
-  const fa=$("fighter-a"),fb=$("fighter-b");const clash=$("clash-line"),impact=$("impact");const stage=$("duel-stage");const textEl=$("duel-text");textEl.innerHTML="";
-  const rounds=Array.isArray(result.回合)&&result.回合.length?result.回合:[result.戰報||""];
-  for(let i=0;i<rounds.length;i++){
-    await sleep(200);fa.style.transform="translateX(-50%) translateY(40px)";fb.style.transform="translateX(-50%) translateY(-40px)";
-    await sleep(300);clash.classList.add("active");impact.classList.add("active");stage.classList.add("shake");spawnSparks(stage,6);SFX.clash();
-    await sleep(400);clash.classList.remove("active");impact.classList.remove("active");stage.classList.remove("shake");
-    fa.style.transform="translateX(-50%) translateY(0)";fb.style.transform="translateX(-50%) translateY(0)";
-    await sleep(200);await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,18);
+  }catch(e){txt.textContent="對決失敗："+((e&&e.message)||e);SFX.error();}
+  finally{
+    busy=false;$("fight-btn").disabled=false;updateMusicForContext();
+    await sleep(1400);const bn=$("move-banner");if(bn)bn.classList.remove("show");
   }
-  const badgeClass=result.勝者==="甲"?"win":result.勝者==="乙"?"lose":"draw";
-  const badgeText=result.勝者==="甲"?`${nameA} 勝`:result.勝者==="乙"?`${nameB} 勝`:"平手";
-  textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${escapeHtml(badgeText)}</span>\n\n`;
-  if(result.勝者==="甲")SFX.win();else if(result.勝者==="乙")SFX.lose();
-  await typeText(textEl,result.戰報||"",15);
-  if(result.關鍵轉折)textEl.innerHTML+=`\n\n<span style="color:var(--gold);">⚡ 關鍵轉折：${escapeHtml(result.關鍵轉折)}</span>`;
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 function typeText(el,text,speed=20){return new Promise(resolve=>{const span=document.createElement("span");el.appendChild(span);let i=0;const timer=setInterval(()=>{if(i>=text.length){clearInterval(timer);resolve();return;}span.textContent+=text[i++];el.scrollTop=el.scrollHeight;},speed);});}
 async function generateAIopponent(){
   const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"deepseek-chat",messages:[{role:"system",content:"你是武俠世界生成器。生成一個合理的武林高手卡，強度隨機，正常武俠小說強度，不可逆天。技能0-4個，命格隨機。只輸出JSON：{\"姓名\":\"...\",\"享年\":50,\"身份\":\"...\",\"最終境界\":\"...\",\"屬性\":{\"內力\":60,\"武學\":55,\"輕功\":50,\"膽識\":60,\"智謀\":50,\"魅力\":50,\"體魄\":60},\"聲望\":{\"正派\":20,\"邪派\":0,\"中立\":10},\"物品\":[],\"技能\":[{\"名稱\":\"...\",\"描述\":\"...\"}],\"命格\":\"...\",\"時代\":\"...\",\"健康\":80,\"回合數\":30,\"結局\":\"...\",\"事件記錄\":[]}"},{role:"user",content:"生成一個對手。"}],temperature:1.0,max_tokens:700,response_format:{type:"json_object"}})});
-  const data=await res.json();let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();return JSON.parse(c);
-}
-async function judgeDuel(cardA,cardB,nameB){
-  let clashHint="";const da=cardA.命格,db=cardB.命格;
-  if(da&&db){if((DESTINY_CLASH[da]||[]).includes(db))clashHint=`甲嘅命格「${da}」剋乙嘅命格「${db}」，甲有氣場優勢。`;else if((DESTINY_CLASH[db]||[]).includes(da))clashHint=`乙嘅命格「${db}」剋甲嘅命格「${da}」，乙有氣場優勢。`;}
-  const payload={甲:cardA,乙:{...cardB,姓名:nameB},命格相剋提示:clashHint||"無"};
-  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"deepseek-chat",messages:[{role:"system",content:DUEL_SYSTEM_PROMPT},{role:"user",content:JSON.stringify(payload)}],temperature:0.9,max_tokens:1200,response_format:{type:"json_object"}})});
   const data=await res.json();let c=data.choices[0].message.content.trim().replace(/^```json\s*/i,"").replace(/```\s*$/i,"").trim();return JSON.parse(c);
 }
 function loadDuelRecords(){try{return JSON.parse(localStorage.getItem(LS_DUELS)||"[]");}catch(e){return[];}}
@@ -1725,7 +2381,7 @@ window.replayDuel=async function(idx){
   const content=$("replay-content");content.innerHTML="";
   const textEl=document.createElement("div");textEl.style.cssText="background:linear-gradient(160deg,#1f1610,#140e09);border:1px solid rgba(233,196,122,.18);border-radius:14px;padding:12px 14px;min-height:80px;font-size:13px;line-height:1.9;white-space:pre-wrap;color:var(--text);";content.appendChild(textEl);
   const rounds=Array.isArray(rec.回合)&&rec.回合.length?rec.回合:[rec.戰報||""];
-  for(let i=0;i<rounds.length;i++){await typeText(textEl,`【第 ${i+1} 回合】${rounds[i]}\n\n`,15);await sleep(200);}
+  for(let i=0;i<rounds.length;i++){await typeText(textEl,`${rounds[i]}\n`,15);await sleep(120);}
   const badgeClass=rec.結果==="甲"?"win":rec.結果==="乙"?"lose":"draw";const badgeText=rec.結果==="甲"?"勝":rec.結果==="乙"?"負":"平手";
   textEl.innerHTML+=`<span class="winner-badge ${badgeClass}">${badgeText}</span>\n\n`;
   await typeText(textEl,rec.戰報||"",12);
