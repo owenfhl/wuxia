@@ -999,7 +999,6 @@
         <button class="mini-icon-btn" id="btnManual" title="遊戲說明書">📘</button>
         <button class="mini-icon-btn" id="btnShop" title="金幣商店與房間佈置">🛍️</button>
         <button class="mini-icon-btn" id="btnWardrobe" title="純外觀裝扮衣櫃">👗</button>
-        <button class="mini-icon-btn" id="btnCloud" title="雲端好友・探訪・對打">☁️</button>
         <button class="mini-icon-btn" id="btnHall" title="貓神榜">🏆</button>
         <button class="mini-icon-btn" id="btnSound" title="音效開關">🔊</button>
         <button class="mini-icon-btn" id="btnSettings" title="AI 設定與外觀">⚙️</button>
@@ -1084,8 +1083,9 @@
       <button class="action-btn" id="btnFeed"><span class="ico">🐟</span><span>餵食(付費)</span></button>
       <button class="action-btn" id="btnSleep"><span class="ico">🌙</span><span>睡覺</span></button>
       <button class="action-btn" id="btnClean"><span class="ico">🫧</span><span>清潔(🪙16)</span></button>
-      <button class="action-btn" id="btnPlay" style="grid-column:span 2;"><span class="ico">🧶</span><span>玩耍(賺幣)</span></button>
+      <button class="action-btn" id="btnPlay"><span class="ico">🧶</span><span>玩耍(賺幣)</span></button>
       <button class="action-btn" id="btnMed"><span class="ico">💊</span><span>治療(🪙22)</span></button>
+      <button class="action-btn" id="btnCloud" title="好友・探訪・對戰" style="position:relative;"><span class="ico">👥</span><span>好友</span><span id="cloudUnreadDot" style="display:none;position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #2b1d28;"></span></button>
     </div>
 
     <!-- Chat Panel -->
@@ -1638,18 +1638,239 @@
 </div>
 
 
-<!-- V2 No-Server Friend Battle Modal -->
-<div class="modal-backdrop" id="battleModal" style="z-index:130;">
-  <div class="modal" style="max-width:440px;">
+<style>
+  .cloud-modal-box{max-width:390px;}
+  .cloud-status{font-size:10.5px;font-weight:800;padding:4px 9px;border:2px solid var(--shell-border);border-radius:99px;background:#fef3c7;margin-bottom:8px;color:#2b1d28;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .cloud-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;}
+  .cloud-tab{position:relative;padding:6px 2px;border:2px solid var(--shell-border);border-radius:10px;background:#fff;font-weight:900;font-size:10.5px;cursor:pointer;color:#2b1d28;transition:transform .08s;}
+  .cloud-tab.active{background:#fde047;box-shadow:0 2px 0 var(--shell-border);transform:translateY(-1px);}
+  .cloud-badge{display:none;position:absolute;top:-5px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;line-height:16px;text-align:center;border:1.5px solid var(--shell-border);}
+  .cloud-panel{display:none;}
+  .cloud-panel.active{display:block;}
+  .cloud-card{background:#fff;border:2px solid var(--shell-border);border-radius:12px;padding:8px 9px;margin-bottom:8px;font-size:11.5px;color:#2b1d28;}
+  .cloud-profile-card{background:linear-gradient(135deg,#e0f2fe 0%,#fef9c3 100%);border:2.5px solid var(--shell-border);border-radius:14px;padding:9px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+  .cloud-avatar{width:52px;height:52px;border-radius:12px;border:2.5px solid var(--shell-border);background:#fffdf7;flex-shrink:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .cloud-avatar.sm{width:42px;height:42px;border-radius:10px;border-width:2px;}
+  .cloud-avatar canvas{width:100%;height:100%;image-rendering:pixelated;display:block;}
+  .cloud-dot{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--shell-border);background:#94a3b8;}
+  .cloud-dot.on{background:#22c55e;}
+  .cloud-dot.away{background:#facc15;}
+  .cloud-row{display:flex;gap:6px;align-items:center;}
+  .cloud-btn{padding:5px 9px;border:2px solid var(--shell-border);border-radius:9px;background:#fef08a;font-weight:900;font-size:11px;cursor:pointer;color:#2b1d28;white-space:nowrap;box-shadow:0 2px 0 var(--shell-border);}
+  .cloud-btn:active{transform:translateY(1px);box-shadow:none;}
+  .cloud-btn.pri{background:#86efac;}
+  .cloud-btn.sky{background:#bae6fd;}
+  .cloud-btn.atk{background:#fca5a5;}
+  .cloud-btn.ghost{background:#f1f5f9;box-shadow:none;}
+  .cloud-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .cloud-input{width:100%;padding:6px 9px;border:2px solid var(--shell-border);border-radius:9px;font-size:12px;font-weight:800;background:#fff;color:#2b1d28;box-sizing:border-box;}
+  .cloud-code-pill{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13.5px;font-weight:900;letter-spacing:1.2px;background:#fff;border:2px solid var(--shell-border);border-radius:8px;padding:2px 7px;color:#0f172a;}
+  .cloud-fitem{display:flex;align-items:center;gap:8px;padding:6px 7px;border:2px solid #e2e8f0;border-radius:11px;background:#f8fafc;margin-bottom:6px;}
+  .cloud-fitem:last-child{margin-bottom:0;}
+  .cloud-fmeta{flex:1;min-width:0;}
+  .cloud-fname{font-weight:900;font-size:12px;color:#2b1d28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cloud-fsub{font-size:10px;color:#64748b;margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .cloud-pill{font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;color:#334155;}
+  .cloud-visit-stage{position:relative;display:flex;justify-content:space-around;align-items:flex-end;background:radial-gradient(circle at 20% 25%,rgba(255,255,255,0.85) 0 18%,transparent 19%),linear-gradient(180deg,#bae6fd 0%,#e0f2fe 58%,#fde68a 58%,#fde68a 64%,#bbf7d0 64%,#86efac 100%);border:2.5px solid var(--shell-border);border-radius:14px;padding:18px 8px 8px;margin-bottom:8px;overflow:hidden;}
+  .cloud-visit-bubble{position:absolute;top:6px;right:12px;background:#fff;border:2px solid var(--shell-border);border-radius:99px;padding:2px 8px;font-size:9.5px;font-weight:900;color:#2b1d28;}
+  .cloud-visit-col{text-align:center;font-size:10.5px;font-weight:900;color:#2b1d28;}
+  .cloud-visit-col canvas{width:88px;height:88px;image-rendering:pixelated;display:block;margin:0 auto;transition:transform .18s;}
+  .cloud-visit-col.bounce canvas{animation:cloudBounce .42s ease;}
+  @keyframes cloudBounce{0%,100%{transform:translateY(0) scale(1);}35%{transform:translateY(-10px) scale(1.06);}70%{transform:translateY(2px) scale(0.97);}}
+  .cloud-vs-banner{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#dbeafe 0%,#fee2e2 100%);border:2px solid var(--shell-border);border-radius:10px;padding:5px 9px;margin-bottom:7px;font-weight:900;font-size:11px;}
+  .cloud-inbox-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 7px;border:1.5px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-bottom:5px;font-size:11px;}
+  .cloud-inbox-row.unread{background:#fffbeb;border-color:#f59e0b;}
+  .cloud-pvp-subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;}
+  .cloud-pvp-subtabs .food-btn{font-size:10.5px;padding:5px 4px;}
+  .cloud-sq-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;}
+  .cloud-sq-chip{background:#fff;border:2px solid var(--shell-border);border-radius:10px;padding:4px 3px;text-align:center;font-size:9.5px;font-weight:900;color:#2b1d28;cursor:pointer;line-height:1.25;}
+  .cloud-sq-chip.ready{background:#fde047;box-shadow:0 2px 0 var(--shell-border);}
+  .cloud-sq-chip.done{background:#dcfce7;color:#166534;opacity:0.9;cursor:default;}
+  .cloud-rank-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:9px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:4px;font-size:11px;font-weight:800;}
+  .cloud-rank-row.me{background:#fef9c3;border-color:#d97706;}
+  .cloud-rank-tabs{display:flex;gap:4px;margin-bottom:6px;}
+  .cloud-rank-tabs .cloud-btn{flex:1;padding:3px 4px;font-size:10px;}
+  .cloud-visit-rug{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:62%;height:14px;border-radius:99px;border:1.5px solid rgba(43,29,40,0.28);pointer-events:none;opacity:0.92;}
+  .cloud-visit-note-row{display:flex;gap:4px;margin-top:6px;}
+  .cloud-visit-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:10.5px;font-weight:800;color:#334155;}
+  .cloud-lv-pill{background:#fce7f3;border:1.5px solid #db2777;color:#9d174d;border-radius:99px;padding:0 6px;font-size:9.5px;font-weight:900;}
+  .cloud-wl-pill{background:#e0e7ff;border:1.5px solid #4f46e5;color:#3730a3;border-radius:99px;padding:0 5px;font-size:9.5px;font-weight:900;}
+  .cloud-inbox-row.pinned{background:#fdf2f8;border:2px solid #ec4899;}
+  .cloud-pin-tag{display:inline-block;background:#ec4899;color:#fff;font-size:8.5px;font-weight:900;padding:0 4px;border-radius:99px;margin-right:3px;}
+  .cloud-pname{font-size:10px;font-weight:800;color:#0369a1;background:rgba(255,255,255,0.85);border:1px solid #93c5fd;border-radius:99px;padding:0 6px;}
+  .cloud-wager-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;font-weight:800;color:#2b1d28;}
+</style>
+
+<!-- Unified In-Game Friends & Battle Hub Modal (類似商店視窗) -->
+<div class="modal-backdrop" id="cloudModal" style="z-index:130;">
+  <div class="modal cloud-modal-box">
     <h3>
-      <span>⚔️ 貓神對戰（朋友短碼）</span>
-      <button class="close-btn" data-close="battleModal">✕</button>
+      <span>👥 貓友中心・對戰</span>
+      <button class="close-btn" id="btnCloseCloud" data-close="cloudModal" type="button">✕</button>
     </h3>
-    <div class="v2-tab-row">
-      <button class="food-btn active" type="button" data-battle-tab="setup">🎯 出戰與短碼</button>
-      <button class="food-btn" type="button" data-battle-tab="arena">🥊 對戰現場</button>
+
+    <div id="cloudStatusBar" class="cloud-status">⚪ 離線模式（未設定 Firebase）</div>
+
+    <div class="cloud-tabs">
+      <button type="button" class="cloud-tab active" data-ctab="friends">👥 好友</button>
+      <button type="button" class="cloud-tab" data-ctab="inbox">📬 信箱<span class="cloud-badge" id="cloudInboxBadge">0</span></button>
+      <button type="button" class="cloud-tab" data-ctab="pvp">⚔️ 對戰</button>
+      <button type="button" class="cloud-tab" data-ctab="cfg">⚙️ 設定</button>
     </div>
-    <div id="battleSetupPane">
+
+    <!-- Tab 1: Friends Hub -->
+    <div class="cloud-panel active" id="cpanel-friends">
+      <div class="cloud-profile-card">
+        <div class="cloud-avatar">
+          <canvas id="cloudMyAvatar" width="96" height="96"></canvas>
+          <span class="cloud-dot on"></span>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;flex-wrap:wrap;">
+            <span class="cloud-pname" id="cloudMyPlayerName">👤 訓練家</span>
+            <button type="button" class="cloud-btn ghost" id="btnCloudEditPlayerName" style="padding:1px 5px;font-size:9px;">✏️ 改名</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <b id="cloudMyName" style="font-size:13px;color:#2b1d28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">我的神貓</b>
+            <span id="cloudMyForm" style="font-size:9.5px;font-weight:800;background:#fff;border:1.5px solid #2b1d28;border-radius:99px;padding:0 5px;">幼貓</span>
+          </div>
+          <div class="cloud-row" style="gap:5px;flex-wrap:wrap;">
+            <span class="cloud-code-pill" id="cloudMyCode">------</span>
+            <button type="button" class="cloud-btn sky" id="btnCloudCopyCode" style="padding:3px 7px;font-size:10px;">複製</button>
+            <button type="button" class="cloud-btn pri" id="btnCloudSyncNow" style="padding:3px 7px;font-size:10px;">同步</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cloud-card" style="padding:7px 8px;">
+        <div class="cloud-row">
+          <input class="cloud-input" id="cloudAddCode" maxlength="10" placeholder="輸入好友碼（如 NK4829）" style="text-transform:uppercase;">
+          <button type="button" class="cloud-btn pri" id="btnCloudAddFriend">➕ 加好友</button>
+        </div>
+      </div>
+
+      <div class="cloud-sq-row" id="cloudSocialQuests">
+        <button type="button" class="cloud-sq-chip" id="sqVisit" data-sq="visit">👋 摸貓 0 位<br><span>每位 +🪙3</span></button>
+        <button type="button" class="cloud-sq-chip" id="sqCare" data-sq="care">🐟 送禮/幫手 0 位<br><span>每位 +🪙4</span></button>
+        <button type="button" class="cloud-sq-chip" id="sqBattle" data-sq="battle">⚔️ 切磋 0 位<br><span>無金幣・+親密</span></button>
+      </div>
+
+      <div id="cloudVisitBox" class="cloud-card" style="display:none;background:#f0f9ff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <b id="cloudVisitTitle">🏠 雙貓探訪中</b>
+          <button type="button" class="cloud-btn ghost" id="btnCloudCloseVisit" style="padding:2px 7px;font-size:10px;">收起</button>
+        </div>
+        <div class="cloud-visit-meta">
+          <span id="cloudVisitRoomInfo">牆紙：預設 · 地板：預設</span>
+          <span class="cloud-lv-pill" id="cloudVisitAffinity">LV1 · 親密 0</span>
+        </div>
+        <div class="cloud-visit-stage" id="cloudVisitStage">
+          <div class="cloud-visit-bubble" id="cloudVisitBubble">歡迎嚟玩喵！</div>
+          <div class="cloud-visit-rug" id="cloudVisitRug" style="display:none;"></div>
+          <div class="cloud-visit-col" id="cloudVisitMeCol" style="position:relative;z-index:1;">
+            <canvas id="cloudCanvasMe" width="128" height="128"></canvas>
+            <div id="cloudNameMe">我</div>
+          </div>
+          <div class="cloud-visit-col" id="cloudVisitFriendCol" style="position:relative;z-index:1;">
+            <canvas id="cloudCanvasFriend" width="128" height="128"></canvas>
+            <div id="cloudNameFriend">朋友</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+          <button type="button" class="cloud-btn" id="btnCloudPetFriend" style="padding:4px 4px;font-size:10.5px;">👋 摸貓</button>
+          <button type="button" class="cloud-btn pri" id="btnCloudGiftFriend" style="padding:4px 4px;font-size:10.5px;">🐟 小魚乾</button>
+          <button type="button" class="cloud-btn sky" id="btnCloudCleanFriend" style="padding:4px 4px;font-size:10.5px;">🫧 幫手清潔</button>
+        </div>
+        <div class="cloud-visit-note-row">
+          <input class="cloud-input" id="cloudNoteInput" maxlength="20" placeholder="留句貓咪便條（最多20字）" style="padding:4px 7px;font-size:11px;">
+          <button type="button" class="cloud-btn" id="btnCloudSendNote" style="padding:4px 8px;font-size:10.5px;">📝 留言</button>
+        </div>
+        <div class="cloud-visit-note-row">
+          <input class="cloud-input" id="cloudMemoInput" maxlength="10" placeholder="好友備註暱稱（僅本機可見）" style="padding:4px 7px;font-size:10.5px;">
+          <button type="button" class="cloud-btn ghost" id="btnCloudSaveMemo" style="padding:4px 8px;font-size:10px;">💾 備註</button>
+        </div>
+      </div>
+
+      <div class="cloud-card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px;">
+          <b id="cloudFriendCount">好友名冊（0）</b>
+          <div class="cloud-row" style="gap:4px;">
+            <button type="button" class="cloud-btn" id="btnCloudToggleRank" style="padding:2px 7px;font-size:10px;background:#fef08a;">🏆 排行</button>
+            <button type="button" class="cloud-btn ghost" id="btnCloudRefreshFriends" style="padding:2px 7px;font-size:10px;">🔄 整理</button>
+          </div>
+        </div>
+        <div id="cloudRankBox" style="display:none;margin-bottom:8px;">
+          <div class="cloud-rank-tabs">
+            <button type="button" class="cloud-btn active" data-crank="power" style="background:#fde047;">⚔️ 戰力</button>
+            <button type="button" class="cloud-btn ghost" data-crank="happy">💖 開心</button>
+            <button type="button" class="cloud-btn ghost" data-crank="affinity">💞 親密</button>
+          </div>
+          <div id="cloudRankList"></div>
+        </div>
+        <div id="cloudFriendList" style="font-size:11px;color:#64748b;text-align:center;padding:8px 0;">暫時未有好友，複製你嘅好友碼分享俾朋友啦！</div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Inbox -->
+    <div class="cloud-panel" id="cpanel-inbox">
+      <div class="cloud-card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <b>📬 訪客信箱</b>
+          <div class="cloud-row" style="gap:5px;">
+            <button type="button" class="cloud-btn pri" id="btnCloudClaimAll" style="padding:2px 7px;font-size:10px;">🎁 一鍵全領</button>
+            <button type="button" class="cloud-btn ghost" id="btnCloudRefreshInbox" style="padding:2px 7px;font-size:10px;">🔄</button>
+          </div>
+        </div>
+        <div id="cloudInboxList" style="font-size:11px;color:#64748b;text-align:center;padding:12px 0;">暫無新訪客訊息。</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Unified Battle Hub (Online Rooms + Short-Code Setup + Live Arena) -->
+    <div class="cloud-panel" id="cpanel-pvp">
+      <div class="cloud-vs-banner">
+        <span>🐱 我嘅戰力快照</span>
+        <span style="background:#ef4444;color:#fff;padding:1px 7px;border-radius:99px;border:1.5px solid #2b1d28;font-size:10px;">VS</span>
+        <span>🏆 貓友對手</span>
+      </div>
+      <div class="cloud-pvp-subtabs">
+        <button class="food-btn active" type="button" data-battle-tab="cloud">🌐 線上房間</button>
+        <button class="food-btn" type="button" data-battle-tab="setup">🎯 出戰短碼</button>
+        <button class="food-btn" type="button" data-battle-tab="arena">🥊 對戰現場</button>
+      </div>
+
+      <div id="battleCloudRoomPane">
+        <div class="cloud-card">
+          <div style="font-weight:900;margin-bottom:4px;">🏠 建立線上對戰房</div>
+          <div style="font-size:10.5px;color:#64748b;margin-bottom:6px;">自動上傳最新 <b>NP2-</b> 短碼，朋友輸入 4 位房號加入，兩邊同步播<b>完全一樣</b>嘅戰況！</div>
+          <div class="cloud-wager-row">
+            <span>賭注模式：</span>
+            <select id="cloudRoomWager" class="cloud-input" style="flex:1;padding:4px 6px;font-size:11px;">
+              <option value="0">🆓 免費切磋（$0）</option>
+              <option value="5">🪙 雙方各付 $5（勝得 $10）</option>
+              <option value="10">🪙 雙方各付 $10（勝得 $20）</option>
+              <option value="20">🪙 雙方各付 $20（勝得 $40）</option>
+              <option value="30">🪙 雙方各付 $30（勝得 $60）</option>
+              <option value="40">🪙 雙方各付 $40（勝得 $80）</option>
+              <option value="50">🪙 雙方各付 $50（勝得 $100）</option>
+            </select>
+          </div>
+          <button type="button" class="cloud-btn pri" id="btnCloudCreateRoom" style="width:100%;padding:8px;font-size:12px;">開啟對戰房間</button>
+          <div id="cloudRoomWait" style="display:none;margin-top:8px;padding:8px;border:2px dashed #16a34a;border-radius:10px;background:#f0fdf4;text-align:center;">
+            <div style="font-size:10.5px;font-weight:800;color:#166534;">把房號傳給朋友加入：</div>
+            <div id="cloudRoomCode" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:24px;font-weight:900;letter-spacing:5px;margin:4px 0;color:#14532d;">----</div>
+            <div id="cloudRoomWaitText" style="font-size:10.5px;font-weight:800;color:#15803d;">⏳ 等待對手中⋯⋯</div>
+          </div>
+        </div>
+        <div class="cloud-card" style="margin-bottom:0;">
+          <div style="font-weight:900;margin-bottom:5px;">⚔️ 加入朋友對戰房</div>
+          <div class="cloud-row">
+            <input class="cloud-input" id="cloudJoinRoomCode" maxlength="6" placeholder="輸入 4 位房號" style="text-transform:uppercase;letter-spacing:2px;">
+            <button type="button" class="cloud-btn atk" id="btnCloudJoinRoom">加入開打</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="battleSetupPane" style="display:none;">
       <div class="hint" style="margin-bottom:6px;">由「貓神榜」或目前愛貓揀 1 隻出戰！複製短碼貼畀朋友即可離線對打，雙方用同組短碼會出<b>完全一樣</b>嘅戰況。</div>
       <label style="font-size:11px;font-weight:800;">選擇我方出戰貓咪：</label>
       <select id="battleSelectCat" style="width:100%;padding:6px;border:2px solid #2b1d28;border-radius:8px;margin:4px 0 6px;font-size:12px;font-weight:700;"></select>
@@ -1709,6 +1930,24 @@
         <button class="food-btn" type="button" id="btnBattleSkip" style="flex:1;background:#fef08a;">⏩ 直接睇結果</button>
       </div>
     </div>
+    </div>
+
+    <!-- Tab 4: Firebase Setup -->
+    <div class="cloud-panel" id="cpanel-cfg">
+      <div class="cloud-card" style="margin-bottom:0;">
+        <div style="font-weight:900;margin-bottom:4px;">Firebase 雲端設定</div>
+        <div style="font-size:10.5px;color:#64748b;line-height:1.45;margin-bottom:6px;">
+          已內建 <code>nekopocket-16</code> 設定，所有玩家打開自動連線！如需改用其他專案，可在此貼入新 JSON 測試。
+        </div>
+        <textarea id="cloudCfgInput" class="cloud-input" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <div class="cloud-row" style="margin-top:6px;">
+          <button type="button" class="cloud-btn pri" id="btnCloudSaveCfg" style="flex:1;">💾 儲存並連線</button>
+          <button type="button" class="cloud-btn ghost" id="btnCloudClearCfg">還原預設</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary-btn" data-close="cloudModal" type="button" style="margin-top:10px;">完成</button>
   </div>
 </div>
 
@@ -10933,6 +11172,8 @@
       document.getElementById("settingsModal").classList.remove("open");
       renderUI();
       setSpeech(state.lastSpeech || "喵嗚～成功還原本機存檔啦！");
+      if (typeof renderSocialQuests === "function") renderSocialQuests();
+      if (typeof renderCloudMyCard === "function") renderCloudMyCard();
       showToast(`存檔已成功還原 (Schema v${parsed.v ?? parsed.schemaVersion ?? 1})！`);
       sfx("happy");
     } catch (e) {
@@ -14598,10 +14839,19 @@
     </svg>`;
   }
 
+  function switchCloudMainTab(tab) {
+    document.querySelectorAll("[data-ctab]").forEach((b) => b.classList.toggle("active", b.dataset.ctab === tab));
+    document.querySelectorAll(".cloud-panel").forEach((p) => p.classList.toggle("active", p.id === `cpanel-${tab}`));
+  }
+
   function switchBattleTab(tab) {
     document.querySelectorAll("[data-battle-tab]").forEach((b) => b.classList.toggle("active", b.dataset.battleTab === tab));
-    document.getElementById("battleSetupPane").style.display = tab === "setup" ? "block" : "none";
-    document.getElementById("battleArenaPane").style.display = tab === "arena" ? "block" : "none";
+    const cloudPane = document.getElementById("battleCloudRoomPane");
+    if (cloudPane) cloudPane.style.display = tab === "cloud" ? "block" : "none";
+    const setupPane = document.getElementById("battleSetupPane");
+    if (setupPane) setupPane.style.display = tab === "setup" ? "block" : "none";
+    const arenaPane = document.getElementById("battleArenaPane");
+    if (arenaPane) arenaPane.style.display = tab === "arena" ? "block" : "none";
   }
 
   function getBattleRoster() {
@@ -14641,7 +14891,9 @@
 
   function openBattleModal(hallIdx = -1) {
     document.getElementById("hallModal")?.classList.remove("open");
-    document.getElementById("battleModal")?.classList.add("open");
+    document.getElementById("cloudModal")?.classList.add("open");
+    switchCloudMainTab("pvp");
+    if (typeof renderCloudMyCard === "function") renderCloudMyCard();
     const sel = document.getElementById("battleSelectCat");
     const roster = getBattleRoster();
     sel.innerHTML = roster.map((r, i) => `<option value="${i}">${escapeHtml(r.label)}</option>`).join("");
@@ -14924,6 +15176,8 @@
   function playBattleReplay(res, catA, catB) {
     if (v2ReplayTimer) { clearInterval(v2ReplayTimer); v2ReplayTimer = null; }
     v2LastBattle = { res, catA, catB };
+    document.getElementById("cloudModal")?.classList.add("open");
+    switchCloudMainTab("pvp");
     switchBattleTab("arena");
     const logEl = document.getElementById("battleLog");
     const banner = document.getElementById("battleResultBanner");
@@ -14973,6 +15227,7 @@
       if (dlg) dlg.textContent = res.winner === "A"
         ? `「${catB.name}」倒下了！「${catA.name}」獲得勝利！`
         : `「${catA.name}」倒下了！「${catB.name}」贏得了對戰⋯⋯`;
+      if (typeof settlePendingWagerIfNeeded === "function") settlePendingWagerIfNeeded(res.winner);
     };
     const step = () => {
       if (idx >= res.log.length) { finish(); return; }
@@ -15101,6 +15356,7 @@
     banner.textContent = res.winner === "A"
       ? `🏆 我方「${catA.name}」獲勝！（剩 ${res.finalA.hp} HP）`
       : `💥 對方「${catB.name}」獲勝！（剩 ${res.finalB.hp} HP）`;
+    if (typeof settlePendingWagerIfNeeded === "function") settlePendingWagerIfNeeded(res.winner);
   });
 
 
@@ -15120,9 +15376,237 @@
   const CLOUD_CFG_KEY = "nekopocket_16bit_cloud_cfg_v1";
   const CLOUD_FRIENDS_KEY = "nekopocket_16bit_cloud_friends_v1";
   const CLOUD_GIFTS_KEY = "nekopocket_16bit_cloud_gifts_v1";
+  const CLOUD_SOCIAL_KEY = "nekopocket_16bit_cloud_social_v1";
+  const CLOUD_CACHE_KEY = "nekopocket_16bit_cloud_cache_v1";
+  const CLOUD_CACHE_TTL_MS = 2 * 60 * 1000;
+  const PLAYER_NAME_COOLDOWN_MS = 48 * 60 * 60 * 1000;
 
   let cloudApp = null, cloudAuth = null, cloudDb = null, cloudUser = null;
   let cloudConnecting = false, cloudRoomUnsub = null, cloudVisitFriend = null;
+  let cloudLastFriendProfiles = [];
+  let cloudRankMetric = "power";
+  let cloudPendingWager = null;
+
+  function getMyPlayerName() {
+    return (meta && meta.playerName && String(meta.playerName).trim()) ? String(meta.playerName).trim().slice(0, 10) : "訓練家";
+  }
+
+  function settlePendingWagerIfNeeded(winnerSide) {
+    if (!cloudPendingWager || cloudPendingWager.settled) return;
+    cloudPendingWager.settled = true;
+    const amt = Number(cloudPendingWager.amount) || 0;
+    if (amt <= 0) return;
+    const banner = document.getElementById("battleResultBanner");
+    if (winnerSide === "A") {
+      const prize = amt * 2;
+      state.coins = (state.coins || 0) + prize;
+      saveJSON(SAVE_KEY, state);
+      renderUI();
+      sfx("coin");
+      const msg = ` 🏆 贏得賭注 +🪙${prize}！`;
+      if (banner) banner.textContent += msg;
+      showToast(`🏆 房間對戰獲勝！贏得雙方賭注 +🪙${prize}！`);
+    } else {
+      const msg = ` 💸 輸掉賭注 -🪙${amt}`;
+      if (banner) banner.textContent += msg;
+      showToast(`💸 房間對戰落敗，輸掉賭注 -🪙${amt}⋯⋯`);
+    }
+  }
+
+  function loadCloudSocial() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CLOUD_SOCIAL_KEY) || "{}");
+      return {
+        memos: d.memos && typeof d.memos === "object" ? d.memos : {},
+        affinity: d.affinity && typeof d.affinity === "object" ? d.affinity : {},
+        records: d.records && typeof d.records === "object" ? d.records : {},
+        dailyActions: d.dailyActions && typeof d.dailyActions === "object" ? d.dailyActions : {},
+        quests: d.quests && typeof d.quests === "object" ? d.quests : {}
+      };
+    } catch (e) {
+      return { memos: {}, affinity: {}, records: {}, dailyActions: {}, quests: {} };
+    }
+  }
+  function saveCloudSocial(soc) {
+    try { localStorage.setItem(CLOUD_SOCIAL_KEY, JSON.stringify(soc)); } catch (e) {}
+  }
+  function getAffinityLevel(pts) {
+    const p = Number(pts) || 0;
+    if (p >= 180) return { lv: 5, label: "摯友" };
+    if (p >= 100) return { lv: 4, label: "死黨" };
+    if (p >= 50) return { lv: 3, label: "好友" };
+    if (p >= 20) return { lv: 2, label: "熟客" };
+    return { lv: 1, label: "初見" };
+  }
+  function addFriendAffinity(code, pts) {
+    if (!code) return 0;
+    const soc = loadCloudSocial();
+    soc.affinity[code] = (Number(soc.affinity[code]) || 0) + pts;
+    saveCloudSocial(soc);
+    return soc.affinity[code];
+  }
+  function recordFriendBattleResult(code, won) {
+    if (!code) return;
+    const soc = loadCloudSocial();
+    const rec = soc.records[code] || { w: 0, l: 0 };
+    if (won) rec.w = (rec.w || 0) + 1;
+    else rec.l = (rec.l || 0) + 1;
+    soc.records[code] = rec;
+    saveCloudSocial(soc);
+    markSocialQuestProgress("battle", code);
+    addFriendAffinity(code, 10);
+  }
+  function hasDailyAction(code, act) {
+    const soc = loadCloudSocial();
+    return Boolean(soc.dailyActions[`${todayKeyHK()}_${act}_${code}`]);
+  }
+  function setDailyAction(code, act) {
+    const soc = loadCloudSocial();
+    const today = todayKeyHK();
+    Object.keys(soc.dailyActions).forEach((k) => { if (!k.startsWith(today + "_")) delete soc.dailyActions[k]; });
+    soc.dailyActions[`${today}_${act}_${code}`] = 1;
+    saveCloudSocial(soc);
+  }
+  function getTodaySocialQuests() {
+    const soc = loadCloudSocial();
+    const today = todayKeyHK();
+    if (soc.quests.day !== today || !soc.quests.visitDone) {
+      soc.quests = { day: today, visitDone: {}, visitClaimed: {}, careDone: {}, careClaimed: {}, battleDone: {} };
+      saveCloudSocial(soc);
+    }
+    return soc.quests;
+  }
+  function markSocialQuestProgress(qKey, friendCode = "") {
+    const soc = loadCloudSocial();
+    const today = todayKeyHK();
+    if (soc.quests.day !== today || !soc.quests.visitDone) {
+      soc.quests = { day: today, visitDone: {}, visitClaimed: {}, careDone: {}, careClaimed: {}, battleDone: {} };
+    }
+    const fc = friendCode || (cloudVisitFriend && cloudVisitFriend.friendCode) || "DEFAULT";
+    if (qKey === "visit") soc.quests.visitDone[fc] = 1;
+    else if (qKey === "care") soc.quests.careDone[fc] = 1;
+    else if (qKey === "battle") soc.quests.battleDone[fc] = 1;
+    saveCloudSocial(soc);
+    renderSocialQuests();
+  }
+  function renderSocialQuests() {
+    const q = getTodaySocialQuests();
+    const vDone = Object.keys(q.visitDone || {}).length;
+    const vReady = Object.keys(q.visitDone || {}).filter((k) => !(q.visitClaimed || {})[k]).length;
+    const cDone = Object.keys(q.careDone || {}).length;
+    const cReady = Object.keys(q.careDone || {}).filter((k) => !(q.careClaimed || {})[k]).length;
+    const bDone = Object.keys(q.battleDone || {}).length;
+
+    const vEl = document.getElementById("sqVisit");
+    if (vEl) {
+      vEl.classList.toggle("ready", vReady > 0);
+      vEl.classList.toggle("done", vDone > 0 && vReady === 0);
+      vEl.innerHTML = vReady > 0
+        ? `👋 摸貓 (${vReady}位)<br><span>🎁 領 +🪙${vReady * 3}</span>`
+        : (vDone > 0 ? `👋 摸貓 ${vDone}位<br><span>✅ 已領</span>` : `👋 摸貓 0位<br><span>每位 +🪙3</span>`);
+    }
+    const cEl = document.getElementById("sqCare");
+    if (cEl) {
+      cEl.classList.toggle("ready", cReady > 0);
+      cEl.classList.toggle("done", cDone > 0 && cReady === 0);
+      cEl.innerHTML = cReady > 0
+        ? `🐟 送禮/幫手 (${cReady})<br><span>🎁 領 +🪙${cReady * 4}</span>`
+        : (cDone > 0 ? `🐟 送禮/幫手 ${cDone}位<br><span>✅ 已領</span>` : `🐟 送禮/幫手 0位<br><span>每位 +🪙4</span>`);
+    }
+    const bEl = document.getElementById("sqBattle");
+    if (bEl) {
+      bEl.classList.remove("ready");
+      bEl.classList.toggle("done", bDone > 0);
+      bEl.innerHTML = bDone > 0
+        ? `⚔️ 切磋 ${bDone}位<br><span>無金幣・已+親密</span>`
+        : `⚔️ 切磋 0位<br><span>無金幣・+10親密</span>`;
+    }
+  }
+  function loadCloudFriendsCache() {
+    try { return JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveCloudFriendsCache(cacheObj) {
+    try { localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cacheObj)); } catch (e) {}
+  }
+  function getCatPowerScore(snap) {
+    if (!snap || !snap.stats) return 0;
+    const st = snap.stats;
+    return Math.round((st.hp || 0) * 0.4 + (st.atk || 0) * 2.2 + (st.def || 0) * 1.8 + (st.spd || 0) * 1.6 + (st.crit || 0) * 1.5);
+  }
+  function getRoomColorScheme(wallId, floorId, rugId) {
+    const walls = {
+      "": { top: "#bae6fd", mid: "#e0f2fe", label: "預設" },
+      "wall_cream": { top: "#fef3c7", mid: "#fffbeb", label: "奶油" },
+      "wall_mint": { top: "#a7f3d0", mid: "#ecfdf5", label: "薄荷" },
+      "wall_sakura": { top: "#fbcfe8", mid: "#fdf2f8", label: "櫻花" },
+      "wall_sky": { top: "#93c5fd", mid: "#dbeafe", label: "晴空" },
+      "wall_night": { top: "#312e81", mid: "#4338ca", label: "星空" },
+      "wall_brick": { top: "#fed7aa", mid: "#ffedd5", label: "暖磚" },
+      "wall_tatami": { top: "#fde68a", mid: "#fef9c3", label: "和風" }
+    };
+    const floors = {
+      "": { base: "#fde68a", bot: "#86efac", label: "預設" },
+      "floor_wood": { base: "#d97706", bot: "#b45309", label: "原木" },
+      "floor_tatami": { base: "#d9f99d", bot: "#a3e635", label: "榻榻米" },
+      "floor_tile": { base: "#e2e8f0", bot: "#cbd5e1", label: "白磚" },
+      "floor_carpet": { base: "#fda4af", bot: "#fb7185", label: "絨毯" }
+    };
+    const rugs = {
+      "": null,
+      "rug_red": "#ef4444",
+      "rug_pink": "#f472b6",
+      "rug_blue": "#60a5fa",
+      "rug_green": "#4ade80",
+      "rug_gold": "#facc15",
+      "rug_purple": "#c084fc"
+    };
+    const pick = (map, key) => {
+      if (map[key]) return map[key];
+      const ks = Object.keys(map).filter(Boolean);
+      const hit = ks.find((k) => key && String(key).includes(k.split("_")[1] || k));
+      return hit ? map[hit] : map[""];
+    };
+    const w = pick(walls, wallId || "");
+    const f = pick(floors, floorId || "");
+    const r = rugId ? (rugs[rugId] || "#fde047") : null;
+    return { w, f, r, wLabel: (wallId && w.label === "預設") ? "裝潢" : w.label, fLabel: (floorId && f.label === "預設") ? "裝潢" : f.label };
+  }
+  function renderCloudFriendRanking() {
+    const listEl = document.getElementById("cloudRankList");
+    if (!listEl) return;
+    const soc = loadCloudSocial();
+    const mySnap = buildV2CatSnapshot(state);
+    const rows = [{
+      isMe: true,
+      name: state.catName || EVO_TREE[state.currentFormId]?.title || "我",
+      power: getCatPowerScore(mySnap),
+      happy: Math.round(state.happy || 0),
+      affinity: Object.values(soc.affinity).reduce((a, b) => a + (Number(b) || 0), 0)
+    }];
+    cloudLastFriendProfiles.forEach((d) => {
+      let pw = 0;
+      if (d.battleCode) {
+        const dec = decodeBattleCode(d.battleCode);
+        if (dec.ok) pw = getCatPowerScore(dec.cat);
+      }
+      const memo = soc.memos[d.friendCode] || "";
+      rows.push({
+        isMe: false,
+        name: memo ? `${memo}（${d.name || d.friendCode}）` : (d.name || d.friendCode),
+        power: pw,
+        happy: Math.round(d.happy || 0),
+        affinity: Number(soc.affinity[d.friendCode]) || 0
+      });
+    });
+    rows.sort((a, b) => (b[cloudRankMetric] || 0) - (a[cloudRankMetric] || 0));
+    const unit = cloudRankMetric === "power" ? "戰力" : (cloudRankMetric === "happy" ? "開心" : "親密");
+    const medals = ["🥇", "🥈", "🥉"];
+    listEl.innerHTML = rows.slice(0, 8).map((r, i) => `
+      <div class="cloud-rank-row ${r.isMe ? "me" : ""}">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${medals[i] || `#${i+1}`} ${escapeHtml(r.name)}${r.isMe ? " (我)" : ""}</span>
+        <span style="flex-shrink:0;color:#b45309;">${unit} ${r[cloudRankMetric] || 0}</span>
+      </div>`).join("");
+  }
 
   function getActiveFirebaseConfig() {
     if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
@@ -15218,6 +15702,7 @@
     return {
       friendCode: ensureMyFriendCode(),
       uid: cloudUser ? cloudUser.uid : "",
+      playerName: getMyPlayerName(),
       name: (state.catName || EVO_TREE[state.currentFormId]?.title || "神貓").slice(0, 16),
       formId: state.currentFormId || "k_fluffy",
       happy: Math.round(state.happy || 0),
@@ -15227,6 +15712,9 @@
       equippedHatColor: state.equippedHatColor || 0,
       equippedNeckColor: state.equippedNeckColor || 0,
       equippedBackColor: state.equippedBackColor || 0,
+      roomWall: (state.roomDecor && state.roomDecor.wall) || "",
+      roomFloor: (state.roomDecor && state.roomDecor.floor) || "",
+      roomRug: (state.roomDecor && state.roomDecor.rug) || "",
       battleCode: code,
       updatedAt: Date.now()
     };
@@ -15243,42 +15731,134 @@
     }
   }
 
-  async function refreshCloudFriends() {
+  function formatCloudAgo(ts) {
+    if (!ts) return "未同步";
+    const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (mins <= 2) return "剛剛在線";
+    if (mins < 60) return `${mins}分鐘前`;
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return `${hrs}小時前`;
+    return `${Math.round(hrs / 24)}日前`;
+  }
+
+  function renderCloudMyCard() {
+    const myName = state.catName || EVO_TREE[state.currentFormId]?.title || "我的神貓";
+    const myForm = EVO_TREE[state.currentFormId]?.title || "神貓";
+    const pnEl = document.getElementById("cloudMyPlayerName");
+    if (pnEl) pnEl.textContent = `👤 ${getMyPlayerName()}`;
+    const nmEl = document.getElementById("cloudMyName");
+    const fmEl = document.getElementById("cloudMyForm");
+    if (nmEl) nmEl.textContent = myName;
+    if (fmEl) fmEl.textContent = myForm;
+    const cv = document.getElementById("cloudMyAvatar");
+    if (cv && typeof renderRealCatCanvas === "function") {
+      renderRealCatCanvas(state.currentFormId || "k_fluffy", {
+        hat: state.equippedHat || "", neck: state.equippedNeck || "", back: state.equippedBack || "",
+        hatC: state.equippedHatColor || 0, neckC: state.equippedNeckColor || 0, backC: state.equippedBackColor || 0
+      }, cv, "happy");
+    }
+  }
+
+  function setCloudUnreadBadge(count) {
+    const badge = document.getElementById("cloudInboxBadge");
+    const dot = document.getElementById("cloudUnreadDot");
+    if (badge) {
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+    if (dot) dot.style.display = count > 0 ? "block" : "none";
+  }
+
+  async function refreshCloudFriends(forceFresh = false) {
     const listEl = document.getElementById("cloudFriendList");
+    const cntEl = document.getElementById("cloudFriendCount");
     if (!listEl) return;
     const codes = loadLocalCloudFriends();
+    if (cntEl) cntEl.textContent = `好友名冊（${codes.length}）`;
+    const soc = loadCloudSocial();
     if (!codes.length) {
-      listEl.innerHTML = "暫時未有好友，叫朋友分享好友碼俾你啦！";
+      cloudLastFriendProfiles = [];
+      renderCloudFriendRanking();
+      listEl.innerHTML = `<div style="padding:8px 0;color:#64748b;">暫時未有好友，複製你嘅好友碼分享俾朋友啦！</div>`;
       return;
     }
     if (!cloudDb) {
-      listEl.innerHTML = codes.map(c => `<div class="cloud-row" style="margin-bottom:5px;"><b>${escapeHtml(c)}</b>（離線）</div>`).join("");
+      listEl.innerHTML = codes.map(c => {
+        const memo = soc.memos[c] ? ` (${escapeHtml(soc.memos[c])})` : "";
+        return `<div class="cloud-fitem"><div class="cloud-fmeta"><div class="cloud-fname">${escapeHtml(c)}${memo}</div><div class="cloud-fsub">離線</div></div><button class="cloud-btn ghost" data-cdel="${escapeHtml(c)}" style="padding:3px 6px;">✕</button></div>`;
+      }).join("");
+      listEl.querySelectorAll("[data-cdel]").forEach(btn => btn.addEventListener("click", () => {
+        saveLocalCloudFriends(loadLocalCloudFriends().filter(x => x !== btn.dataset.cdel));
+        refreshCloudFriends(false);
+      }));
       return;
     }
+    const cache = loadCloudFriendsCache();
+    const now = Date.now();
     const rows = [];
+    const avatarQueue = [];
+    cloudLastFriendProfiles = [];
+    let cacheDirty = false;
     for (const c of codes) {
       try {
-        const doc = await cloudDb.collection("players").doc(c).get();
-        if (!doc.exists) {
-          rows.push(`<div class="cloud-row" style="justify-content:space-between;padding:4px 0;border-bottom:1px dashed #cbd5e1;"><span><b>${escapeHtml(c)}</b>（未同步）</span><button class="cloud-btn" data-cdel="${escapeHtml(c)}" style="padding:2px 6px;">刪除</button></div>`);
+        let d = null;
+        if (!forceFresh && cache[c] && cache[c].data && (now - (cache[c].ts || 0) < CLOUD_CACHE_TTL_MS)) {
+          d = cache[c].data;
+        } else {
+          const doc = await cloudDb.collection("players").doc(c).get();
+          if (doc.exists) {
+            d = doc.data();
+            cache[c] = { ts: now, data: d };
+            cacheDirty = true;
+          }
+        }
+        if (!d) {
+          rows.push(`<div class="cloud-fitem"><div class="cloud-avatar sm"><span style="font-size:20px;">🐱</span><span class="cloud-dot"></span></div><div class="cloud-fmeta"><div class="cloud-fname">${escapeHtml(c)}</div><div class="cloud-fsub">對方未同步上雲端</div></div><button type="button" class="cloud-btn ghost" data-cdel="${escapeHtml(c)}" style="padding:3px 6px;">✕</button></div>`);
           continue;
         }
-        const d = doc.data();
+        cloudLastFriendProfiles.push(d);
         const formTitle = EVO_TREE[d.formId]?.title || d.formId;
-        const mins = Math.max(0, Math.round((Date.now() - (d.updatedAt || 0)) / 60000));
-        const dot = mins <= 10 ? "🟢" : (mins <= 1440 ? "🟡" : "⚪");
-        rows.push(`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #cbd5e1;gap:4px;">
-          <div style="min-width:0;flex:1;">
-            <div>${dot} <b>${escapeHtml(d.name || formTitle)}</b> <span style="font-size:10px;color:#64748b;">(${escapeHtml(c)})</span></div>
-            <div style="font-size:10px;color:#64748b;">${escapeHtml(formTitle)} · 開心 ${d.happy ?? "?"}</div>
+        const mins = Math.max(0, Math.round((now - (d.updatedAt || 0)) / 60000));
+        const dotCls = mins <= 10 ? "on" : (mins <= 1440 ? "away" : "");
+        const cid = `cfav_${c.replace(/[^A-Z0-9]/g,"")}`;
+        const memo = soc.memos[c] ? `<span style="color:#0369a1;">${escapeHtml(soc.memos[c])} · </span>` : "";
+        const affLv = getAffinityLevel(soc.affinity[c] || 0);
+        const rec = soc.records[c];
+        const wlHtml = rec ? `<span class="cloud-wl-pill">${rec.w || 0}勝${rec.l || 0}負</span>` : "";
+        avatarQueue.push({ cid, d });
+        rows.push(`<div class="cloud-fitem">
+          <div class="cloud-avatar sm"><canvas id="${cid}" width="96" height="96"></canvas><span class="cloud-dot ${dotCls}"></span></div>
+          <div class="cloud-fmeta">
+            <div class="cloud-fname">${memo}${d.playerName ? `<span class="cloud-pname" style="margin-right:3px;">${escapeHtml(d.playerName)}</span>` : ""}${escapeHtml(d.name || formTitle)}</div>
+            <div class="cloud-fsub">
+              <span class="cloud-lv-pill">LV${affLv.lv}</span>
+              <span class="cloud-pill">${escapeHtml(formTitle)}</span>
+              ${wlHtml}
+              <span>${formatCloudAgo(d.updatedAt)}</span>
+            </div>
           </div>
-          <button type="button" class="cloud-btn pri" data-cvisit="${escapeHtml(c)}" style="padding:3px 7px;">🏠 探訪</button>
-          <button type="button" class="cloud-btn atk" data-cbattle="${escapeHtml(c)}" style="padding:3px 7px;">⚔️</button>
-          <button type="button" class="cloud-btn" data-cdel="${escapeHtml(c)}" style="padding:3px 6px;">✕</button>
+          <div style="display:flex;gap:3px;">
+            <button type="button" class="cloud-btn pri" data-cvisit="${escapeHtml(c)}" style="padding:3px 6px;font-size:10px;">🏠</button>
+            <button type="button" class="cloud-btn atk" data-cbattle="${escapeHtml(c)}" style="padding:3px 6px;font-size:10px;">⚔️</button>
+            <button type="button" class="cloud-btn ghost" data-cdel="${escapeHtml(c)}" style="padding:3px 5px;font-size:10px;">✕</button>
+          </div>
         </div>`);
       } catch (e) {}
     }
+    if (cacheDirty) saveCloudFriendsCache(cache);
+    renderCloudFriendRanking();
     listEl.innerHTML = rows.join("") || "暫無好友資料";
+    if (typeof renderRealCatCanvas === "function") {
+      avatarQueue.forEach(({ cid, d }) => {
+        const cv = document.getElementById(cid);
+        if (cv) {
+          renderRealCatCanvas(d.formId || "k_fluffy", {
+            hat: d.equippedHat || "", neck: d.equippedNeck || "", back: d.equippedBack || "",
+            hatC: d.equippedHatColor || 0, neckC: d.equippedNeckColor || 0, backC: d.equippedBackColor || 0
+          }, cv, "happy");
+        }
+      });
+    }
     listEl.querySelectorAll("[data-cvisit]").forEach(btn => {
       btn.addEventListener("click", () => openCloudVisit(btn.dataset.cvisit));
     });
@@ -15291,11 +15871,13 @@
         const catA = refreshBattleMyPreview();
         const dec = decodeBattleCode(codeB);
         if (!dec.ok) { showToast("對方戰力碼無效"); return; }
-        document.getElementById("cloudModal")?.classList.remove("open");
-        document.getElementById("battleModal")?.classList.add("open");
+        switchCloudMainTab("pvp");
+        switchBattleTab("arena");
         const codeA = encodeBattleCode(catA);
         const pairKey = [codeA, codeB].sort().join("|");
-        playBattleReplay(simulateV2Battle(catA, dec.cat, pairKey), catA, dec.cat);
+        const simRes = simulateV2Battle(catA, dec.cat, pairKey);
+        recordFriendBattleResult(c, simRes.winner === "A");
+        playBattleReplay(simRes, catA, dec.cat);
       });
     });
     listEl.querySelectorAll("[data-cdel]").forEach(btn => {
@@ -15315,7 +15897,27 @@
     cloudVisitFriend = d;
     const box = document.getElementById("cloudVisitBox");
     if (box) box.style.display = "block";
-    document.getElementById("cloudVisitTitle").textContent = `🏠 探訪 ${d.name || code} 嘅房間`;
+    const soc = loadCloudSocial();
+    const memoTxt = soc.memos[code] || "";
+    const affPts = Number(soc.affinity[code]) || 0;
+    const affLv = getAffinityLevel(affPts);
+    const scheme = getRoomColorScheme(d.roomWall, d.roomFloor, d.roomRug);
+    const stg = document.getElementById("cloudVisitStage");
+    if (stg) {
+      stg.style.background = `radial-gradient(circle at 20% 25%,rgba(255,255,255,0.8) 0 16%,transparent 17%),linear-gradient(180deg,${scheme.w.top} 0%,${scheme.w.mid} 58%,${scheme.f.base} 58%,${scheme.f.base} 65%,${scheme.f.bot} 65%,${scheme.f.bot} 100%)`;
+    }
+    const rugEl = document.getElementById("cloudVisitRug");
+    if (rugEl) {
+      if (scheme.r) { rugEl.style.display = "block"; rugEl.style.background = scheme.r; }
+      else { rugEl.style.display = "none"; }
+    }
+    const infoEl = document.getElementById("cloudVisitRoomInfo");
+    if (infoEl) infoEl.textContent = `牆紙：${scheme.wLabel} · 地板：${scheme.fLabel}`;
+    const affEl = document.getElementById("cloudVisitAffinity");
+    if (affEl) affEl.textContent = `LV${affLv.lv} ${affLv.label} · 親密 ${affPts}`;
+    const memoInp = document.getElementById("cloudMemoInput");
+    if (memoInp) memoInp.value = memoTxt;
+    document.getElementById("cloudVisitTitle").textContent = `🏠 探訪 ${memoTxt || d.name || code} 嘅房間`;
     document.getElementById("cloudNameMe").textContent = state.catName || EVO_TREE[state.currentFormId]?.title || "我";
     document.getElementById("cloudNameFriend").textContent = d.name || EVO_TREE[d.formId]?.title || code;
     const cMe = document.getElementById("cloudCanvasMe");
@@ -15334,6 +15936,7 @@
     try {
       await cloudDb.collection("visits").doc(targetCode).collection("inbox").add({
         fromCode: ensureMyFriendCode(),
+        fromPlayerName: getMyPlayerName(),
         fromName: (state.catName || EVO_TREE[state.currentFormId]?.title || "神秘貓友").slice(0, 16),
         kind, coins, msg, claimed: false, createdAt: Date.now()
       });
@@ -15344,31 +15947,62 @@
     }
   }
 
+  let cloudUnclaimedGifts = [];
   async function refreshCloudInbox() {
     const el = document.getElementById("cloudInboxList");
     if (!el || !cloudDb || !cloudUser) return;
     try {
       const snap = await cloudDb.collection("visits").doc(ensureMyFriendCode()).collection("inbox")
-        .orderBy("createdAt", "desc").limit(15).get();
-      if (snap.empty) { el.innerHTML = "暫無新訪客訊息。"; return; }
-      const htmlRows = [];
+        .orderBy("createdAt", "desc").limit(20).get();
+      if (snap.empty) { el.innerHTML = `<div style="padding:10px 0;color:#64748b;">暫無新訪客訊息。</div>`; cloudUnclaimedGifts = []; setCloudUnreadBadge(0); return; }
+      const pinnedNoteRows = [];
+      const normalRows = [];
+      let unreadNotesCnt = 0;
+      cloudUnclaimedGifts = [];
       snap.forEach(doc => {
         const d = doc.data();
-        const label = d.kind === "gift" ? `送咗小魚乾 (+🪙${d.coins || 3})` : (d.kind === "pet" ? "摸咗你隻貓一下" : "嚟探過你");
-        const claimBtn = (d.kind === "gift" && !d.claimed)
-          ? `<button type="button" class="cloud-btn pri" data-cclaim="${doc.id}" data-ccoin="${d.coins || 3}" style="padding:2px 7px;">領取</button>`
-          : (d.claimed ? `<span style="font-size:10px;color:#16a34a;">已領</span>` : "");
-        htmlRows.push(`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed #cbd5e1;gap:4px;">
-          <span><b>${escapeHtml(d.fromName || d.fromCode)}</b> ${label}</span>${claimBtn}
-        </div>`);
+        const isReward = (d.kind === "gift" || d.kind === "clean");
+        const isNote = (d.kind === "note");
+        const isUnclaimed = isReward && !d.claimed;
+        const isUnreadNote = isNote && !d.claimed;
+        if (isUnreadNote) unreadNotesCnt++;
+        const rCoin = Number(d.coins) || (d.kind === "clean" ? 2 : 3);
+        if (isUnclaimed) cloudUnclaimedGifts.push({ id: doc.id, coins: rCoin, kind: d.kind });
+        const ico = d.kind === "gift" ? "🐟" : (d.kind === "clean" ? "🫧" : (isNote ? "📝" : (d.kind === "pet" ? "👋" : "🏠")));
+        const sender = d.fromPlayerName ? `${escapeHtml(d.fromPlayerName)}（${escapeHtml(d.fromName || d.fromCode)}）` : escapeHtml(d.fromName || d.fromCode);
+        const label = d.kind === "gift" ? `送咗小魚乾 (+🪙${rCoin})`
+          : (d.kind === "clean" ? `幫你清潔房間 (+🪙${rCoin}・+4🫧)`
+          : (isNote ? `留咗便條：「${escapeHtml(String(d.msg || "").slice(0, 20))}」`
+          : (d.kind === "pet" ? "摸咗你隻貓一下" : "嚟探過你")));
+        const actionHtml = isUnclaimed
+          ? `<button type="button" class="cloud-btn pri" data-cclaim="${doc.id}" data-ccoin="${rCoin}" data-ckind="${d.kind}" style="padding:2px 7px;font-size:10px;">領取</button>`
+          : (isUnreadNote
+            ? `<button type="button" class="cloud-btn" data-cread="${doc.id}" style="padding:2px 7px;font-size:10px;background:#fbcfe8;">已讀</button>`
+            : (d.claimed ? `<span style="font-size:10px;font-weight:900;color:#16a34a;">${isNote ? "已讀" : "已領"}</span>` : `<span style="font-size:9.5px;color:#94a3b8;">${formatCloudAgo(d.createdAt)}</span>`));
+        const pinTag = isUnreadNote ? `<span class="cloud-pin-tag">📌置頂</span>` : "";
+        const rowHtml = `<div class="cloud-inbox-row ${isUnreadNote ? "pinned" : (isUnclaimed ? "unread" : "")}">
+          <span>${pinTag}${ico} <b>${sender}</b> ${label}</span>${actionHtml}
+        </div>`;
+        if (isUnreadNote) pinnedNoteRows.push(rowHtml);
+        else normalRows.push(rowHtml);
       });
-      el.innerHTML = htmlRows.join("");
+      setCloudUnreadBadge(cloudUnclaimedGifts.length + unreadNotesCnt);
+      el.innerHTML = pinnedNoteRows.concat(normalRows).join("");
+      el.querySelectorAll("[data-cread]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.cread;
+          await cloudDb.collection("visits").doc(ensureMyFriendCode()).collection("inbox").doc(id).update({ claimed: true });
+          sfx("click");
+          refreshCloudInbox();
+        });
+      });
       el.querySelectorAll("[data-cclaim]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const id = btn.dataset.cclaim;
           const coin = Number(btn.dataset.ccoin) || 3;
           await cloudDb.collection("visits").doc(ensureMyFriendCode()).collection("inbox").doc(id).update({ claimed: true });
           state.coins = (state.coins || 0) + coin;
+          if (btn.dataset.ckind === "clean") state.clean = Math.min(100, (state.clean || 0) + 4);
           saveJSON(SAVE_KEY, state);
           renderUI();
           sfx("coin");
@@ -15381,14 +16015,25 @@
     }
   }
 
-  function launchSyncedCloudBattle(codeHost, codeGuest, seed, amHost) {
+  function launchSyncedCloudBattle(codeHost, codeGuest, seed, amHost, wager = 0) {
     const myCode = amHost ? codeHost : codeGuest;
     const foeCode = amHost ? codeGuest : codeHost;
     const decMe = decodeBattleCode(myCode);
     const decFoe = decodeBattleCode(foeCode);
     if (!decMe.ok || !decFoe.ok) { showToast("對戰短碼解碼失敗"); return; }
-    document.getElementById("cloudModal")?.classList.remove("open");
-    document.getElementById("battleModal")?.classList.add("open");
+    const w = Math.max(0, Number(wager) || 0);
+    if (w > 0) {
+      if ((state.coins || 0) < w) { showToast(`金幣不足（需要 🪙${w} 支付賭注）`); return; }
+      state.coins = (state.coins || 0) - w;
+      saveJSON(SAVE_KEY, state);
+      renderUI();
+      cloudPendingWager = { amount: w, settled: false };
+      showToast(`💰 雙方已各付賭注 🪙${w}，勝者可得 🪙${w * 2}！`);
+    } else {
+      cloudPendingWager = null;
+    }
+    switchCloudMainTab("pvp");
+    switchBattleTab("arena");
     const pairKey = [codeHost, codeGuest, String(seed || "")].join("|");
     playBattleReplay(simulateV2Battle(decMe.cat, decFoe.cat, pairKey), decMe.cat, decFoe.cat);
   }
@@ -15397,6 +16042,14 @@
   document.getElementById("btnCloud")?.addEventListener("click", () => {
     sfx("click");
     document.getElementById("cloudModal")?.classList.add("open");
+    renderCloudMyCard();
+    renderSocialQuests();
+    const sel = document.getElementById("battleSelectCat");
+    if (sel) {
+      const roster = getBattleRoster();
+      sel.innerHTML = roster.map((r, i) => `<option value="${i}">${escapeHtml(r.label)}</option>`).join("");
+      refreshBattleMyPreview();
+    }
     const savedCfg = getActiveFirebaseConfig();
     const ta = document.getElementById("cloudCfgInput");
     if (ta && savedCfg && !ta.value) ta.value = JSON.stringify(savedCfg, null, 2);
@@ -15407,19 +16060,59 @@
     if (cloudRoomUnsub) { cloudRoomUnsub(); cloudRoomUnsub = null; }
   });
   document.querySelectorAll("[data-ctab]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const t = btn.dataset.ctab;
-      document.querySelectorAll("[data-ctab]").forEach(b => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".cloud-panel").forEach(p => p.classList.toggle("active", p.id === `cpanel-${t}`));
-    });
+    btn.addEventListener("click", () => switchCloudMainTab(btn.dataset.ctab));
+  });
+  document.getElementById("btnCloudEditPlayerName")?.addEventListener("click", () => {
+    const last = Number(meta.playerNameChangedAt) || 0;
+    const elapsed = Date.now() - last;
+    if (last > 0 && elapsed < PLAYER_NAME_COOLDOWN_MS) {
+      const remMins = Math.ceil((PLAYER_NAME_COOLDOWN_MS - elapsed) / 60000);
+      const hrs = Math.floor(remMins / 60);
+      const mins = remMins % 60;
+      showToast(`⏳ 每兩日只可改玩家名一次（仲要等 ${hrs} 小時 ${mins} 分鐘）`);
+      return;
+    }
+    const input = prompt("輸入新玩家名（最多 10 字，每 2 日可改一次）：", getMyPlayerName());
+    if (input === null) return;
+    const cleaned = String(input).trim().slice(0, 10);
+    if (!cleaned) { showToast("玩家名唔可以留空喵！"); return; }
+    meta.playerName = cleaned;
+    meta.playerNameChangedAt = Date.now();
+    saveJSON(META_KEY, meta);
+    renderCloudMyCard();
+    syncMyCloudProfile(true);
+    sfx("happy");
+    showToast(`✅ 玩家名已更新為「${cleaned}」（已同步到好友系統）`);
   });
   document.getElementById("btnCloudCopyCode")?.addEventListener("click", () => {
     const c = ensureMyFriendCode();
     navigator.clipboard?.writeText(c).then(() => showToast(`已複製好友碼：${c}`)).catch(() => showToast(`你嘅好友碼：${c}`));
   });
   document.getElementById("btnCloudSyncNow")?.addEventListener("click", () => syncMyCloudProfile(false));
-  document.getElementById("btnCloudRefreshFriends")?.addEventListener("click", () => refreshCloudFriends());
+  document.getElementById("btnCloudRefreshFriends")?.addEventListener("click", () => refreshCloudFriends(true));
   document.getElementById("btnCloudRefreshInbox")?.addEventListener("click", () => refreshCloudInbox());
+
+  document.getElementById("btnCloudClaimAll")?.addEventListener("click", async () => {
+    if (!cloudDb || !cloudUser) { showToast("請先連線 Firebase"); return; }
+    if (!cloudUnclaimedGifts.length) { showToast("暫時冇未領取嘅小魚乾禮物"); return; }
+    let total = 0;
+    const myCode = ensureMyFriendCode();
+    for (const g of cloudUnclaimedGifts) {
+      try {
+        await cloudDb.collection("visits").doc(myCode).collection("inbox").doc(g.id).update({ claimed: true });
+        total += g.coins;
+      } catch (e) {}
+    }
+    if (total > 0) {
+      state.coins = (state.coins || 0) + total;
+      saveJSON(SAVE_KEY, state);
+      renderUI();
+      sfx("coin");
+      showToast(`🎁 已一鍵領取全部小魚乾 +🪙${total}！`);
+    }
+    refreshCloudInbox();
+  });
+
   document.getElementById("btnCloudCloseVisit")?.addEventListener("click", () => {
     document.getElementById("cloudVisitBox").style.display = "none";
   });
@@ -15435,29 +16128,143 @@
     if (!arr.includes(raw)) { arr.push(raw); saveLocalCloudFriends(arr); }
     document.getElementById("cloudAddCode").value = "";
     showToast(`✅ 已加 ${doc.data().name || raw} 做好友！`);
-    refreshCloudFriends();
+    refreshCloudFriends(true);
   });
+  function bounceVisitFriend(msg) {
+    const fc = document.getElementById("cloudVisitFriendCol");
+    const bb = document.getElementById("cloudVisitBubble");
+    if (fc) { fc.classList.remove("bounce"); void fc.offsetWidth; fc.classList.add("bounce"); }
+    if (bb && msg) bb.textContent = msg;
+    if (cloudVisitFriend) {
+      const pts = Number(loadCloudSocial().affinity[cloudVisitFriend.friendCode]) || 0;
+      const lv = getAffinityLevel(pts);
+      const affEl = document.getElementById("cloudVisitAffinity");
+      if (affEl) affEl.textContent = `LV${lv.lv} ${lv.label} · 親密 ${pts}`;
+    }
+  }
+
   document.getElementById("btnCloudPetFriend")?.addEventListener("click", async () => {
     if (!cloudVisitFriend) return;
     const ok = await sendCloudInboxEvent(cloudVisitFriend.friendCode, "pet", 0);
-    if (ok) { sfx("happy"); showToast(`👋 摸咗 ${cloudVisitFriend.name || "朋友隻貓"} 一下！`); }
+    if (ok) {
+      sfx("happy");
+      if (!hasDailyAction(cloudVisitFriend.friendCode, "pet")) {
+        setDailyAction(cloudVisitFriend.friendCode, "pet");
+        addFriendAffinity(cloudVisitFriend.friendCode, 3);
+      }
+      markSocialQuestProgress("visit", cloudVisitFriend.friendCode);
+      bounceVisitFriend("呼嚕呼嚕好舒服喵～");
+      showToast(`👋 摸咗 ${cloudVisitFriend.name || "朋友隻貓"} 一下！`);
+    }
   });
   document.getElementById("btnCloudGiftFriend")?.addEventListener("click", async () => {
     if (!cloudVisitFriend) return;
-    const today = todayKeyHK();
-    let gifts = {};
-    try { gifts = JSON.parse(localStorage.getItem(CLOUD_GIFTS_KEY) || "{}"); } catch (e) {}
-    const key = `${today}_${cloudVisitFriend.friendCode}`;
-    if (gifts[key]) { showToast("今日已經送過小魚乾俾呢位朋友啦！"); return; }
+    if (hasDailyAction(cloudVisitFriend.friendCode, "gift")) { showToast("今日已經送過小魚乾俾呢位朋友啦！"); return; }
     const ok = await sendCloudInboxEvent(cloudVisitFriend.friendCode, "gift", 3);
     if (ok) {
-      gifts[key] = 1;
-      try { localStorage.setItem(CLOUD_GIFTS_KEY, JSON.stringify(gifts)); } catch (e) {}
+      setDailyAction(cloudVisitFriend.friendCode, "gift");
+      addFriendAffinity(cloudVisitFriend.friendCode, 8);
+      markSocialQuestProgress("care", cloudVisitFriend.friendCode);
       sfx("coin");
+      bounceVisitFriend("多謝你嘅小魚乾喵！");
       showToast(`🐟 已送出小魚乾（+🪙3）俾 ${cloudVisitFriend.name || "朋友"}！`);
     }
   });
+  document.getElementById("btnCloudCleanFriend")?.addEventListener("click", async () => {
+    if (!cloudVisitFriend) return;
+    if (hasDailyAction(cloudVisitFriend.friendCode, "clean")) { showToast("今日已經幫呢位朋友清潔過啦！"); return; }
+    const ok = await sendCloudInboxEvent(cloudVisitFriend.friendCode, "clean", 2);
+    if (ok) {
+      setDailyAction(cloudVisitFriend.friendCode, "clean");
+      addFriendAffinity(cloudVisitFriend.friendCode, 6);
+      markSocialQuestProgress("care", cloudVisitFriend.friendCode);
+      state.coins = (state.coins || 0) + 1;
+      saveJSON(SAVE_KEY, state);
+      renderUI();
+      sfx("bath");
+      bounceVisitFriend("閃令令好乾淨喵～多謝！");
+      showToast(`🫧 已幫 ${cloudVisitFriend.name || "朋友"} 清潔（自己獲得獎勵 +🪙1）！`);
+    }
+  });
+  document.getElementById("btnCloudSendNote")?.addEventListener("click", async () => {
+    if (!cloudVisitFriend) return;
+    const inp = document.getElementById("cloudNoteInput");
+    const msg = (inp?.value || "").trim().slice(0, 20);
+    if (!msg) { showToast("請先寫句短留言（最多 20 字）"); return; }
+    if (hasDailyAction(cloudVisitFriend.friendCode, "note")) { showToast("今日已經留過言俾呢位朋友啦！"); return; }
+    const ok = await sendCloudInboxEvent(cloudVisitFriend.friendCode, "note", 0, msg);
+    if (ok) {
+      setDailyAction(cloudVisitFriend.friendCode, "note");
+      addFriendAffinity(cloudVisitFriend.friendCode, 4);
+      if (inp) inp.value = "";
+      sfx("happy");
+      bounceVisitFriend("收到你嘅便條啦喵！");
+      showToast(`📝 已送出貓咪便條俾 ${cloudVisitFriend.name || "朋友"}！`);
+    }
+  });
+  document.getElementById("btnCloudSaveMemo")?.addEventListener("click", () => {
+    if (!cloudVisitFriend) return;
+    const txt = (document.getElementById("cloudMemoInput")?.value || "").trim().slice(0, 10);
+    const soc = loadCloudSocial();
+    if (txt) soc.memos[cloudVisitFriend.friendCode] = txt;
+    else delete soc.memos[cloudVisitFriend.friendCode];
+    saveCloudSocial(soc);
+    document.getElementById("cloudVisitTitle").textContent = `🏠 探訪 ${txt || cloudVisitFriend.name || cloudVisitFriend.friendCode} 嘅房間`;
+    sfx("click");
+    showToast(txt ? `💾 已儲存備註：「${txt}」` : "已清除好友備註");
+    refreshCloudFriends(false);
+  });
+  document.getElementById("btnCloudToggleRank")?.addEventListener("click", () => {
+    const bx = document.getElementById("cloudRankBox");
+    if (!bx) return;
+    const show = bx.style.display === "none";
+    bx.style.display = show ? "block" : "none";
+    if (show) renderCloudFriendRanking();
+  });
+  document.querySelectorAll("[data-crank]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cloudRankMetric = btn.dataset.crank;
+      document.querySelectorAll("[data-crank]").forEach((b) => {
+        b.style.background = b === btn ? "#fde047" : "#f1f5f9";
+        b.classList.toggle("ghost", b !== btn);
+      });
+      renderCloudFriendRanking();
+    });
+  });
+  document.querySelectorAll("[data-sq]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.sq;
+      if (k === "battle") {
+        showToast("⚔️ 好友切磋為純榮譽對決（無金幣獎勵，+10 親密度）！");
+        return;
+      }
+      const soc = loadCloudSocial();
+      const today = todayKeyHK();
+      if (soc.quests.day !== today || !soc.quests.visitDone) {
+        soc.quests = { day: today, visitDone: {}, visitClaimed: {}, careDone: {}, careClaimed: {}, battleDone: {} };
+      }
+      const doneMap = k === "visit" ? soc.quests.visitDone : soc.quests.careDone;
+      const claimMap = k === "visit" ? soc.quests.visitClaimed : soc.quests.careClaimed;
+      const unitCoin = k === "visit" ? 3 : 4;
+      const readyCodes = Object.keys(doneMap || {}).filter((fc) => !(claimMap || {})[fc]);
+      if (!readyCodes.length) { showToast("仲未有待領取嘅好友任務獎勵喵！"); return; }
+      readyCodes.forEach((fc) => { claimMap[fc] = 1; });
+      saveCloudSocial(soc);
+      const total = readyCodes.length * unitCoin;
+      state.coins = (state.coins || 0) + total;
+      saveJSON(SAVE_KEY, state);
+      renderUI();
+      sfx("coin");
+      showToast(`🎁 已領取 ${readyCodes.length} 位好友嘅任務獎勵 +🪙${total}！`);
+      renderSocialQuests();
+    });
+  });
   document.getElementById("btnCloudCreateRoom")?.addEventListener("click", async () => {
+    const wager = Number(document.getElementById("cloudRoomWager")?.value) || 0;
+    if (wager > 0 && (state.coins || 0) < wager) {
+      showToast(`金幣不足！開 $${wager} 賭注房需要至少 🪙${wager}`);
+      return;
+    }
     const ok = await initCloudConnection(false);
     if (!ok) return;
     if (cloudRoomUnsub) { cloudRoomUnsub(); cloudRoomUnsub = null; }
@@ -15469,18 +16276,20 @@
     const seed = Math.floor(Math.random() * 1e9);
     await cloudDb.collection("matches").doc(roomCode).set({
       roomCode, hostCode: hostBattleCode, hostUid: cloudUser.uid,
-      guestCode: "", guestUid: "", seed, status: "waiting", createdAt: Date.now()
+      guestCode: "", guestUid: "", seed, wager, status: "waiting", createdAt: Date.now()
     });
     document.getElementById("cloudRoomWait").style.display = "block";
     document.getElementById("cloudRoomCode").textContent = roomCode;
-    document.getElementById("cloudRoomWaitText").textContent = "⏳ 等待對手中⋯⋯";
+    document.getElementById("cloudRoomWaitText").textContent = wager > 0
+      ? `⏳ 等待對手中⋯⋯（賭注 $${wager}・勝者得 $${wager * 2}）`
+      : "⏳ 等待對手中⋯⋯（免費模式）";
     cloudRoomUnsub = cloudDb.collection("matches").doc(roomCode).onSnapshot(doc => {
       if (!doc.exists) return;
       const d = doc.data();
       if (d.status === "fighting" && d.guestCode) {
         if (cloudRoomUnsub) { cloudRoomUnsub(); cloudRoomUnsub = null; }
         document.getElementById("cloudRoomWaitText").textContent = "🔥 對手已加入！開打！";
-        launchSyncedCloudBattle(d.hostCode, d.guestCode, d.seed, true);
+        launchSyncedCloudBattle(d.hostCode, d.guestCode, d.seed, true, Number(d.wager) || 0);
       }
     });
   });
@@ -15494,9 +16303,17 @@
     if (!doc.exists) { showToast("搵唔到呢間對戰房"); return; }
     const d = doc.data();
     if (!d.hostCode) { showToast("房間未準備好"); return; }
+    const wager = Number(d.wager) || 0;
+    if (wager > 0) {
+      if ((state.coins || 0) < wager) {
+        showToast(`呢間房賭注係 $${wager}，你金幣唔夠喵！`);
+        return;
+      }
+      if (!confirm(`呢間係賭注對戰房！\n雙方開戰時各付 🪙${wager}，勝者可得 🪙${wager * 2}。\n確認加入開打？`)) return;
+    }
     const guestCode = encodeBattleCode(refreshBattleMyPreview());
     await ref.update({ guestCode, guestUid: cloudUser.uid, status: "fighting" });
-    launchSyncedCloudBattle(d.hostCode, guestCode, d.seed, false);
+    launchSyncedCloudBattle(d.hostCode, guestCode, d.seed, false, wager);
   });
   document.getElementById("btnCloudSaveCfg")?.addEventListener("click", async () => {
     const raw = (document.getElementById("cloudCfgInput").value || "").trim();
@@ -15528,133 +16345,6 @@
 
 
 
-<style>
-  .cloud-tabs{display:flex;gap:6px;margin-bottom:10px;}
-  .cloud-tab{flex:1;padding:6px 4px;border:2px solid #2b1d28;border-radius:10px;background:#f8fafc;font-weight:900;font-size:11px;cursor:pointer;color:#2b1d28;}
-  .cloud-tab.active{background:#bae6fd;box-shadow:0 2px 0 #2b1d28;}
-  .cloud-panel{display:none;}
-  .cloud-panel.active{display:block;}
-  .cloud-card{background:#fffdf7;border:2px solid #2b1d28;border-radius:12px;padding:9px;margin-bottom:8px;font-size:11.5px;color:#2b1d28;}
-  .cloud-row{display:flex;gap:6px;align-items:center;}
-  .cloud-btn{padding:6px 10px;border:2px solid #2b1d28;border-radius:9px;background:#fef08a;font-weight:900;font-size:11px;cursor:pointer;color:#2b1d28;white-space:nowrap;}
-  .cloud-btn.pri{background:#86efac;}
-  .cloud-btn.atk{background:#fca5a5;}
-  .cloud-btn:disabled{opacity:0.5;cursor:not-allowed;}
-  .cloud-input{width:100%;padding:6px 8px;border:2px solid #2b1d28;border-radius:9px;font-size:12px;font-weight:700;background:#fff;color:#2b1d28;box-sizing:border-box;}
-  .cloud-visit-stage{display:flex;justify-content:space-around;align-items:flex-end;background:linear-gradient(180deg,#e0f2fe 0%,#fef9c3 68%,#bbf7d0 68%,#86efac 100%);border:2.5px solid #2b1d28;border-radius:12px;padding:10px 6px 6px;margin-bottom:8px;}
-  .cloud-visit-col{text-align:center;font-size:10.5px;font-weight:900;color:#2b1d28;}
-  .cloud-visit-col canvas{width:92px;height:92px;image-rendering:pixelated;display:block;margin:0 auto;}
-</style>
-
-<div class="modal-overlay" id="cloudModal">
-  <div class="modal-box" style="max-width:390px;max-height:88vh;overflow-y:auto;">
-    <h3 style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;">
-      <span>☁️ 雲端好友・連線對打</span>
-      <button type="button" class="mini-icon-btn" id="btnCloseCloud" style="width:28px;height:28px;font-size:13px;">✕</button>
-    </h3>
-    <div id="cloudStatusBar" style="font-size:11px;font-weight:800;padding:5px 8px;border:2px solid #2b1d28;border-radius:9px;background:#fef3c7;margin-bottom:8px;color:#2b1d28;">⚪ 離線模式（未設定 Firebase）</div>
-
-    <div class="cloud-tabs">
-      <button type="button" class="cloud-tab active" data-ctab="friends">👥 好友探訪</button>
-      <button type="button" class="cloud-tab" data-ctab="pvp">⚔️ 線上對打</button>
-      <button type="button" class="cloud-tab" data-ctab="cfg">⚙️ 連線設定</button>
-    </div>
-
-    <!-- Tab 1: Friends & Visit -->
-    <div class="cloud-panel active" id="cpanel-friends">
-      <div class="cloud-card">
-        <div style="font-weight:900;margin-bottom:4px;">我嘅專屬好友碼</div>
-        <div class="cloud-row">
-          <div id="cloudMyCode" style="flex:1;font-family:monospace;font-size:16px;font-weight:900;letter-spacing:2px;background:#e0f2fe;border:2px solid #2b1d28;border-radius:8px;padding:4px 8px;text-align:center;">------</div>
-          <button type="button" class="cloud-btn" id="btnCloudCopyCode">複製</button>
-          <button type="button" class="cloud-btn pri" id="btnCloudSyncNow">同步</button>
-        </div>
-      </div>
-
-      <div class="cloud-card">
-        <div style="font-weight:900;margin-bottom:4px;">加好友（輸入 6 位好友碼）</div>
-        <div class="cloud-row">
-          <input class="cloud-input" id="cloudAddCode" maxlength="10" placeholder="例如：NK4829" style="text-transform:uppercase;">
-          <button type="button" class="cloud-btn pri" id="btnCloudAddFriend">➕ 加入</button>
-        </div>
-      </div>
-
-      <div id="cloudVisitBox" class="cloud-card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <b id="cloudVisitTitle">🏠 雙貓探訪中</b>
-          <button type="button" class="cloud-btn" id="btnCloudCloseVisit" style="padding:2px 7px;">收起</button>
-        </div>
-        <div class="cloud-visit-stage">
-          <div class="cloud-visit-col">
-            <canvas id="cloudCanvasMe" width="128" height="128"></canvas>
-            <div id="cloudNameMe">我</div>
-          </div>
-          <div class="cloud-visit-col">
-            <canvas id="cloudCanvasFriend" width="128" height="128"></canvas>
-            <div id="cloudNameFriend">朋友</div>
-          </div>
-        </div>
-        <div class="cloud-row" style="justify-content:space-between;">
-          <button type="button" class="cloud-btn" id="btnCloudPetFriend" style="flex:1;">👋 摸下佢隻貓</button>
-          <button type="button" class="cloud-btn pri" id="btnCloudGiftFriend" style="flex:1;">🐟 送小魚乾 (+🪙3)</button>
-        </div>
-      </div>
-
-      <div class="cloud-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <b>好友名冊</b>
-          <button type="button" class="cloud-btn" id="btnCloudRefreshFriends" style="padding:2px 7px;">🔄 更新</button>
-        </div>
-        <div id="cloudFriendList" style="font-size:11px;color:#475569;">暫時未有好友，叫朋友分享好友碼俾你啦！</div>
-      </div>
-
-      <div class="cloud-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <b>📬 訪客信箱（探訪通知／禮物）</b>
-          <button type="button" class="cloud-btn" id="btnCloudRefreshInbox" style="padding:2px 7px;">🔄</button>
-        </div>
-        <div id="cloudInboxList" style="font-size:11px;color:#475569;">暫無新訪客訊息。</div>
-      </div>
-    </div>
-
-    <!-- Tab 2: Online PvP -->
-    <div class="cloud-panel" id="cpanel-pvp">
-      <div class="cloud-card">
-        <div style="font-weight:900;margin-bottom:5px;">建立線上對戰房</div>
-        <div style="font-size:10.5px;color:#475569;margin-bottom:6px;">開房會自動上傳你最新 <b>NP2-</b> 戰力短碼；朋友輸入 4 位房號加入，兩邊畫面會同步打出<b>完全一樣</b>嘅戰況！</div>
-        <button type="button" class="cloud-btn pri" id="btnCloudCreateRoom" style="width:100%;padding:8px;">🏠 開對戰房</button>
-        <div id="cloudRoomWait" style="display:none;margin-top:8px;padding:7px;border:2px dashed #2b1d28;border-radius:9px;background:#f0fdf4;text-align:center;">
-          <div>房間已開！叫朋友輸入房號：</div>
-          <div id="cloudRoomCode" style="font-family:monospace;font-size:22px;font-weight:900;letter-spacing:4px;margin:4px 0;">----</div>
-          <div id="cloudRoomWaitText" style="font-size:10.5px;color:#166534;">⏳ 等待對手中⋯⋯</div>
-        </div>
-      </div>
-
-      <div class="cloud-card">
-        <div style="font-weight:900;margin-bottom:5px;">加入朋友對戰房</div>
-        <div class="cloud-row">
-          <input class="cloud-input" id="cloudJoinRoomCode" maxlength="6" placeholder="輸入 4 位房號" style="text-transform:uppercase;">
-          <button type="button" class="cloud-btn atk" id="btnCloudJoinRoom">⚔️ 加入開打</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 3: Firebase Setup -->
-    <div class="cloud-panel" id="cpanel-cfg">
-      <div class="cloud-card">
-        <div style="font-weight:900;margin-bottom:4px;">Firebase 免費雲端設定（開發者只須設定一次）</div>
-        <div style="font-size:10.5px;color:#475569;line-height:1.45;margin-bottom:6px;">
-          貼上你的 <code>firebaseConfig</code> JSON 即可即時測試連線；正式發佈時將佢貼入 HTML 內嘅 <code>DEFAULT_FIREBASE_CONFIG</code>，<b>所有玩家打開即自動零設定連線</b>！
-        </div>
-        <textarea id="cloudCfgInput" class="cloud-input" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-        <div class="cloud-row" style="margin-top:6px;">
-          <button type="button" class="cloud-btn pri" id="btnCloudSaveCfg" style="flex:1;">💾 儲存並連線</button>
-          <button type="button" class="cloud-btn" id="btnCloudClearCfg">清除</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>
