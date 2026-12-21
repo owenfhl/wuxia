@@ -1641,7 +1641,7 @@
 <style>
   .cloud-modal-box{max-width:390px;}
   .cloud-status{font-size:10.5px;font-weight:800;padding:4px 9px;border:2px solid var(--shell-border);border-radius:99px;background:#fef3c7;margin-bottom:8px;color:#2b1d28;display:flex;align-items:center;justify-content:space-between;gap:6px;}
-  .cloud-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;}
+  .cloud-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;}
   .cloud-tab{position:relative;padding:6px 2px;border:2px solid var(--shell-border);border-radius:10px;background:#fff;font-weight:900;font-size:10.5px;cursor:pointer;color:#2b1d28;transition:transform .08s;}
   .cloud-tab.active{background:#fde047;box-shadow:0 2px 0 var(--shell-border);transform:translateY(-1px);}
   .cloud-badge{display:none;position:absolute;top:-5px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;line-height:16px;text-align:center;border:1.5px solid var(--shell-border);}
@@ -1715,7 +1715,7 @@
       <button type="button" class="cloud-tab active" data-ctab="friends">👥 好友</button>
       <button type="button" class="cloud-tab" data-ctab="inbox">📬 信箱<span class="cloud-badge" id="cloudInboxBadge">0</span></button>
       <button type="button" class="cloud-tab" data-ctab="pvp">⚔️ 對戰</button>
-      <button type="button" class="cloud-tab" data-ctab="cfg">⚙️ 設定</button>
+      <button type="button" class="cloud-tab" data-ctab="cfg" style="display:none;">⚙️ 設定</button>
     </div>
 
     <!-- Tab 1: Friends Hub -->
@@ -1933,7 +1933,7 @@
     </div>
 
     <!-- Tab 4: Firebase Setup -->
-    <div class="cloud-panel" id="cpanel-cfg">
+    <div class="cloud-panel" id="cpanel-cfg" style="display:none !important;">
       <div class="cloud-card" style="margin-bottom:0;">
         <div style="font-weight:900;margin-bottom:4px;">Firebase 雲端設定</div>
         <div style="font-size:10.5px;color:#64748b;line-height:1.45;margin-bottom:6px;">
