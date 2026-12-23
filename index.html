@@ -24817,21 +24817,41 @@ function mjPlayNoiseTick(ctx, freq, q, dur, vol) {
   } catch (e) { /* ignore */ }
 }
 
-// 輕柔擬真麻雀牌「噠！」落枱音效（樹脂清脆撞擊＋木桌沉實回音，唔會太刺耳）
+// 輕柔擬真麻雀牌落枱音效；叮／天叮地叮同步震撼重拍＋雷鳴低音＋和弦鈴音
 function mjPlayTileClackSfx(isDing, isHot) {
   if (typeof soundOn !== 'undefined' && !soundOn) return;
   const ctx = mjGetAudioCtx();
   if (!ctx) return;
-  const v = isHot ? 0.14 : (isDing ? 0.115 : 0.085);
-  // 第一下：清脆牌面觸枱聲
-  mjPlayNoiseTick(ctx, isHot ? 2100 : 1850, 2.2, 0.038, v);
-  // 第二下：木桌溫潤低頻「篤」聲
-  mjPlayTone(ctx, isHot ? 195 : 165, 0.065, 'triangle', v * 0.85, 78);
-  // 叮／天叮地叮額外微弱金鈴餘韻
-  if (isDing || isHot) {
+  if (!isDing && !isHot) {
+    // 普通出牌：保持輕柔唔刺耳
+    mjPlayNoiseTick(ctx, 1850, 2.2, 0.038, 0.085);
+    mjPlayTone(ctx, 165, 0.065, 'triangle', 0.072, 78);
+    return;
+  }
+  if (isHot) {
+    // 天叮／地叮：震撼重拍（配合 mj-hot-shake 震動＋旋轉光環）
+    mjPlayNoiseTick(ctx, 2400, 1.5, 0.07, 0.24);
+    mjPlayNoiseTick(ctx, 1100, 1.8, 0.09, 0.18);
+    mjPlayTone(ctx, 138, 0.34, 'sine', 0.24, 36);       // 沉實低音爆擊
+    mjPlayTone(ctx, 210, 0.16, 'triangle', 0.18, 62);   // 厚重木桌拍響
+    // 電光上揚五聲金鈴掃弦
+    [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, idx) => {
+      setTimeout(() => {
+        mjPlayTone(ctx, f, idx === 4 ? 0.42 : 0.18, idx < 2 ? 'triangle' : 'sine', idx === 4 ? 0.085 : 0.06);
+      }, idx * 42);
+    });
     setTimeout(() => {
-      mjPlayTone(ctx, isHot ? 1174.66 : 987.77, isHot ? 0.18 : 0.12, 'sine', isHot ? 0.055 : 0.038);
-    }, 35);
+      mjPlayTone(ctx, 1760, 0.38, 'sine', 0.048);
+    }, 240);
+  } else {
+    // 普通叮：清脆重拍＋低音下沉＋雙音金鈴
+    mjPlayNoiseTick(ctx, 2150, 1.9, 0.055, 0.17);
+    mjPlayTone(ctx, 118, 0.22, 'sine', 0.16, 44);       // 結實低音衝擊
+    mjPlayTone(ctx, 185, 0.11, 'triangle', 0.13, 72);
+    setTimeout(() => {
+      mjPlayTone(ctx, 987.77, 0.2, 'sine', 0.065);
+      mjPlayTone(ctx, 1479.98, 0.24, 'sine', 0.045);
+    }, 32);
   }
 }
 
@@ -24872,10 +24892,10 @@ function mjPickNextMotif(isDing) {
   const out = [];
   let cursor = 0;
   for (let s = 0; s < 8; s++) {
-    const isStrong = (s === 0 || s === 4);
+    const isStrong = (s === 0 || s === 4 || s === 2 || s === 6);
     const r = Math.random();
-    if (!isStrong && r < (isDing ? 0.24 : 0.36)) {
-      out.push(null); // 適當留白呼吸，久聽唔會攰
+    if (!isStrong && r < (isDing ? 0.09 : 0.14)) {
+      out.push(null); // 密實為主，只留少量自然呼吸
     } else {
       const jump = (Math.random() < 0.72) ? (Math.random() < 0.5 ? -1 : 1) : (Math.random() < 0.5 ? -2 : 2);
       cursor = Math.max(-4, Math.min(4, cursor + jump));
@@ -24940,36 +24960,50 @@ function mjBgmTick() {
       }
     }
 
-    // 2. 古箏分解和弦層（4 種織體輪流切換）
-    if (mjComp.arpStyle === 0 && stepInBar % 2 === 1) {
-      mjPlayTone(ctx, mjNoteHz(chord[(stepInBar >> 1) % 3] + 12), 0.24, 'sine', 0.016);
-    } else if (mjComp.arpStyle === 1 && (stepInBar === 2 || stepInBar === 5 || stepInBar === 6)) {
-      mjPlayTone(ctx, mjNoteHz(chord[stepInBar % 4] + 12), 0.22, 'triangle', 0.016);
-    } else if (mjComp.arpStyle === 2 && stepInBar === 0) {
-      mjPlayTone(ctx, mjNoteHz(chord[1] + 12), 0.65, 'sine', 0.015);
-      mjPlayTone(ctx, mjNoteHz(chord[3] + 12), 0.65, 'sine', 0.013);
-    } else if (mjComp.arpStyle === 3 && (stepInBar === 3 || stepInBar === 7)) {
-      mjPlayTone(ctx, mjNoteHz(chord[2] + 12), 0.2, 'triangle', 0.015);
+    // 2. 溫暖持續和弦鋪底 Pad（令整體聽感飽滿唔空洞）
+    if (stepInBar === 0 || stepInBar === 4) {
+      mjPlayTone(ctx, mjNoteHz(chord[1]), 0.92, 'sine', 0.016);
+      mjPlayTone(ctx, mjNoteHz(chord[2]), 0.92, 'sine', 0.015);
+      mjPlayTone(ctx, mjNoteHz(chord[3]), 0.92, 'sine', 0.012);
     }
 
-    // 3. 溫潤木貝斯（3 種律動輪換）
+    // 3. 綿密古箏流水分解伴奏（4 種專業雀莊織體輪流切換）
+    if (mjComp.arpStyle === 0) {
+      const nA = chord[(stepInBar % 4)] + (stepInBar >= 4 ? 12 : 0);
+      mjPlayTone(ctx, mjNoteHz(nA), 0.24, 'triangle', 0.019);
+    } else if (mjComp.arpStyle === 1) {
+      const idxPat = [0, 1, 2, 3, 2, 1, 3, 2][stepInBar];
+      mjPlayTone(ctx, mjNoteHz(chord[idxPat] + 12), 0.22, 'sine', 0.019);
+    } else if (mjComp.arpStyle === 2) {
+      if (stepInBar % 2 === 0) mjPlayTone(ctx, mjNoteHz(chord[(stepInBar >> 1) % 4] + 12), 0.3, 'triangle', 0.02);
+      else mjPlayTone(ctx, mjNoteHz(chord[3] + 12), 0.18, 'sine', 0.015);
+    } else {
+      const idxPat = [0, 2, 1, 3, 0, 3, 2, 1][stepInBar];
+      mjPlayTone(ctx, mjNoteHz(chord[idxPat] + 12), 0.2, 'triangle', 0.018);
+    }
+
+    // 4. 豐富木貝斯律動（3 種專業律動輪換）
     if (mjComp.bassStyle === 0) {
-      if (stepInBar === 0) mjPlayTone(ctx, mjNoteHz(chord[0]), 0.36, 'triangle', 0.034);
-      else if (stepInBar === 4) mjPlayTone(ctx, mjNoteHz(chord[1]), 0.32, 'triangle', 0.03);
+      if (stepInBar === 0 || stepInBar === 4) mjPlayTone(ctx, mjNoteHz(stepInBar === 0 ? chord[0] : chord[1]), 0.34, 'triangle', 0.038);
+      else if (stepInBar === 2 || stepInBar === 6) mjPlayTone(ctx, mjNoteHz(chord[0] + 12), 0.18, 'triangle', 0.022);
     } else if (mjComp.bassStyle === 1) {
-      if (stepInBar === 0 || stepInBar === 3 || stepInBar === 6) {
-        mjPlayTone(ctx, mjNoteHz(stepInBar === 3 ? chord[1] : chord[0]), 0.26, 'triangle', 0.032);
+      if (stepInBar === 0 || stepInBar === 3 || stepInBar === 4 || stepInBar === 6) {
+        const bn = (stepInBar === 3 || stepInBar === 6) ? chord[1] : chord[0];
+        mjPlayTone(ctx, mjNoteHz(bn), 0.26, 'triangle', 0.036);
       }
     } else {
-      if (stepInBar === 0) mjPlayTone(ctx, mjNoteHz(chord[0]), 0.42, 'triangle', 0.035);
-      else if (stepInBar === 5) mjPlayTone(ctx, mjNoteHz(chord[1]), 0.24, 'triangle', 0.028);
+      if (stepInBar === 0 || stepInBar === 2 || stepInBar === 5) mjPlayTone(ctx, mjNoteHz(stepInBar === 5 ? chord[1] : chord[0]), 0.28, 'triangle', 0.036);
+      else if (stepInBar === 7) mjPlayTone(ctx, mjNoteHz(chord[1] + 5), 0.2, 'triangle', 0.024);
     }
 
-    // 4. 輕柔竹拍點（隨樂句變化）
-    if (mjComp.totalBars % 2 === 0 && (stepInBar === 2 || stepInBar === 6)) {
-      mjPlayNoiseTick(ctx, 2500 + (mjComp.progIdx * 90), 3.2, 0.024, 0.012);
-    } else if (mjComp.totalBars % 2 === 1 && stepInBar === 4) {
-      mjPlayNoiseTick(ctx, 2900, 3.0, 0.022, 0.011);
+    // 5. 專業雀莊輕爵士竹節奏組（柔和底鼓＋木魚反拍＋細碎沙槌）
+    if (stepInBar === 0 || stepInBar === 4) {
+      mjPlayTone(ctx, 92, 0.1, 'sine', 0.034, 48);
+    }
+    if (stepInBar === 2 || stepInBar === 6) {
+      mjPlayNoiseTick(ctx, 2500 + (mjComp.progIdx * 80), 3.0, 0.026, 0.017);
+    } else if (stepInBar % 2 === 1) {
+      mjPlayNoiseTick(ctx, 4200, 2.2, 0.018, 0.009);
     }
   } else {
     // 叮／天叮地叮 緊張變奏（4 組小調進行 × 急促動機 × 動態心跳鼓）
@@ -24984,15 +25018,22 @@ function mjBgmTick() {
       const note = MJ_DING_SCALE[idx] + (isHot ? 12 : 0);
       mjPlayTone(ctx, mjNoteHz(note), isHot ? 0.13 : 0.16, isHot ? 'square' : 'triangle', isHot ? 0.022 : 0.042);
     }
+    // 緊張鋪底弦樂和弦＋急促分解琶音
+    if (stepInBar === 0 || stepInBar === 4) {
+      mjPlayTone(ctx, mjNoteHz(chord[1]), 0.62, 'sine', isHot ? 0.02 : 0.017);
+      mjPlayTone(ctx, mjNoteHz(chord[2]), 0.62, 'sine', isHot ? 0.018 : 0.015);
+    }
+    mjPlayTone(ctx, mjNoteHz(chord[stepInBar % 4] + 12), 0.13, 'triangle', isHot ? 0.018 : 0.015);
     // 緊張脈動低音
     if (stepInBar === 0 || stepInBar === 2 || stepInBar === 4 || stepInBar === 6 || (isHot && stepInBar === 7)) {
       const bn = (stepInBar === 4 || stepInBar === 6) ? chord[1] : chord[0];
-      mjPlayTone(ctx, mjNoteHz(bn), 0.14, 'triangle', isHot ? 0.05 : 0.044, mjNoteHz(bn - 2));
+      mjPlayTone(ctx, mjNoteHz(bn), 0.14, 'triangle', isHot ? 0.054 : 0.046, mjNoteHz(bn - 2));
     }
-    // 急促木魚＋低頻心跳鼓
-    if (stepInBar % 2 === 1) mjPlayNoiseTick(ctx, isHot ? 3300 : 2500, 3.4, 0.024, isHot ? 0.024 : 0.017);
-    if (stepInBar === 0 || (isHot && stepInBar === 3)) {
-      mjPlayTone(ctx, isHot ? 108 : 96, 0.11, 'sine', isHot ? 0.062 : 0.046, 46);
+    // 急促木魚＋細碎沙槌＋低頻心跳鼓
+    if (stepInBar % 2 === 1) mjPlayNoiseTick(ctx, isHot ? 3300 : 2500, 3.4, 0.024, isHot ? 0.026 : 0.019);
+    else mjPlayNoiseTick(ctx, 4800, 2.5, 0.014, isHot ? 0.013 : 0.009);
+    if (stepInBar === 0 || stepInBar === 4 || (isHot && stepInBar === 3)) {
+      mjPlayTone(ctx, isHot ? 112 : 98, 0.12, 'sine', isHot ? 0.068 : 0.05, 44);
     }
   }
   mjBgmStep++;
