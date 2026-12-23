@@ -2498,38 +2498,15 @@
     100%{transform:translate(65%,-50%) rotate(-90deg) scale(.88);opacity:0;}
   }
 
-  /* ===== MJ V8：17隻單行真麻雀 3:4 比例 + 零延遲觸控 ===== */
-  #mjGame button, #mjGame [data-mj] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .mj-act:active, .mj-mini-btn:active, .mj-opt-btn:active { transform: scale(.94) !important; filter: brightness(.92); }
-  .mj-me-wrap { width: 100% !important; max-width: min(100%, 56em) !important; padding: 0 4px !important; box-sizing: border-box !important; }
-  .mj-me-hand {
-    width: 100% !important;
-    max-width: 100% !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    justify-content: center !important;
-    align-items: flex-end !important;
-    gap: 2px !important;
-    padding: .55em 2px .22em !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    box-sizing: border-box !important;
-  }
-  .mj-hand-tile {
-    flex: 0 0 calc((100% - 44px) / 17.35) !important;
-    width: calc((100% - 44px) / 17.35) !important;
-    max-width: 44px !important;
-    min-width: 0 !important;
-    height: auto !important;
-    aspect-ratio: 3 / 4 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-  }
-  .mj-hand-tile.drawn { margin-left: 5px !important; }
-  .mj-hand-tile .mj-tile { width: 100% !important; height: 100% !important; --h: 100% !important; display: block !important; }
-  .mj-hand-tile .mj-tile img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
-  #mjGame.portrait .mj-hand-tile { height: auto !important; }
+  /* ===== MJ V8：中央醒目換牌畫面＋第二次換牌確認卡 ===== */
+  .mj-swap-overlay{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:10;display:none;flex-direction:column;align-items:center;gap:.45em;min-width:min(88%,24em);max-width:92%;padding:.85em 1.05em;border-radius:.95em;background:linear-gradient(180deg,rgba(7,36,54,.96),rgba(10,25,38,.96));border:2px solid #38bdf8;box-shadow:0 .45em 1.6em rgba(0,0,0,.68),0 0 1.2em rgba(56,189,248,.28);text-align:center;}
+  .mj-swap-overlay.show{display:flex;}
+  .mj-swap-overlay.ask{border-color:#fde047;box-shadow:0 .45em 1.6em rgba(0,0,0,.68),0 0 1.2em rgba(253,224,71,.28);}
+  .mj-swap-overlay .sw-title{font-size:1.05em;font-weight:900;color:#fde047;letter-spacing:.04em;}
+  .mj-swap-overlay .sw-sub{font-size:.76em;color:#e0f2fe;line-height:1.45;}
+  .mj-swap-overlay .sw-dice{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0f172a;font-weight:900;padding:.15em .55em;border-radius:.38em;font-size:.95em;box-shadow:inset 0 -2px 0 #cbd5e1;margin-right:.25em;}
+  .mj-swap-overlay .sw-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin-top:.15em;}
+  .mj-swap-overlay .mj-act{min-height:2.45em;font-size:.84em;padding:.35em 1.05em;}
 
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
@@ -2824,6 +2801,7 @@
     </div>
     <div class="mj-table" id="mjTable">
       <div class="mj-paw-fx" id="mjPawFx"></div>
+      <div class="mj-swap-overlay" id="mjSwapOverlay"></div>
       <div class="mj-seat mj-seat-top" id="mjSeatTop"></div>
       <div class="mj-seat mj-seat-left" id="mjSeatLeft"></div>
       <div class="mj-seat mj-seat-right" id="mjSeatRight"></div>
@@ -22398,12 +22376,6 @@ function mjAutoDiscardTx(room, game) {
 // ---- 玩家動作（全部經 transaction 驗證後寫入）----
 function mjActDiscard(tileId, withDing) {
   const my = mjMySeat;
-  const prevSel = mjSelectedTile, prevKey = mjSelectedKey, prevDing = mjDingMode;
-  mjSelectedTile = null; mjSelectedKey = ''; mjDingMode = false;
-  mjHaptic(18);
-  sfx('tile');
-  if (mjRoom && mjRoom.game) mjRenderMe(mjRoom, mjRoom.game);
-  mjPlayPawDiscard(my, tileId);
   mjTx((room, game) => {
     if (!game || game.phase !== 'discard' || game.turn !== my) return false;
     const hand = game.hands[my] || [];
@@ -22430,11 +22402,8 @@ function mjActDiscard(tileId, withDing) {
     mjAfterDiscard(room, game, my, tileId);
     return true;
   }).then(ok => {
-    if (!ok) {
-      mjSelectedTile = prevSel; mjSelectedKey = prevKey; mjDingMode = prevDing;
-      if (mjRoom && mjRoom.game) mjRenderMe(mjRoom, mjRoom.game);
-      mjToast(withDing ? '打出呢張後未夠聽，請揀其他牌' : '未能出牌，請再試');
-    }
+    if (ok) { mjSelectedTile = null; mjDingMode = false; }
+    else mjToast(withDing ? '打出呢張後未夠聽，請揀其他牌' : '未能出牌，請再試');
   });
 }
 
@@ -23118,10 +23087,13 @@ function mjStartTicker() {
     const now = Date.now();
     if (mjIsHost(mjRoom)) {
       mjHostTick();
-      // 定期更新房主心跳（改用輕量 update，絕不阻擋玩家 runTransaction 出牌/碰槓！）
-      if (now - mjHostBeatLast > 6000 && !mjBusy && !mjLocalMode && cloudDb && cloudUser && mjRoom.code) {
+      // 定期更新房主心跳（每 4 秒）
+      if (now - mjHostBeatLast > 4000 && !mjBusy) {
         mjHostBeatLast = now;
-        try { mjRoomRef(mjRoom.code).update({ hostBeat: now }).catch(() => {}); } catch (_) {}
+        mjDocTx(mjRoom.code, doc => {
+          if (!doc || doc.status === 'lobby') return;
+          return { hostSeat: mjMySeat, hostBeat: now };
+        });
       }
     } else {
       // 房主超過 MJ_HOST_STALE_MS 冇回應時，由順位最低嘅在線真人玩家接管
@@ -23219,6 +23191,16 @@ function mjHostTick() {
     }
     return parts.join('');
   }
+  if (game.phase === 'swap2ask') {
+    if (my === game.dealer) {
+      parts.push('<span class="mj-swap-banner">莊家決定：要唔要再換第二次牌？</span>');
+      parts.push('<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次牌</button>');
+      parts.push('<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>');
+    } else {
+      parts.push('<span class="mj-wait">等待莊家決定是否換第二次牌…</span>');
+    }
+    return parts.join('');
+  }
   if (game.phase === 'tianding') {
     const active = mjActiveSeats(room);
     const botPend = active.filter(s => mjIsBot(mjSeatInfo(room, s)) && game.tianDingEligible && game.tianDingEligible[s] && !(game.tianDingDone && game.tianDingDone[s]));
@@ -23263,7 +23245,7 @@ function mjHostTick() {
 
   if (game.phase === 'discard') {
     // 電腦玩家自動出牌／自摸
-    if ((mjIsBot(mjSeatInfo(room, game.turn)) || mjIsDingSeat(game, game.turn)) && now - mjBotLastAct > 450) {
+    if ((mjIsBot(mjSeatInfo(room, game.turn)) || mjIsDingSeat(game, game.turn)) && now - mjBotLastAct > 700) {
       mjBotLastAct = now;
       mjBusy = true;
       mjTx((r, g) => {
@@ -23308,7 +23290,7 @@ function mjHostTick() {
     const c = isRob ? game.robKong : game.claim;
     if (c) {
       const botPend = mjClaimPending(room, game).filter(s => mjIsBot(mjSeatInfo(room, s)) || mjIsDingSeat(game, s));
-      if (botPend.length > 0 && now - mjBotLastAct > 420) {
+      if (botPend.length > 0 && now - mjBotLastAct > 600) {
         mjBotLastAct = now;
         mjBusy = true;
         mjTx((r, g) => {
@@ -23549,7 +23531,7 @@ function mjEmitFx(room, game) {
       lastSeat = game.claim.seat;
       lastTile = game.claim.tile;
     }
-    if (lastSeat >= 0 && lastTile && lastSeat !== mjMySeat) mjPlayPawDiscard(lastSeat, lastTile);
+    if (lastSeat >= 0 && lastTile) mjPlayPawDiscard(lastSeat, lastTile);
   }
   if (game.phase === 'discard' && game.turn === mjMySeat && mjFxState.turn !== game.turn) sfx('click');
   if (mjFxState.hand >= 0 && myHand > mjFxState.hand && game.phase === 'discard' && game.turn === mjMySeat) sfx('click');
@@ -23802,6 +23784,46 @@ function mjRenderMe(room, game) {
       const kk = btn.dataset.id + (btn.dataset.drawn === '1' ? '#d' : '#h');
       const on = !!selKey && kk === selKey;
       if (btn.classList.contains('sel') !== on) btn.classList.toggle('sel', on);
+    }
+  }
+  const swEl = mjEl('mjSwapOverlay');
+  if (swEl) {
+    const showSw = !!(game && room.status !== 'lobby' && (game.phase === 'swap' || game.phase === 'swap2ask'));
+    swEl.classList.toggle('show', showSw);
+    swEl.classList.toggle('ask', !!(showSw && game.phase === 'swap2ask'));
+    if (showSw && game.phase === 'swap' && game.swap) {
+      const sw = game.swap;
+      const doneCount = mjActiveSeats(room).filter(s => sw.picked && Array.isArray(sw.picked[s]) && sw.picked[s].length === sw.count).length;
+      const myDone = sw.picked && Array.isArray(sw.picked[my]) && sw.picked[my].length === sw.count;
+      const rollTxt = sw.roll <= 2 ? ('骰出 ' + sw.roll + '（隨機 3–6）') : ('骰出 ' + sw.roll);
+      let swHtml = '<div class="sw-title"><span class="sw-dice">🎲 ' + sw.roll + '</span>第 ' + (game.swapRound || 1) + ' 次換牌（換 ' + sw.count + ' 張）</div>';
+      swHtml += '<div class="sw-sub">' + rollTxt + '・絕不抽自己牌・已完成 ' + doneCount + '/4 家</div>';
+      if (myDone) {
+        swHtml += '<div class="sw-sub" style="color:#86efac;font-weight:900;">✅ 你已確認換牌，等待其他玩家…</div>';
+      } else {
+        const ready = mjSwapPicked.length === sw.count;
+        swHtml += '<div class="sw-sub">請喺下方手牌揀選 <b style="color:#fde047;">' + sw.count + '</b> 張牌（已揀 ' + mjSwapPicked.length + '/' + sw.count + '）</div>';
+        swHtml += '<div class="sw-btns">' +
+          '<button type="button" class="mj-act swap-rand" data-mj="swapRand">🎲 隨機選牌</button>' +
+          '<button type="button" class="mj-act swap-ok" data-mj="swapOk"' + (ready ? '' : ' disabled') + '>確認換牌（' + mjSwapPicked.length + '/' + sw.count + '）</button>' +
+        '</div>';
+      }
+      mjSetHTML(swEl, swHtml);
+    } else if (showSw && game.phase === 'swap2ask') {
+      const isDlr = (my === game.dealer);
+      let swHtml = '<div class="sw-title">🔄 要唔要再換第二次牌？</div>';
+      swHtml += '<div class="sw-sub">第一次換牌已完成（分配 ' + escapeHtml((game.swap && game.swap.pattern) || '平均') + '）。</div>';
+      if (isDlr) {
+        swHtml += '<div class="sw-btns">' +
+          '<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次牌</button>' +
+          '<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開始打牌！</button>' +
+        '</div>';
+      } else {
+        swHtml += '<div class="sw-sub" style="color:#fde68a;">等待莊家（' + escapeHtml(mjShort(mjSeatName(room, game.dealer), 6)) + '）決定…</div>';
+      }
+      mjSetHTML(swEl, swHtml);
+    } else {
+      mjSetHTML(swEl, '');
     }
   }
   const peekEl = mjEl('mjPeekPanel');
@@ -24164,13 +24186,6 @@ function mjBindEvents() {
     const t = ev.target && ev.target.closest ? ev.target.closest('[data-mj]') : null;
     if (!t) return;
     const act = t.dataset.mj;
-    if (act !== 'tile') {
-      mjHaptic(10);
-      if (t.tagName === 'BUTTON' && !t.disabled && act !== 'copy' && act !== 'share' && act !== 'copyLog' && act !== 'togglePeek' && act !== 'ding' && act !== 'swapRand') {
-        t.style.opacity = '0.68';
-        setTimeout(() => { if (t) t.style.opacity = ''; }, 240);
-      }
-    }
     if (act === 'tile') { mjClickTile(t.dataset.id, t.dataset.id + (t.dataset.drawn === '1' ? '#d' : '#h'), t.dataset.idx); return; }
     if (act === 'swapOk') { mjActSwapConfirm(); return; }
     if (act === 'swapRand') {
