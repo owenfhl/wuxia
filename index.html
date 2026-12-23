@@ -21739,27 +21739,28 @@ function mjTileText(id) {
   return t.label;
 }
 
-// 8 隻 16-bit 像素風格花牌 SVG（紅組：梅蘭菊竹｜藍組：春夏秋冬，造型與配色鮮明易分）
+// 8 隻高對比清晰花牌 SVG（36×50 麻將比例｜紅組：梅蘭菊竹 1-4｜藍組：春夏秋冬 1-4）
 function mjFlowerSvg(id) {
-  const map = {
-    // 梅：粉紅五瓣梅＋深棕枝
-    fR1: '<rect x="1" y="1" width="14" height="14" fill="#fff1f2"/><rect x="7" y="11" width="2" height="4" fill="#78350f"/><rect x="6" y="3" width="4" height="3" fill="#ec4899"/><rect x="3" y="6" width="3" height="3" fill="#ec4899"/><rect x="10" y="6" width="3" height="3" fill="#ec4899"/><rect x="4" y="9" width="3" height="3" fill="#f472b6"/><rect x="9" y="9" width="3" height="3" fill="#f472b6"/><rect x="6" y="6" width="4" height="4" fill="#fde047"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#9d174d">梅</text>',
-    // 蘭：紫藍蘭花穗＋翡翠長葉
-    fR2: '<rect x="1" y="1" width="14" height="14" fill="#f5f3ff"/><rect x="3" y="10" width="2" height="4" fill="#16a34a"/><rect x="11" y="9" width="2" height="5" fill="#15803d"/><rect x="6" y="2" width="4" height="3" fill="#7c3aed"/><rect x="5" y="5" width="6" height="3" fill="#8b5cf6"/><rect x="7" y="8" width="2" height="5" fill="#22c55e"/><rect x="7" y="3" width="2" height="2" fill="#f5d0fe"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#5b21b6">蘭</text>',
-    // 菊：金黃放射多瓣菊＋橘芯
-    fR3: '<rect x="1" y="1" width="14" height="14" fill="#fefce8"/><rect x="7" y="2" width="2" height="9" fill="#facc15"/><rect x="3" y="5" width="10" height="2" fill="#facc15"/><rect x="4" y="3" width="2" height="2" fill="#eab308"/><rect x="10" y="3" width="2" height="2" fill="#eab308"/><rect x="4" y="7" width="2" height="2" fill="#eab308"/><rect x="10" y="7" width="2" height="2" fill="#eab308"/><rect x="6" y="4" width="4" height="4" fill="#ea580c"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#9a3412">菊</text>',
-    // 竹：雙節翠竹＋左右竹葉
-    fR4: '<rect x="1" y="1" width="14" height="14" fill="#f0fdf4"/><rect x="7" y="2" width="2" height="10" fill="#15803d"/><rect x="6" y="5" width="4" height="1" fill="#14532d"/><rect x="6" y="9" width="4" height="1" fill="#14532d"/><rect x="3" y="3" width="4" height="2" fill="#22c55e"/><rect x="9" y="6" width="4" height="2" fill="#4ade80"/><rect x="3" y="7" width="3" height="2" fill="#16a34a"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#14532d">竹</text>',
-    // 春：嫩綠春芽＋櫻花點
-    fB1: '<rect x="1" y="1" width="14" height="14" fill="#ecfdf5"/><rect x="7" y="7" width="2" height="5" fill="#15803d"/><rect x="4" y="5" width="3" height="3" fill="#4ade80"/><rect x="9" y="5" width="3" height="3" fill="#22c55e"/><rect x="6" y="2" width="4" height="3" fill="#f472b6"/><rect x="3" y="2" width="2" height="2" fill="#fbcfe8"/><rect x="11" y="3" width="2" height="2" fill="#fbcfe8"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#065f46">春</text>',
-    // 夏：橙紅烈日＋藍浪荷葉
-    fB2: '<rect x="1" y="1" width="14" height="14" fill="#fff7ed"/><rect x="5" y="2" width="6" height="6" fill="#f97316"/><rect x="6" y="3" width="4" height="4" fill="#fde047"/><rect x="3" y="4" width="2" height="2" fill="#ef4444"/><rect x="11" y="4" width="2" height="2" fill="#ef4444"/><rect x="2" y="9" width="12" height="2" fill="#0284c7"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#9a3412">夏</text>',
-    // 秋：橘紅楓葉＋棕柄
-    fB3: '<rect x="1" y="1" width="14" height="14" fill="#fef2f2"/><rect x="7" y="2" width="2" height="3" fill="#dc2626"/><rect x="4" y="4" width="8" height="3" fill="#ea580c"/><rect x="3" y="6" width="10" height="2" fill="#f97316"/><rect x="6" y="8" width="4" height="2" fill="#dc2626"/><rect x="7" y="10" width="2" height="2" fill="#78350f"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#991b1b">秋</text>',
-    // 冬：冰藍雪花結晶
-    fB4: '<rect x="1" y="1" width="14" height="14" fill="#eff6ff"/><rect x="7" y="2" width="2" height="9" fill="#0ea5e9"/><rect x="3" y="5" width="10" height="2" fill="#0ea5e9"/><rect x="4" y="3" width="2" height="2" fill="#38bdf8"/><rect x="10" y="3" width="2" height="2" fill="#38bdf8"/><rect x="4" y="7" width="2" height="2" fill="#38bdf8"/><rect x="10" y="7" width="2" height="2" fill="#38bdf8"/><rect x="6" y="5" width="4" height="2" fill="#e0f2fe"/><text x="8" y="14.5" text-anchor="middle" font-size="4.2" font-weight="900" fill="#1e40af">冬</text>'
+  const cfg = {
+    fR1: { num: '1', ch: '梅', grp: '紅', bg: '#fff1f2', bar: '#be123c', fg: '#9f1239', icon: '<circle cx="18" cy="21" r="3.4" fill="#fde047"/><circle cx="18" cy="14" r="3.6" fill="#e11d48"/><circle cx="12" cy="18.5" r="3.6" fill="#f43f5e"/><circle cx="24" cy="18.5" r="3.6" fill="#f43f5e"/><circle cx="14.2" cy="25.5" r="3.6" fill="#fb7185"/><circle cx="21.8" cy="25.5" r="3.6" fill="#fb7185"/>' },
+    fR2: { num: '2', ch: '蘭', grp: '紅', bg: '#f5f3ff', bar: '#6d28d9', fg: '#5b21b6', icon: '<path d="M18 11 L23 18 L18 27 L13 18 Z" fill="#8b5cf6"/><path d="M11 19 Q15 20 17 27 Q12 26 11 19 Z" fill="#16a34a"/><path d="M25 19 Q21 20 19 27 Q24 26 25 19 Z" fill="#15803d"/><circle cx="18" cy="18" r="2.8" fill="#f5d0fe"/>' },
+    fR3: { num: '3', ch: '菊', grp: '紅', bg: '#fefce8', bar: '#b45309', fg: '#92400e', icon: '<circle cx="18" cy="20" r="8.2" fill="#facc15"/><circle cx="18" cy="20" r="5.2" fill="#f59e0b"/><circle cx="18" cy="20" r="3.1" fill="#dc2626"/>' },
+    fR4: { num: '4', ch: '竹', grp: '紅', bg: '#f0fdf4', bar: '#15803d', fg: '#14532d', icon: '<rect x="16" y="11" width="4" height="17" rx="1" fill="#16a34a"/><rect x="14" y="16" width="8" height="2" fill="#14532d"/><rect x="14" y="22" width="8" height="2" fill="#14532d"/><ellipse cx="11" cy="14" rx="4.5" ry="2.2" transform="rotate(-24 11 14)" fill="#22c55e"/><ellipse cx="25" cy="19" rx="4.5" ry="2.2" transform="rotate(24 25 19)" fill="#4ade80"/>' },
+    fB1: { num: '1', ch: '春', grp: '藍', bg: '#ecfdf5', bar: '#047857', fg: '#065f46', icon: '<rect x="16.5" y="18" width="3" height="10" fill="#15803d"/><ellipse cx="12.5" cy="20" rx="4.8" ry="2.8" transform="rotate(-25 12.5 20)" fill="#22c55e"/><ellipse cx="23.5" cy="20" rx="4.8" ry="2.8" transform="rotate(25 23.5 20)" fill="#4ade80"/><circle cx="18" cy="14" r="4.2" fill="#f472b6"/><circle cx="18" cy="14" r="1.8" fill="#fef08a"/>' },
+    fB2: { num: '2', ch: '夏', grp: '藍', bg: '#fff7ed', bar: '#c2410c', fg: '#9a3412', icon: '<circle cx="18" cy="19" r="6.5" fill="#f97316"/><circle cx="18" cy="19" r="4" fill="#fde047"/><rect x="8" y="26" width="20" height="3" rx="1.5" fill="#0284c7"/>' },
+    fB3: { num: '3', ch: '秋', grp: '藍', bg: '#fef2f2', bar: '#dc2626', fg: '#991b1b', icon: '<polygon points="18,10 21,16 28,16 23,20.5 25,27 18,23 11,27 13,20.5 8,16 15,16" fill="#ea580c"/><rect x="17" y="22" width="2" height="6" fill="#78350f"/>' },
+    fB4: { num: '4', ch: '冬', grp: '藍', bg: '#eff6ff', bar: '#1d4ed8', fg: '#1e3a8a', icon: '<line x1="18" y1="10" x2="18" y2="28" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/><line x1="9" y1="19" x2="27" y2="19" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/><line x1="11.5" y1="12.5" x2="24.5" y2="25.5" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/><line x1="24.5" y1="12.5" x2="11.5" y2="25.5" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="#e0f2fe"/>' }
   };
-  return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges">' + (map[id] || '') + '</svg>';
+  const c = cfg[id];
+  if (!c) return '';
+  return '<svg viewBox="0 0 36 50" preserveAspectRatio="xMidYMid meet">' +
+    '<rect x="1" y="1" width="34" height="48" rx="4" fill="' + c.bg + '" stroke="' + c.bar + '" stroke-width="2"/>' +
+    '<rect x="2" y="2" width="32" height="9" rx="2.5" fill="' + c.bar + '"/>' +
+    '<text x="7" y="9.2" font-size="7.5" font-weight="900" fill="#fff" font-family="sans-serif">' + c.num + '</text>' +
+    '<text x="29" y="9.2" text-anchor="end" font-size="6.8" font-weight="900" fill="#fef08a" font-family="sans-serif">' + c.grp + '</text>' +
+    c.icon +
+    '<text x="18" y="45.5" text-anchor="middle" font-size="16.5" font-weight="900" fill="' + c.fg + '" font-family="sans-serif">' + c.ch + '</text>' +
+    '</svg>';
 }
 
 function mjTileHTML(id, extra = '') {
@@ -22165,47 +22166,128 @@ function mjIsTenpaiAfterDiscard(room, game, seat, tileId) {
   return mjIsTenpaiWith(room, sim, seat);
 }
 
-// ---- 花胡判定（八仙過海 80番／七搶一 30番／一搶七 30番）----
+// ---- 花胡統一即時完局結算：八仙過海 / 七搶一 / 一搶七（全部可拉踢，並檢查補花後手牌能否同時食胡疊加）----
+function mjFinishFlowerHu(room, game, opt) {
+  const winner = opt.winner;
+  const target = (typeof opt.target === 'number') ? opt.target : -1;
+  const kind = opt.type; // 'eightFlowers' | 'sevenRobOne' | 'oneRobSeven'
+  const flowerFan = Number(opt.flowerFan) || 0;
+  const flowerLabel = opt.label || kind;
+  const active = mjActiveSeats(room);
+  const hand = (game.hands && game.hands[winner]) ? game.hands[winner].slice() : [];
+  const winTile = (game.turn === winner && game.drawn) ? game.drawn : (hand.length ? hand[hand.length - 1] : null);
+
+  // 檢查補花後手牌本身可唔可以同時食胡
+  let alsoHandWin = false;
+  let handFan = 0;
+  let detail = [{ id: kind, name: flowerLabel, fan: flowerFan, cat: '大牌' }];
+  if (winTile && mjCanWinWith(room, game, winner, winTile, true)) {
+    alsoHandWin = true;
+    const hf = mjCalcFan(room, game, winner, winTile, true, ['selfDraw']);
+    let extraHand = 5; // 底番 +5
+    const dStreak = Math.max(0, Number(room.dealerStreak) || 0);
+    const dBonus = mjDealerBonusFan(room);
+    const hDetail = (hf.detail || []).slice();
+    hDetail.push({ id: 'baseFan', name: '底番', fan: 5, cat: '基本' });
+    if (winner === game.dealer) {
+      extraHand += dBonus;
+      hDetail.push({ id: 'dealerBonus', name: dStreak > 0 ? ('連莊 ' + dStreak + ' 次') : '莊家', fan: dBonus, cat: '基本' });
+    }
+    handFan = Math.max(0, (Number(hf.total) || 0) + extraHand);
+    detail = detail.concat(hDetail);
+  }
+  const totalFan = flowerFan + handFan;
+
+  // 全部花胡（八仙過海／七搶一／一搶七）一律入拉／踢半帳簿
+  const laiEvents = Array.isArray(game.laiEvents) ? game.laiEvents.slice() : [];
+  if (target === -1) {
+    // 八仙過海：通殺三家，每家獨立計入拉踢帳簿
+    active.forEach(o => {
+      if (o === winner) return;
+      const evs = mjApplyLaiTx(room, game, o, winner, totalFan);
+      evs.forEach(ev => laiEvents.push(ev));
+    });
+  } else {
+    // 七搶一 / 一搶七：由被搶者賠付（花胡＋若補花手牌同時食胡則疊加），計入拉踢帳簿
+    const evs = mjApplyLaiTx(room, game, target, winner, totalFan);
+    evs.forEach(ev => laiEvents.push(ev));
+  }
+  game.laiEvents = laiEvents;
+
+  const msg = opt.msg + (alsoHandWin ? (' ＋ 補花手牌同時食糊 +' + handFan + '番（合計 ' + totalFan + '番）') : '') + '（即時完局・可拉踢）';
+  (game.flowerHuLog = game.flowerHuLog || []).push({ type: kind, winner, target, pts: totalFan, text: msg });
+  if (Array.isArray(game.log)) game.log.push(msg);
+
+  // 更新連莊計數
+  if (winner === game.dealer) {
+    room.dealerStreak = (Number(room.dealerStreak) || 0) + 1;
+  } else {
+    room.dealerStreak = 0;
+  }
+
+  // 若已打滿指定局數，自動清帳
+  const _maxR = Number(room.maxRounds) || 0;
+  if (_maxR > 0 && game.round >= _maxR) {
+    mjSettleAllLai(room, game);
+  }
+
+  game.result = {
+    type: 'win',
+    flowerHu: true,
+    eightFlowers: kind === 'eightFlowers',
+    alsoHandWin: alsoHandWin,
+    selfDraw: target === -1,
+    loser: target,
+    winners: [{
+      seat: winner,
+      fan: totalFan,
+      flowerFan: flowerFan,
+      handFan: handFan,
+      detail: detail,
+      selfDraw: target === -1,
+      hand: hand
+    }]
+  };
+  game.phase = 'ended';
+  game.claim = null;
+  game.robKong = null;
+  game.drawn = null;
+  game.robSevenOffer = null;
+  game.deadline = 0;
+  return true;
+}
+
+// ---- 花胡判定（八仙過海 80番／七搶一 30番／一搶七 30番）：當下即時決定食唔食，Skip 後本局不可再食花 ----
 function mjCheckFlowerHu(room, game) {
   if (!room || !game || game.phase === 'ended') return false;
+  if (game.robSevenOffer) return false; // 已有待決定嘅花胡機會
   if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
   game.flowerHuDone = game.flowerHuDone || {};
+  game.flowerHuSkipped = game.flowerHuSkipped || {};
   game.flowerHuLog = game.flowerHuLog || [];
   const active = mjActiveSeats(room);
 
-  // 八仙過海：集齊 8 隻花即刻贏 +80番（收每家 80）
+  // 1) 八仙過海：集齊 8 隻花 → 當下必須決定食唔食（只有呢一次機會）
   for (const s of active) {
     const fl = game.flowers[s] || [];
-    if (fl.length >= 8 && !game.flowerHuDone['eight_' + s]) {
-      game.flowerHuDone['eight_' + s] = true;
-      const pts = MJ_SPECIAL_FAN.eightFlowers;
-      active.forEach(o => {
-        if (o === s) return;
-        room.scores[o] = (room.scores[o] || 0) - pts;
-        room.scores[s] = (room.scores[s] || 0) + pts;
-      });
-      const msg = mjSeatName(room, s) + ' 集齊 8 花「八仙過海」！（各家 +' + pts + '番）';
-      game.flowerHuLog.push({ type: 'eightFlowers', winner: s, target: -1, pts, text: msg });
-      game.log.push(msg);
-      if (s === game.dealer) {
-        room.dealerStreak = (Number(room.dealerStreak) || 0) + 1;
-      } else {
-        room.dealerStreak = 0;
-      }
-  game.result = {
-        type: 'win',
-        eightFlowers: true,
-        selfDraw: true,
-        loser: -1,
-        winners: [{ seat: s, fan: pts, detail: [{ id: 'eightFlowers', name: '八仙過海（8花）', fan: pts, cat: '大牌' }], selfDraw: true, hand: (game.hands[s] || []).slice() }]
+    const key8 = 'eight_' + s;
+    if (fl.length >= 8 && !game.flowerHuDone[key8] && !game.flowerHuSkipped[s]) {
+      game.robSevenOffer = {
+        type: 'eightFlowers',
+        oneSeat: s,
+        winner: s,
+        sevenSeat: -1,
+        target: -1,
+        fan: MJ_SPECIAL_FAN.eightFlowers,
+        label: '八仙過海（8花）',
+        key: key8
       };
-      game.phase = 'ended';
-      game.deadline = 0;
-      return true;
+      game.log.push(mjSeatName(room, s) + ' 集齊 8 花！可選擇即刻食「八仙過海」（+80番，放棄後本局不可再食花）');
+      return false;
     }
   }
 
-  // 七搶一 / 一搶七：有玩家 7 花、另一家 1 花（兩者各自可獲 30番，繼續打牌，補花後食糊計晒兩副牌）
+  // 2) 七搶一 / 一搶七：有玩家 7 花、另一家 1 花 → 當下必須決定食唔食（只有呢一次機會）
   for (const a of active) {
     const fa = (game.flowers[a] || []).length;
     if (fa !== 7) continue;
@@ -22214,25 +22296,37 @@ function mjCheckFlowerHu(room, game) {
       const fb = (game.flowers[b] || []).length;
       if (fb !== 1) continue;
       const lastSeat = (typeof game.lastFlowerSeat === 'number') ? game.lastFlowerSeat : -1;
-      // 嚴格區分：
-      // 1) 一搶七：玩家 A 已有 7 隻花，玩家 B 啱啱抽到最後第 8 隻花 → 主動俾 B 撳「一搶七」搶 A（+30番）
       if (lastSeat === b) {
         const key17 = '17_' + b + '_' + a;
-        if (!game.flowerHuDone[key17] && !game.robSevenOffer) {
-          game.robSevenOffer = { oneSeat: b, sevenSeat: a, key: key17 };
-          game.log.push(mjSeatName(room, b) + ' 抽到最後一隻花！可發動「一搶七」搶 ' + mjSeatName(room, a) + '（+30番）');
+        if (!game.flowerHuDone[key17] && !game.flowerHuSkipped[b]) {
+          game.robSevenOffer = {
+            type: 'oneRobSeven',
+            oneSeat: b,
+            winner: b,
+            sevenSeat: a,
+            target: a,
+            fan: MJ_SPECIAL_FAN.oneRobSeven,
+            label: '一搶七',
+            key: key17
+          };
+          game.log.push(mjSeatName(room, b) + ' 抽到最後一隻花！可選擇即刻食「一搶七」（+30番，放棄後本局不可再食花）');
+          return false;
         }
       } else {
-        // 2) 七搶一：玩家 A 抽到第 7 隻花（而 B 已有 1 隻花）→ A 七搶一搶 B（+30番）
         const key71 = '71_' + a + '_' + b;
-        if (!game.flowerHuDone[key71]) {
-          game.flowerHuDone[key71] = true;
-          const pts = MJ_SPECIAL_FAN.sevenRobOne;
-          room.scores[b] = (room.scores[b] || 0) - pts;
-          room.scores[a] = (room.scores[a] || 0) + pts;
-          const msg = mjSeatName(room, a) + '「七搶一」搶 ' + mjSeatName(room, b) + '！（+' + pts + '番，繼續打牌）';
-          game.flowerHuLog.push({ type: 'sevenRobOne', winner: a, target: b, pts, text: msg });
-          game.log.push(msg);
+        if (!game.flowerHuDone[key71] && !game.flowerHuSkipped[a]) {
+          game.robSevenOffer = {
+            type: 'sevenRobOne',
+            oneSeat: a,
+            winner: a,
+            sevenSeat: b,
+            target: b,
+            fan: MJ_SPECIAL_FAN.sevenRobOne,
+            label: '七搶一',
+            key: key71
+          };
+          game.log.push(mjSeatName(room, a) + ' 達成「七搶一」！可選擇即刻食（+30番，放棄後本局不可再食花）');
+          return false;
         }
       }
     }
@@ -22245,19 +22339,34 @@ function mjActRobSeven(claimIt) {
   mjTx((r, g) => {
     if (!g || !g.robSevenOffer) return false;
     const off = g.robSevenOffer;
-    if (off.oneSeat !== my) return false;
+    const eligSeat = (typeof off.winner === 'number') ? off.winner : off.oneSeat;
+    if (eligSeat !== my) return false;
     g.flowerHuDone = g.flowerHuDone || {};
+    g.flowerHuSkipped = g.flowerHuSkipped || {};
     g.flowerHuDone[off.key] = true;
     g.robSevenOffer = null;
     if (claimIt) {
       if (!Array.isArray(r.scores)) r.scores = [0, 0, 0, 0];
-      const pts = MJ_SPECIAL_FAN.oneRobSeven;
-      r.scores[off.sevenSeat] = (r.scores[off.sevenSeat] || 0) - pts;
-      r.scores[my] = (r.scores[my] || 0) + pts;
-      const msg = mjSeatName(r, my) + '「一搶七」反搶 ' + mjSeatName(r, off.sevenSeat) + '！（+' + pts + '番，繼續打牌）';
-      (g.flowerHuLog = g.flowerHuLog || []).push({ type: 'oneRobSeven', winner: my, target: off.sevenSeat, pts, text: msg });
-      g.log.push(msg);
+      const fType = off.type || 'oneRobSeven';
+      const target = (typeof off.target === 'number') ? off.target : off.sevenSeat;
+      const pts = Number(off.fan) || MJ_SPECIAL_FAN[fType] || 30;
+      const label = off.label || MJ_BONUS_LABEL[fType] || '花胡';
+      const msg = fType === 'eightFlowers'
+        ? (mjSeatName(r, my) + ' 集齊 8 花「八仙過海」！（各家 +' + pts + '番）')
+        : (mjSeatName(r, my) + '「' + label + '」搶 ' + mjSeatName(r, target) + '！（+' + pts + '番）');
+      mjFinishFlowerHu(r, g, {
+        type: fType,
+        winner: my,
+        target: target,
+        flowerFan: pts,
+        label: label,
+        msg: msg
+      });
       mjHaptic([40, 30, 80]);
+    } else {
+      // 放棄後永久鎖定：本局不可再食任何花胡，只能正常食胡（只計正常胡番數）
+      g.flowerHuSkipped[my] = true;
+      if (Array.isArray(g.log)) g.log.push(mjSeatName(r, my) + ' 放棄花胡「' + (off.label || '花胡') + '」，本局不可再食花，只可正常食胡');
     }
     return true;
   });
@@ -22269,11 +22378,15 @@ function mjCheckChase(room, game, seat, tileId) {
   if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
   const active = mjActiveSeats(room);
   const ch = game.chase || { tile: null, seats: [] };
-  const isWindOrDragon = typeof tileId === 'string' && tileId.endsWith('z');
+  const _isHonor = (id) => {
+    if (typeof id !== 'string') return false;
+    if (typeof TILE_MAP !== 'undefined' && TILE_MAP[id]) return TILE_MAP[id].type === 'honor';
+    return ['east', 'south', 'west', 'north', 'chung', 'fat', 'bak'].indexOf(id) >= 0;
+  };
 
   if (ch.seats.length === 3) {
     const prevTile = ch.tile;
-    const isPrevZ = typeof prevTile === 'string' && prevTile.endsWith('z');
+    const isPrevZ = _isHonor(prevTile);
     if (tileId === prevTile) {
       // 連續 4 家出同一隻 → 第一家罰（風字 5番/人，數字 10番/人）
       const first = ch.seats[0];
@@ -22816,7 +22929,7 @@ function mjApplyClaimMeld(room, game, seat, c, kind) {
     for (let i = 0; i < 2; i++) { const k = hand.indexOf(tile); if (k >= 0) hand.splice(k, 1); }
     melds.push({ type: 'pong', tile: tile, from: from });
     game.turn = seat; game.phase = 'discard'; game.drawn = null; game.claim = null; game.robKong = null;
-    game.deadline = Date.now() + MJ_DISCARD_MS;
+    game.deadline = Date.now() + mjDiscardMs(room);
     game.log.push(mjSeatName(room, seat) + ' 碰 ' + mjTileText(tile));
     return;
   }
@@ -22829,7 +22942,7 @@ function mjApplyClaimMeld(room, game, seat, c, kind) {
     game.chainKong[seat] = (game.chainKong[seat] || 0) + 1;
     const t = mjGiveTile(game, seat, true);
     if (t == null) { mjFinishDrawGame(room, game); return; }
-    game.drawn = t; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
+    game.drawn = t; game.phase = 'discard'; game.deadline = Date.now() + mjDiscardMs(room);
     return;
   }
   if (kind === 'chow') {
@@ -22838,7 +22951,7 @@ function mjApplyClaimMeld(room, game, seat, c, kind) {
     const tiles3 = [tile, pair[0], pair[1]].filter(Boolean).sort((a, b) => mjOrder(a) - mjOrder(b));
     melds.push({ type: 'chow', tile: tile, tiles: tiles3, from: from });
     game.turn = seat; game.phase = 'discard'; game.drawn = null; game.claim = null; game.robKong = null;
-    game.deadline = Date.now() + MJ_DISCARD_MS;
+    game.deadline = Date.now() + mjDiscardMs(room);
     game.log.push(mjSeatName(room, seat) + ' 上 ' + mjTileText(tile));
   }
 }
@@ -22868,7 +22981,7 @@ function mjFinishWin(room, game, opt) {
   if (opt.selfDraw && game.head > game.tail) baseKeys.push('seaFish');
   if (!opt.selfDraw && game.head > game.tail) baseKeys.push('riverFish');
   const results = [];
-  const laiEvents = [];
+  const laiEvents = Array.isArray(game.laiEvents) ? game.laiEvents.slice() : [];
   winners.forEach(w => {
     const keys = baseKeys.slice();
     const special = [];
@@ -22958,7 +23071,7 @@ function mjFinishWin(room, game, opt) {
     if (opt.selfDraw) {
       const isNonDealerSelf = (w !== game.dealer);
       if (isNonDealerSelf && dBonus > 0) {
-        detail.push({ id: 'dealerBonusSelf', name: dStreak > 0 ? ('閒家自摸對連莊 ' + dStreak + ' 次（莊家另加）') : '閒家自摸對莊家（莊家另加）', fan: dBonus, cat: '基本' });
+        detail.push({ id: 'dealerBonusSelf', name: (dStreak > 0 ? ('對連莊 ' + dStreak + ' 次（僅莊家另付 +' + dBonus + '）') : ('對莊家（僅莊家另付 +' + dBonus + '）')), fan: 0, cat: '加註' });
       }
       active.forEach(s => {
         if (s === w) return;
@@ -22971,6 +23084,12 @@ function mjFinishWin(room, game, opt) {
       evs.forEach(ev => laiEvents.push(ev));
     }
   });
+  // 更新連莊計數：莊家有份贏 → 連莊 +1，否則歸零
+  if (winners.indexOf(game.dealer) >= 0) {
+    room.dealerStreak = (Number(room.dealerStreak) || 0) + 1;
+  } else {
+    room.dealerStreak = 0;
+  }
   game.laiEvents = laiEvents;
   // 若已打滿指定局數，完場自動結清所有暫記拉數
   const _maxR = Number(room.maxRounds) || 0;
@@ -23009,7 +23128,7 @@ function mjDoResolveClaim(room, game) {
     game.robKong = null;
     const t = mjGiveTile(game, c.seat, true);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
-    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
+    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + mjDiscardMs(room);
     return true;
   }
   const byType = (type) => claimers.filter(s => c.claims[s].type === type).sort((a, b) => dist(a) - dist(b));
@@ -23160,12 +23279,15 @@ function mjActKongAdded(tile) {
       game.robKong = { seat: my, tile: tile, createdAt: Date.now(), deadline: Date.now() + MJ_ROB_MS, claims: {} };
       return true;
     }
+    if (!Array.isArray(game.chainKong)) game.chainKong = [0, 0, 0, 0];
+    game.chainKong[my] = (game.chainKong[my] || 0) + 1;
     const t = mjGiveTile(game, my, true);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
+    if (mjCheckFlowerHu(room, game)) return true;
     game.drawn = t;
     game.phase = 'discard';
     game.turn = my;
-    game.deadline = Date.now() + MJ_DISCARD_MS;
+    game.deadline = Date.now() + mjDiscardMs(room);
     return true;
   }).then(ok => { if (!ok) mjToast('而家唔可以加槓'); });
 }
@@ -23829,6 +23951,34 @@ function mjHostTick() {
   if (!room || !room.game) return;
   const game = room.game;
   const now = Date.now();
+
+  // ---- 花胡待決定（電腦自動食花胡，避免卡檯）----
+  if (game.robSevenOffer && game.phase !== 'ended' && now - mjBotLastAct > 700) {
+    const off = game.robSevenOffer;
+    const eligSeat = (typeof off.winner === 'number') ? off.winner : off.oneSeat;
+    if (mjIsBot(mjSeatInfo(room, eligSeat))) {
+      mjBotLastAct = now;
+      mjBusy = true;
+      mjTx((r, g) => {
+        if (!g || !g.robSevenOffer) return false;
+        const o2 = g.robSevenOffer;
+        const wSeat = (typeof o2.winner === 'number') ? o2.winner : o2.oneSeat;
+        g.flowerHuDone = g.flowerHuDone || {};
+        g.flowerHuDone[o2.key] = true;
+        g.robSevenOffer = null;
+        const fType = o2.type || 'oneRobSeven';
+        const target = (typeof o2.target === 'number') ? o2.target : o2.sevenSeat;
+        const pts = Number(o2.fan) || MJ_SPECIAL_FAN[fType] || 30;
+        const label = o2.label || MJ_BONUS_LABEL[fType] || '花胡';
+        const msg = fType === 'eightFlowers'
+          ? (mjSeatName(r, wSeat) + ' 集齊 8 花「八仙過海」！（各家 +' + pts + '番）')
+          : (mjSeatName(r, wSeat) + '「' + label + '」搶 ' + mjSeatName(r, target) + '！（+' + pts + '番）');
+        mjFinishFlowerHu(r, g, { type: fType, winner: wSeat, target, flowerFan: pts, label, msg });
+        return true;
+      }).then(() => { mjBusy = false; });
+      return;
+    }
+  }
 
   // ---- 骰出 1/2：莊家選擇換 3/4/5/6 張 ----
   if (game.phase === 'swapchoose' && game.swap) {
@@ -24669,9 +24819,14 @@ function mjActionsHTML(room, game, my) {
     return '<span class="mj-wait">等待房主開始下一局…</span>';
   }
   const parts = [];
-  if (game.robSevenOffer && game.robSevenOffer.oneSeat === my) {
-    parts.push('<button type="button" class="mj-act flowerhu" data-mj="robSevenYes">🌸 一搶七！（+30番）</button>');
-    parts.push('<button type="button" class="mj-act pass" data-mj="robSevenNo">放棄</button>');
+  if (game.robSevenOffer && (game.robSevenOffer.winner === my || game.robSevenOffer.oneSeat === my)) {
+    const _fo = game.robSevenOffer;
+    const _flbl = _fo.label || '一搶七';
+    const _ffan = Number(_fo.fan) || 30;
+    parts.push('<button type="button" class="mj-act flowerhu" data-mj="robSevenYes">🌸 食' + _flbl + '（+' + _ffan + '番）</button>');
+    parts.push('<button type="button" class="mj-act pass" data-mj="robSevenNo">放棄（本局唔再食花）</button>');
+  } else if (game.flowerHuSkipped && game.flowerHuSkipped[my]) {
+    parts.push('<span class="mj-wait" style="border-color:rgba(244,114,182,.45);color:#fbcfe8;">已棄花胡・只計正常胡</span>');
   }
   if (game.phase === 'swap' && game.swap) {
     const sw = game.swap;
