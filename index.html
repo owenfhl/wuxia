@@ -21721,7 +21721,7 @@ function mjFallbackHostSeat(room) {
   return -1;
 }
 function mjEl(id) { return document.getElementById(id); }
-function mjIsFlower(id) { return typeof id === 'string' && id.charAt(0) === 'f'; }
+function mjIsFlower(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(MJ_FLOWERS, id); }
 function mjOrder(id) { const o = MJ_ORDER[id]; return o === undefined ? 99 : o; }
 function mjSortHand(arr) { return arr.slice().sort((a, b) => mjOrder(a) - mjOrder(b)); }
 function mjShort(s, n = 6) {
@@ -21938,7 +21938,8 @@ function mjAutoPickSwap(hand, count) {
   indexed.sort((a, b) => {
     const ca = cntMap[a.id] || 1, cb = cntMap[b.id] || 1;
     if (ca !== cb) return ca - cb;
-    const ha = (a.id.endsWith('z') ? 0 : 1), hb = (b.id.endsWith('z') ? 0 : 1);
+    const mjIsHonorSwap = id => (typeof TILE_MAP !== 'undefined' && TILE_MAP[id] ? TILE_MAP[id].type === 'honor' : ['east','south','west','north','chung','fat','bak'].includes(id));
+    const ha = (mjIsHonorSwap(a.id) ? 0 : 1), hb = (mjIsHonorSwap(b.id) ? 0 : 1);
     if (ha !== hb) return ha - hb;
     return Math.random() - 0.5;
   });
@@ -24086,16 +24087,6 @@ function mjHostTick() {
   }
 
   // ---- 天叮宣告階段（電腦自動宣告天叮＋超時自動開摸）----
-  if (game.phase === 'swap2ask') {
-    if (my === game.dealer) {
-      parts.push('<span class="mj-swap-banner">莊家決定：要唔要再換第二次牌？</span>');
-      parts.push('<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次</button>');
-      parts.push('<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>');
-    } else {
-      parts.push('<span class="mj-wait">等待莊家決定是否換第二次牌…</span>');
-    }
-    return parts.join('');
-  }
   if (game.phase === 'tianding') {
     const active = mjActiveSeats(room);
     const botPend = active.filter(s => mjIsBot(mjSeatInfo(room, s)) && game.tianDingEligible && game.tianDingEligible[s] && !(game.tianDingDone && game.tianDingDone[s]));
