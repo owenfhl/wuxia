@@ -3407,10 +3407,10 @@
     flex-wrap:nowrap!important;
     justify-content:center!important;
     align-items:flex-end!important;
-    gap:1.5px!important;
+    gap:1px!important;
     width:100%!important;
     max-width:100%!important;
-    padding:.26em .1em .16em!important;
+    padding:.22em .04em .14em!important;
     border-top:2px solid rgba(212,164,55,.45)!important;
     background:linear-gradient(180deg,rgba(24,15,8,.35) 0%,rgba(12,8,4,.72) 100%)!important;
     overflow:visible!important;
@@ -3418,8 +3418,8 @@
   }
   #mjGame #mjMeHand .mj-hand-tile{
     flex:0 0 auto!important;
-    width:calc((100% - 20px - .46em) / 17.1)!important;
-    max-width:5.8em!important;
+    width:calc((100% - 14px - .38em) / 17.08)!important;
+    max-width:6.2em!important;
     min-width:0!important;
     height:auto!important;
     aspect-ratio:0.72 / 1!important;
@@ -3430,7 +3430,7 @@
   }
   #mjGame #mjMeHand .mj-hand-tile .mj-tile{width:100%!important;height:100%!important;display:block!important;}
   #mjGame #mjMeHand .mj-hand-tile .mj-tile img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;}
-  #mjGame #mjMeHand .mj-hand-tile.drawn{margin-left:.44em!important;position:relative!important;}
+  #mjGame #mjMeHand .mj-hand-tile.drawn{margin-left:.36em!important;position:relative!important;}
   #mjGame #mjMeHand .mj-hand-tile.drawn::before{
     content:'';position:absolute;left:10%;right:10%;bottom:-.18em;height:.16em;
     border-radius:2px;background:#fde047;box-shadow:0 0 .45em rgba(250,204,21,.95);pointer-events:none;
@@ -22651,6 +22651,18 @@ function mjGiveTile(game, seat, fromTail) {
     if (mjIsFlower(id)) {
       game.flowers[seat].push(id);
       game.lastFlowerSeat = seat;
+      if (!game.flowerSetBonus) game.flowerSetBonus = { grass: [false, false, false, false], full: [false, false, false, false] };
+      const fls = game.flowers[seat];
+      const redN = fls.filter(x => x.charAt(1) === 'R').length;
+      const blueN = fls.filter(x => x.charAt(1) === 'B').length;
+      if ((redN >= 3 || blueN >= 3) && !game.flowerSetBonus.grass[seat]) {
+        game.flowerSetBonus.grass[seat] = true;
+        if (Array.isArray(game.log)) game.log.push('🌸 一台草！座位 ' + (seat + 1) + ' 其他三家各賠 3 番');
+      }
+      if ((redN >= 4 || blueN >= 4) && !game.flowerSetBonus.full[seat]) {
+        game.flowerSetBonus.full[seat] = true;
+        if (Array.isArray(game.log)) game.log.push('🌺 一台花！座位 ' + (seat + 1) + ' 其他三家各賠 5 番');
+      }
       game.lastFlowerId = id;
       if (!Array.isArray(game.chainFlower)) game.chainFlower = [0, 0, 0, 0];
       game.chainFlower[seat] = (game.chainFlower[seat] || 0) + 1;
@@ -22696,7 +22708,7 @@ function mjNewGame(room, roundNo, dealer) {
     flowerHuLog: [],
     chainFlower: [0, 0, 0, 0],
     chainKong: [0, 0, 0, 0],
-    passLock: { hu: [[], [], [], []], pong: [[], [], [], []] },
+    passLock: { hu: [[], [], [], []], pong: [[], [], [], []], huAny: [false, false, false, false] },
     robSevenOffer: null,
     swap: {
       round: 1,
@@ -23157,6 +23169,39 @@ function mjEnsureLaiLedger(room) {
 
 // 處理一筆 (fromSeat 輸 fan 番給 toSeat) 的拉／踢半／第三家清數規則
 // 回傳本筆交易事件陣列，供結算畫面清楚展示
+// 正宗港式台牌「拉完」統一判定（每局結算新交易前執行一次，支援雙響／三響）
+// - 若債權人 A (e.to) 今局有份食糊 → 保留掛起（同向輸家或自摸會由 mjApplyLaiTx 繼續 ×1.5 拉；贏 C/D 則保留不乘唔結清）
+// - 若債務人 B (e.from) 今局踢到 A（B 食 A 出銃或 B 自摸）→ 保留交由 mjApplyLaiTx 觸發踢半反轉
+// - 其餘所有情況（A 冇得食、又冇被 B 踢，包括 B 食 C/D、C 食 D、C/D 自摸）→ 真正「拉完」，B 即時全額付清給 A！
+function mjSettleStaleLai(room, game, winners, bySeat, selfDraw) {
+  const ledger = mjEnsureLaiLedger(room);
+  const events = [];
+  const winSet = new Set(winners || []);
+  const nm = (s) => mjSeatName(room, s);
+  Object.keys(ledger).forEach(k => {
+    const e = ledger[k];
+    if (!e) return;
+    const creditorA = e.to;
+    const debtorB = e.from;
+    // A 今局仍有份食糊 → 不論食邊家（含雙響／三響），絕對唔會拉完結清
+    if (winSet.has(creditorA)) return;
+    // B 今局踢到 A（B 自摸 或 B 食 A 出銃）→ 交俾 mjApplyLaiTx 踢半反轉
+    const isKick = winSet.has(debtorB) && (selfDraw || bySeat === creditorA);
+    if (isKick) return;
+    // 其他所有情況：真正「拉完」，B 全額付 X 結清
+    const pay = Math.max(0, Number(e.total) || 0);
+    if (pay > 0) {
+      room.scores[debtorB] = (room.scores[debtorB] || 0) - pay;
+      room.scores[creditorA] = (room.scores[creditorA] || 0) + pay;
+    }
+    const msg = '✅ 拉完清數！' + nm(creditorA) + ' 斷纜（冇再食又冇被踢），' + nm(debtorB) + ' 即時全額付清 ' + pay + ' 番給 ' + nm(creditorA);
+    events.push({ kind: 'clear3', from: debtorB, to: creditorA, pay, msg });
+    if (game && Array.isArray(game.log)) game.log.push(msg);
+    delete ledger[k];
+  });
+  return events;
+}
+
 function mjApplyLaiTx(room, game, fromSeat, toSeat, fan) {
   const ledger = mjEnsureLaiLedger(room);
   const events = [];
@@ -23165,23 +23210,7 @@ function mjApplyLaiTx(room, game, fromSeat, toSeat, fan) {
 
   const nm = (s) => mjSeatName(room, s);
 
-  // 1) 第三家清數：贏家 toSeat 若原本有欠「非 fromSeat」的其他人 X，則無踢半，即時全額付給 X！
-  const existingDebts = Object.keys(ledger).filter(k => {
-    const e = ledger[k];
-    return e && e.from === toSeat && e.to !== fromSeat;
-  });
-  existingDebts.forEach(k => {
-    const e = ledger[k];
-    const pay = Math.max(0, Number(e.total) || 0);
-    if (pay > 0) {
-      room.scores[e.from] = (room.scores[e.from] || 0) - pay;
-      room.scores[e.to] = (room.scores[e.to] || 0) + pay;
-    }
-    const msg = '💸 ' + nm(e.from) + ' 胡第三家（無踢半），即時全額清數 ' + pay + ' 番給 ' + nm(e.to);
-    events.push({ kind: 'clear3', from: e.from, to: e.to, pay, msg });
-    if (game && Array.isArray(game.log)) game.log.push(msg);
-    delete ledger[k];
-  });
+  // 1) 舊數「拉完」結清已改由 mjSettleStaleLai() 喺每局開始結算時統一判斷（支援單響／雙響／三響）
 
   const sameKey = fromSeat + '_' + toSeat;
   const oppKey = toSeat + '_' + fromSeat;
@@ -23501,7 +23530,10 @@ function mjClaimCapability(room, game, seat, tileId) {
     if (n <= 7 && has(s + (n + 1)) && has(s + (n + 2))) opts.chow.push([s + (n + 1), s + (n + 2)]);
   }
   if (game && game.passLock) {
-    if (opts.hu && game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0) opts.hu = false;
+    if (opts.hu && (
+      (Array.isArray(game.passLock.huAny) && game.passLock.huAny[seat]) ||
+      (game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0)
+    )) opts.hu = false;
     if (opts.pong && game.passLock.pong && Array.isArray(game.passLock.pong[seat]) && game.passLock.pong[seat].indexOf(tileId) >= 0) opts.pong = false;
   }
   return opts;
@@ -23662,6 +23694,19 @@ function mjFinishWin(room, game, opt) {
   const active = mjActiveSeats(room);
   const multi = winners.length;
   if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
+  if (game.flowerSetBonus && !game.flowerSetSettled) {
+    game.flowerSetSettled = true;
+    active.forEach(s => {
+      const bonusEach = (game.flowerSetBonus.grass && game.flowerSetBonus.grass[s] ? 3 : 0) + (game.flowerSetBonus.full && game.flowerSetBonus.full[s] ? 5 : 0);
+      if (bonusEach > 0) {
+        active.forEach(o => {
+          if (o === s) return;
+          room.scores[s] += bonusEach;
+          room.scores[o] -= bonusEach;
+        });
+      }
+    });
+  }
   const baseKeys = [];
   if (opt.selfDraw) baseKeys.push('selfDraw');
   if (opt.rob) baseKeys.push('robKong');
@@ -23670,7 +23715,7 @@ function mjFinishWin(room, game, opt) {
   if (opt.selfDraw && game.head > game.tail) baseKeys.push('seaFish');
   if (!opt.selfDraw && game.head > game.tail) baseKeys.push('riverFish');
   const results = [];
-  const laiEvents = [];
+  const laiEvents = mjSettleStaleLai(room, game, winners, bySeat, !!opt.selfDraw);
   winners.forEach(w => {
     const keys = baseKeys.slice();
     const special = [];
@@ -23728,6 +23773,21 @@ function mjFinishWin(room, game, opt) {
           extraPts += fv;
           detail.push({ id: 'flowerDraw', name: '花摸*' + ff, fan: fv, cat: '花摸' });
         }
+      }
+    }
+
+    // 雞胡（30 番）／鴨胡（15 番）：必須至少有一隻花，且除花 2 番外無其他牌型番（自摸另計）
+    const wFlowers = (game.flowers && game.flowers[w]) || [];
+    const baseDetail = (fan.detail || []).filter(d => d && d.id !== 'selfDraw');
+    const flowerOnly = baseDetail.length > 0 && baseDetail.every(d => d.cat === '花' || /花/.test(String(d.name || '')));
+    const flowerSum = baseDetail.reduce((acc, d) => acc + (Number(d.fan) || 0), 0);
+    if (wFlowers.length >= 1 && flowerOnly && flowerSum === 2 && special.length === 0) {
+      if (opt.selfDraw) {
+        extraPts += 15;
+        detail.push({ id: 'duckWin', name: '鴨胡（自摸無番只有花2番）', fan: 15, cat: '基本' });
+      } else {
+        extraPts += 30;
+        detail.push({ id: 'chickenWin', name: '雞胡（食出無番只有花2番）', fan: 30, cat: '基本' });
       }
     }
 
@@ -23837,6 +23897,7 @@ function mjDoDrawTx(room, game) {
   if (game.passLock) {
     if (Array.isArray(game.passLock.hu)) game.passLock.hu[seat] = [];
     if (Array.isArray(game.passLock.pong)) game.passLock.pong[seat] = [];
+    if (Array.isArray(game.passLock.huAny)) game.passLock.huAny[seat] = false;
   }
   const t = mjGiveTile(game, seat, false);
   if (t == null) { mjFinishDrawGame(room, game); return true; }
@@ -24015,6 +24076,18 @@ function mjActPass() {
     if (!isRob && game.phase !== 'claim') return false;
     const c = isRob ? game.robKong : game.claim;
     if (!c || c.seat === my) return false;
+    const passOpts = mjClaimOptions(room, game, my, c.tile);
+    if (!game.passLock) game.passLock = { hu: [[], [], [], []], pong: [[], [], [], []], huAny: [false, false, false, false] };
+    if (!Array.isArray(game.passLock.hu)) game.passLock.hu = [[], [], [], []];
+    if (!Array.isArray(game.passLock.pong)) game.passLock.pong = [[], [], [], []];
+    if (!Array.isArray(game.passLock.huAny)) game.passLock.huAny = [false, false, false, false];
+    if (passOpts.hu) {
+      game.passLock.huAny[my] = true;
+      if (game.passLock.hu[my].indexOf(c.tile) < 0) game.passLock.hu[my].push(c.tile);
+    }
+    if (passOpts.pong) {
+      if (game.passLock.pong[my].indexOf(c.tile) < 0) game.passLock.pong[my].push(c.tile);
+    }
     c.claims[my] = { type: 'pass' };
     return true;
   });
