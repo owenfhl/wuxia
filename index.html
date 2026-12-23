@@ -2389,6 +2389,36 @@
   .mj-toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.95);z-index:20;background:rgba(3,12,8,.92);color:#ffe066;border:.14em solid rgba(255,214,64,.55);border-radius:.6em;padding:.4em .9em;font-size:.82em;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap;box-shadow:0 .3em .9em rgba(0,0,0,.6);}
   .mj-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
   .mj-pick{display:inline-flex;align-items:center;gap:.2em;background:rgba(255,255,255,.09);border-radius:.4em;padding:.1em .3em;font-size:.6em;}
+
+  /* ===== 手機專用（短邊 ≤ 480px：橫向 或 旋轉後嘅直向）：全部放大、收窄留白 ===== */
+  @media (max-height:480px) and (orientation:landscape), (max-width:480px) and (orientation:portrait){
+    /* 整個舞台 em 放大 ~30%（390px 高：9.36px → 12px），牌河／名牌／按鈕全部跟住大 */
+    .mj-stage{font-size:clamp(9px,min(3.08vh,1.5vw),15px);}
+    #mjGame.portrait .mj-stage{font-size:clamp(9px,min(3.08vw,1.5vh),15px);}
+    /* 頂部 HUD 細少少，讓返位俾上面座位 */
+    .mj-head{height:2.3em;padding:0 .6em;}
+    .mj-chip,.mj-mini-btn{font-size:.74em;}
+    /* 上方座位：名牌 + 牌背 + 副露 一行過，慳返一行高度 */
+    .mj-seat-top{top:.3em;flex-direction:row;align-items:center;gap:.4em;}
+    .mj-seat-bottom{padding:0 .6em .2em;}
+    /* 中央牌河／轉盤：微微上移 + 收窄間距，放大後都唔會撞到上下座位 */
+    .mj-hub{top:43%;gap:.36em 1em;}
+    .mj-dial{width:7.4em;height:7.4em;}
+    .mj-dial-core{width:5.5em;height:5.5em;}
+    .mj-dial-wall{font-size:1.85em;}
+    .mj-turn-banner{font-size:.68em;padding:.14em .7em;}
+    /* 我嘅區域：名牌／副露同操作掣排同一行，手牌直接放大 */
+    .mj-me-wrap{max-width:none;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content);grid-template-areas:"mh mh" "mt ac";justify-content:center;align-items:center;gap:.2em .7em;}
+    .mj-me-hand{grid-area:mh;}
+    .mj-me-top{grid-area:mt;min-height:0;align-items:center;}
+    .mj-actions{grid-area:ac;min-height:2.2em;gap:.4em;}
+    /* 操作掣加大，手指好撳（第 2 行高度由名牌決定，唔會撐高版面） */
+    .mj-act{padding:.4em 1.05em;font-size:.98em;}
+    .mj-wait{font-size:.88em;}
+    /* 手牌放大（橫向 / 直向都用「旋轉後舞台」嘅高度計） */
+    .mj-hand-tile{height:clamp(2.8em,min(13vh,6.4vw),6.8em);}
+    #mjGame.portrait .mj-hand-tile{height:clamp(2.8em,min(13vw,6.4vh),6.8em);}
+  }
 </style>
 
 <!-- Unified In-Game Friends & Battle Hub Modal (類似商店視窗) -->
