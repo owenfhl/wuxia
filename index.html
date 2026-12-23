@@ -2556,6 +2556,313 @@
   }
 
 
+  .mj-rs-card{
+    width:min(97%,46em);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;
+    border-radius:1.05em;position:relative;color:#f1f5f9;
+    background:linear-gradient(180deg,#0f3526 0%,#082017 48%,#05150f 100%);
+    border:.18em solid rgba(250,204,21,.78);
+    box-shadow:0 1em 2.8em rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .mj-rs-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:.8em .9em .55em;display:flex;flex-direction:column;gap:.55em;}
+  .mj-rs-hero{
+    border-radius:.75em;padding:.58em .75em .6em;text-align:center;position:relative;
+    background:radial-gradient(ellipse at 50% 0%,rgba(250,204,21,.22),rgba(0,0,0,.22) 70%);
+    border:1px solid rgba(250,204,21,.35);
+  }
+  .mj-rs-hero.win{background:radial-gradient(ellipse at 50% 0%,rgba(250,204,21,.32),rgba(127,29,29,.22) 75%);border-color:rgba(250,204,21,.6);}
+  .mj-rs-hero.flower{background:radial-gradient(ellipse at 50% 0%,rgba(244,114,182,.32),rgba(88,28,135,.22) 75%);border-color:rgba(244,114,182,.6);}
+  .mj-rs-hero.draw{background:radial-gradient(ellipse at 50% 0%,rgba(148,163,184,.24),rgba(15,23,42,.3) 75%);border-color:rgba(148,163,184,.45);}
+  .mj-rs-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;margin-bottom:.28em;}
+  .mj-rs-pill{font-size:.58em;font-weight:900;padding:.16em .62em;border-radius:999px;background:rgba(0,0,0,.38);border:1px solid rgba(255,226,150,.38);color:#fde68a;letter-spacing:.04em;}
+  .mj-rs-pill.dealer{background:rgba(185,28,28,.45);border-color:#fca5a5;color:#fef2f2;}
+  .mj-rs-head{font-size:1.25em;font-weight:900;color:#ffe066;text-shadow:0 .08em 0 #5c2b0e,0 0 .7em rgba(250,204,21,.45);line-height:1.18;}
+  .mj-rs-sub{font-size:.7em;color:#cbd5e1;margin-top:.18em;font-weight:800;}
+
+  .mj-rs-winner{border-radius:.75em;padding:.58em .68em;background:rgba(0,0,0,.32);border:1px solid rgba(255,226,150,.28);display:flex;flex-direction:column;gap:.42em;}
+  .mj-rs-win-top{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap;}
+  .mj-rs-who{display:flex;align-items:center;gap:.4em;min-width:0;}
+  .mj-rs-who .nm{font-size:.88em;font-weight:900;color:#fff;}
+  .mj-rs-who .desc{font-size:.66em;color:#9ef0c4;font-weight:800;}
+  .mj-rs-bigfan{display:flex;align-items:baseline;gap:.16em;padding:.14em .58em;border-radius:.55em;background:linear-gradient(180deg,#b91c1c,#7f1d1d);border:1.5px solid #fde047;box-shadow:0 .16em 0 rgba(0,0,0,.45);}
+  .mj-rs-bigfan b{font-size:1.65em;line-height:1;color:#fff;text-shadow:0 .06em 0 #450a0a;}
+  .mj-rs-bigfan small{font-size:.68em;color:#fde047;font-weight:900;}
+
+  .mj-rs-split{display:flex;flex-wrap:wrap;gap:.35em;}
+  .mj-rs-split span{font-size:.64em;font-weight:900;padding:.18em .55em;border-radius:.4em;border:1px solid transparent;}
+  .mj-rs-split .fl{background:rgba(219,39,119,.28);border-color:#f472b6;color:#fce7f3;}
+  .mj-rs-split .hd{background:rgba(16,185,129,.25);border-color:#6ee7b7;color:#ecfdf5;}
+
+  .mj-rs-hand-box{display:flex;flex-direction:column;gap:.24em;padding:.35em .42em;border-radius:.55em;background:rgba(10,38,26,.72);border:1px solid rgba(255,255,255,.12);}
+  .mj-rs-hand{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:.06em;overflow:visible;}
+  .mj-rs-hand .mj-tile{flex:1 1 0;min-width:0;max-width:2.05em;height:auto!important;aspect-ratio:.72/1;}
+  .mj-rs-hand .mj-tile img{width:100%;height:100%;object-fit:contain;}
+  .mj-rs-melds{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;padding-top:.15em;border-top:1px dashed rgba(255,255,255,.12);}
+  .mj-rs-melds .mj-tile{--h:1.48em;}
+
+  .mj-rs-tags{display:flex;flex-wrap:wrap;gap:.28em;}
+  .mj-rs-tag{font-size:.6em;font-weight:900;padding:.15em .5em;border-radius:.38em;background:rgba(250,204,21,.2);border:1px solid rgba(250,204,21,.55);color:#fef08a;}
+  .mj-rs-tag.hot{background:rgba(234,88,12,.3);border-color:#fb923c;color:#ffedd5;}
+  .mj-rs-tag.flower{background:rgba(219,39,119,.28);border-color:#f472b6;color:#fce7f3;}
+  .mj-rs-tag.kong{background:rgba(56,189,248,.24);border-color:#7dd3fc;color:#e0f2fe;}
+
+  .mj-rs-detail{max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:.5em;background:rgba(0,0,0,.28);padding:.35em .5em;border:1px solid rgba(255,255,255,.08);}
+  .mj-rs-cat{font-size:.58em;font-weight:900;letter-spacing:.12em;color:#6ee7b7;margin:.28em 0 .12em;padding-bottom:.08em;border-bottom:1px solid rgba(110,231,183,.18);}
+  .mj-rs-cat:first-child{margin-top:0;}
+  .mj-rs-dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.12em .7em;}
+  .mj-rs-ditem{display:flex;justify-content:space-between;align-items:center;gap:.35em;font-size:.68em;padding:.08em .1em;color:#e2e8f0;}
+  .mj-rs-ditem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mj-rs-ditem b{color:#fde047;flex-shrink:0;}
+
+  .mj-rs-events{display:flex;flex-direction:column;gap:.24em;}
+  .mj-rs-ev{font-size:.65em;font-weight:800;padding:.26em .52em;border-radius:.45em;border:1px solid rgba(255,255,255,.15);background:rgba(15,23,42,.48);color:#e2e8f0;line-height:1.35;}
+  .mj-rs-ev.flower{background:rgba(190,24,93,.28);border-color:#f472b6;color:#fce7f3;}
+  .mj-rs-ev.chase{background:rgba(153,27,27,.36);border-color:#fca5a5;color:#fee2e2;}
+  .mj-rs-ev.swap{background:rgba(3,105,161,.28);border-color:#7dd3fc;color:#e0f2fe;}
+
+  .mj-rs-sec-tit{font-size:.62em;font-weight:900;letter-spacing:.12em;color:#fde68a;display:flex;align-items:center;justify-content:space-between;}
+  .mj-rs-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.32em;}
+  .mj-rs-row{display:flex;align-items:center;justify-content:space-between;gap:.35em;padding:.34em .5em;border-radius:.52em;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1);}
+  .mj-rs-row.is-win{background:linear-gradient(90deg,rgba(234,179,8,.24),rgba(0,0,0,.32));border-color:rgba(250,204,21,.68);}
+  .mj-rs-row.is-me{box-shadow:inset 0 0 0 1px rgba(110,231,183,.55);}
+  .mj-rs-row-l{display:flex;align-items:center;gap:.32em;min-width:0;}
+  .mj-rs-rank{font-size:.78em;flex-shrink:0;width:1.35em;text-align:center;}
+  .mj-rs-nm{font-size:.72em;font-weight:900;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mj-rs-badge{font-size:.5em;font-weight:900;padding:.08em .32em;border-radius:4px;background:#b91c1c;color:#fef9c3;flex-shrink:0;}
+  .mj-rs-badge.bot{background:#0284c7;color:#e0f2fe;}
+  .mj-rs-sc{font-size:.82em;font-weight:900;flex-shrink:0;}
+  .mj-rs-sc.pos{color:#fde047;}
+  .mj-rs-sc.neg{color:#fca5a5;}
+
+  .mj-rs-lai{border-radius:.68em;padding:.5em .62em;background:linear-gradient(180deg,rgba(124,45,18,.52),rgba(67,20,7,.52));border:1.5px solid #fb923c;display:flex;flex-direction:column;gap:.34em;}
+  .mj-rs-lai-head{display:flex;align-items:center;justify-content:space-between;gap:.4em;flex-wrap:wrap;font-size:.7em;font-weight:900;color:#fef3c7;}
+  .mj-rs-lai-stat{font-size:.64em;color:#fde68a;background:rgba(0,0,0,.35);padding:.18em .48em;border-radius:.4em;border:1px solid rgba(251,146,60,.45);}
+  .mj-rs-lai-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em;}
+
+  .mj-rs-final{border-radius:.6em;padding:.45em .65em;text-align:center;font-size:.76em;font-weight:900;background:linear-gradient(180deg,rgba(234,179,8,.34),rgba(161,98,7,.34));border:1.5px solid #fde047;color:#fef9c3;}
+
+  .mj-rs-foot{
+    flex:0 0 auto;padding:.52em .8em calc(.58em + env(safe-area-inset-bottom,0px));
+    background:rgba(3,14,10,.94);border-top:1px solid rgba(250,204,21,.28);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45em;
+  }
+  .mj-rs-foot .mj-mini-btn{min-height:2.65em;font-size:.82em;padding:.35em 1.05em;}
+  .mj-rs-foot .mj-mini-btn.pri{background:linear-gradient(180deg,#86efac,#16a34a);color:#052e16;border-color:#14532d;box-shadow:0 .18em 0 #14532d;}
+
+  @media (max-width:640px){
+    .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
+    .mj-lobby-title{font-size:1.3em;}
+    .mj-lobby-seat{min-height:6em;}
+    .mj-lobby-seat canvas{width:2.55em;height:2.55em;}
+    .mj-res-card{width:96%;padding:.95em .85em .9em;}
+    .mj-res-scores{grid-template-columns:repeat(2,1fr);}
+    .mj-rs-dgrid{grid-template-columns:1fr;}
+    .mj-rs-board{grid-template-columns:1fr;}
+    .mj-rs-bigfan b{font-size:1.4em;}
+  }
+
+
+  /* ===== MJ V11：遊戲級結算畫面 + 用家友善拉／劈控制台（只改視覺排版，唔改任何遊戲設定）===== */
+  .mj-rs-card{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(250,204,21,.16) 0%, transparent 48%),
+      linear-gradient(180deg, rgba(16,58,42,.98) 0%, rgba(8,32,23,.99) 56%, rgba(5,19,14,.99) 100%) !important;
+    border: 2.5px solid #e6b84c !important;
+    border-radius: 1.15em !important;
+    box-shadow:
+      0 0 0 1px rgba(255,244,196,.35) inset,
+      0 .9em 2.8em rgba(0,0,0,.78),
+      0 0 2.2em rgba(230,184,76,.18) !important;
+  }
+  .mj-rs-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:.85em !important;
+    padding:.68em .75em .62em !important;
+    text-align:center;
+    border:1.5px solid rgba(250,204,21,.5) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 .25em .7em rgba(0,0,0,.38);
+  }
+  .mj-rs-hero.win{
+    background:linear-gradient(135deg, rgba(180,83,9,.52), rgba(146,64,14,.42), rgba(15,52,37,.78)) !important;
+  }
+  .mj-rs-hero.flower{
+    background:linear-gradient(135deg, rgba(190,24,93,.52), rgba(126,34,206,.38), rgba(15,52,37,.78)) !important;
+    border-color:rgba(244,114,182,.72) !important;
+  }
+  .mj-rs-hero.draw{
+    background:linear-gradient(135deg, rgba(51,65,85,.65), rgba(15,23,42,.82)) !important;
+    border-color:rgba(148,163,184,.45) !important;
+  }
+  .mj-rs-hero::before{
+    content:'';
+    position:absolute;inset:-40% -20%;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,244,180,.14) 50%, transparent 62%);
+    pointer-events:none;
+    animation:mjRsShine 3.6s ease-in-out infinite;
+  }
+  @keyframes mjRsShine{0%,100%{transform:translateX(-38%);}50%{transform:translateX(38%);}}
+  .mj-rs-head{
+    font-size:1.42em !important;
+    letter-spacing:.06em;
+    color:#fff4b8 !important;
+    text-shadow:0 .09em 0 #5b2809, 0 0 .9em rgba(250,204,21,.6) !important;
+  }
+  .mj-rs-winner{
+    border:1.5px solid rgba(230,184,76,.48) !important;
+    background:linear-gradient(180deg, rgba(6,28,20,.78), rgba(4,18,13,.88)) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 .25em .75em rgba(0,0,0,.35);
+    border-radius:.85em !important;
+  }
+  .mj-rs-bigfan{
+    background:linear-gradient(180deg,#dc2626 0%,#991b1b 100%) !important;
+    border:2px solid #fde047 !important;
+    box-shadow:0 .22em 0 #450a0a, 0 0 1em rgba(239,68,68,.4) !important;
+    padding:.2em .72em !important;
+    border-radius:.68em !important;
+  }
+  .mj-rs-bigfan b{font-size:1.85em !important;letter-spacing:.02em;}
+  .mj-rs-hand-box{
+    background:linear-gradient(180deg, rgba(11,56,39,.92), rgba(7,38,26,.95)) !important;
+    border:1.5px solid rgba(230,184,76,.35) !important;
+    box-shadow:inset 0 .18em .45em rgba(0,0,0,.45);
+    border-radius:.65em !important;
+  }
+  .mj-rs-det-toggle{
+    cursor:pointer;
+    list-style:none;
+    font-size:.64em;
+    font-weight:900;
+    color:#fde68a;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(230,184,76,.28);
+    border-radius:.45em;
+    padding:.26em .58em;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    user-select:none;
+  }
+  .mj-rs-det-toggle::-webkit-details-marker{display:none;}
+  .mj-rs-det-wrap[open] .mj-rs-det-toggle .arr::after{content:'收起 ▲';}
+  .mj-rs-det-wrap:not([open]) .mj-rs-det-toggle .arr::after{content:'展開 ▼';}
+
+  /* ===== 拉／劈（拉／踢）用家友善控制台 ===== */
+  .mj-rs-lp{
+    border-radius:.88em;
+    padding:.62em .68em .65em;
+    background:linear-gradient(180deg, rgba(124,45,18,.68) 0%, rgba(67,20,7,.82) 100%);
+    border:2px solid #fb923c;
+    box-shadow:inset 0 1px 0 rgba(255,237,213,.22), 0 .28em .85em rgba(0,0,0,.42);
+    display:flex;
+    flex-direction:column;
+    gap:.48em;
+  }
+  .mj-rs-lp-top{
+    display:flex;align-items:center;justify-content:space-between;gap:.4em;flex-wrap:wrap;
+  }
+  .mj-rs-lp-title{
+    font-size:.76em;font-weight:900;color:#fef08a;
+    text-shadow:0 1px 0 rgba(0,0,0,.6);
+    display:inline-flex;align-items:center;gap:.3em;
+  }
+  .mj-rs-lp-vs{
+    display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;
+    padding:.32em .55em;border-radius:.55em;
+    background:rgba(0,0,0,.36);border:1px dashed rgba(253,224,71,.35);
+    font-size:.68em;font-weight:900;color:#fff7ed;
+  }
+  .mj-rs-lp-vs .p{padding:.14em .48em;border-radius:.38em;background:rgba(255,255,255,.1);}
+  .mj-rs-lp-vs .p.w{background:rgba(234,179,8,.28);border:1px solid #fde047;color:#fef9c3;}
+  .mj-rs-lp-vs .p.l{background:rgba(239,68,68,.26);border:1px solid #fca5a5;color:#fee2e2;}
+  .mj-rs-lp-vs .arrow{color:#fb923c;font-weight:900;letter-spacing:.04em;}
+
+  /* 3 格連拉燈號進度條（每 3 次亮滿 → 解鎖投降） */
+  .mj-rs-lp-dots{display:inline-flex;align-items:center;gap:.24em;}
+  .mj-rs-lp-dot{
+    width:.82em;height:.82em;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.4);
+    background:rgba(0,0,0,.38);
+    transition:all .2s ease;
+  }
+  .mj-rs-lp-dot.on{
+    background:radial-gradient(circle at 35% 35%, #fef08a, #f97316);
+    border-color:#fff;
+    box-shadow:0 0 .5em rgba(251,146,60,.95);
+  }
+  .mj-rs-lp-dot.full{
+    background:radial-gradient(circle at 35% 35%, #fff, #ef4444);
+    border-color:#fde047;
+    box-shadow:0 0 .65em rgba(239,68,68,.95);
+  }
+
+  .mj-rs-lp-stats{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.32em;
+  }
+  .mj-rs-lp-stat{
+    background:rgba(0,0,0,.34);
+    border:1px solid rgba(251,146,60,.32);
+    border-radius:.5em;
+    padding:.28em .3em;
+    text-align:center;
+  }
+  .mj-rs-lp-stat small{display:block;font-size:.54em;color:#fed7aa;font-weight:800;letter-spacing:.04em;}
+  .mj-rs-lp-stat b{display:block;font-size:.86em;color:#fef08a;font-weight:900;margin-top:.06em;}
+  .mj-rs-lp-stat.pool b{color:#fca5a5;}
+
+  .mj-rs-lp-btns{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.42em;
+  }
+  .mj-rs-lp-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08em;
+    min-height:3.1em;padding:.38em .55em;border-radius:.62em;
+    font-family:inherit;font-weight:900;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    border:2px solid #7c2d12;
+    transition:transform .1s ease, filter .12s ease;
+  }
+  .mj-rs-lp-btn:active{transform:translateY(.14em);}
+  .mj-rs-lp-btn .main{font-size:.84em;line-height:1.15;}
+  .mj-rs-lp-btn .sub{font-size:.56em;opacity:.92;font-weight:800;line-height:1.1;}
+  .mj-rs-lp-btn.pull{
+    background:linear-gradient(180deg,#fde047,#f97316);
+    color:#431407;border-color:#7c2d12;
+    box-shadow:0 .2em 0 #7c2d12, inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .mj-rs-lp-btn.kick{
+    background:linear-gradient(180deg,#fb7185,#be123c);
+    color:#fff;border-color:#4c0519;
+    box-shadow:0 .2em 0 #4c0519, inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mj-rs-lp-btn.surr-open{
+    grid-column:1 / -1;
+    min-height:2.75em;
+    background:linear-gradient(180deg,#ffffff,#e2e8f0);
+    color:#991b1b;border-color:#dc2626;
+    box-shadow:0 .2em 0 #7f1d1d, 0 0 .9em rgba(248,113,113,.55);
+    animation:mjActPulse .95s ease-in-out infinite;
+  }
+  .mj-rs-lp-btn.surr-lock{
+    grid-column:1 / -1;
+    min-height:2.15em;
+    background:rgba(15,23,42,.45);
+    color:#cbd5e1;border:1.5px dashed rgba(203,213,225,.32);
+    box-shadow:none;cursor:not-allowed;opacity:.82;
+  }
+  .mj-rs-lp-btn.surr-lock .main{font-size:.66em;}
+  .mj-rs-lp-btn.surr-lock .sub{font-size:.54em;color:#94a3b8;}
+  .mj-rs-foot .mj-mini-btn.pri{
+    flex:1 1 auto;min-width:8.5em;
+    background:linear-gradient(180deg,#86efac,#16a34a) !important;
+    color:#052e16 !important;border:2px solid #14532d !important;
+    box-shadow:0 .22em 0 #14532d, inset 0 1px 0 rgba(255,255,255,.65) !important;
+  }
+  @media (max-width:520px){
+    .mj-rs-lp-stats{gap:.24em;}
+    .mj-rs-lp-btns{grid-template-columns:1fr 1fr;}
+  }
+
   /* 提示 */
   .mj-toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.95);z-index:20;background:rgba(3,12,8,.92);color:#ffe066;border:.14em solid rgba(255,214,64,.55);border-radius:.6em;padding:.4em .9em;font-size:.82em;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap;box-shadow:0 .3em .9em rgba(0,0,0,.6);}
   .mj-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
@@ -21961,50 +22268,134 @@ function mjActSwap2Decision(doSwap) {
 }
 
 // ---- 港式台牌：拉 / 踢 / 連拉三次投降 ----
-function mjActLai(action) {
-  const my = mjMySeat;
-  mjTx((r, g) => {
-    if (!g || g.phase !== 'ended' || !g.result || g.result.type !== 'win') return false;
-    if (!Array.isArray(r.scores)) r.scores = [0, 0, 0, 0];
-    const w0 = g.result.winners && g.result.winners[0];
-    if (!w0) return false;
-    const loser = g.result.loser >= 0 ? g.result.loser : -1;
-    const st = r.laiState || { active: false, winner: w0.seat, loser, pulls: 0, kicked: false, pool: 0 };
+// ===== 港式台牌正宗「拉／踢半」記帳引擎（V12）=====
+function mjEnsureLaiLedger(room) {
+  if (!room.laiLedger || typeof room.laiLedger !== 'object') room.laiLedger = {};
+  if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
+  return room.laiLedger;
+}
 
-    if (action === 'pull') {
-      // 贏家拉：追注翻倍（最多記到連拉 3 次提示投降）
-      const add = Math.max(10, Math.round(w0.fan * 0.5));
-      st.active = true; st.winner = w0.seat; st.loser = loser;
-      st.pulls = (st.pulls || 0) + 1;
-      st.pool = (st.pool || 0) + add;
-      r.laiState = st;
-      g.log.push('🔥 ' + mjSeatName(r, w0.seat) + ' 發動「拉」（第 ' + st.pulls + ' 次，追注池 ' + st.pool + ' 番）！');
-      return true;
+// 處理一筆 (fromSeat 輸 fan 番給 toSeat) 的拉／踢半／第三家清數規則
+// 回傳本筆交易事件陣列，供結算畫面清楚展示
+function mjApplyLaiTx(room, game, fromSeat, toSeat, fan) {
+  const ledger = mjEnsureLaiLedger(room);
+  const events = [];
+  const f = Math.max(0, Number(fan) || 0);
+  if (fromSeat === toSeat || fromSeat < 0 || toSeat < 0) return events;
+
+  const nm = (s) => mjSeatName(room, s);
+
+  // 1) 第三家清數：贏家 toSeat 若原本有欠「非 fromSeat」的其他人 X，則無踢半，即時全額付給 X！
+  const existingDebts = Object.keys(ledger).filter(k => {
+    const e = ledger[k];
+    return e && e.from === toSeat && e.to !== fromSeat;
+  });
+  existingDebts.forEach(k => {
+    const e = ledger[k];
+    const pay = Math.max(0, Number(e.total) || 0);
+    if (pay > 0) {
+      room.scores[e.from] = (room.scores[e.from] || 0) - pay;
+      room.scores[e.to] = (room.scores[e.to] || 0) + pay;
     }
-    if (action === 'kick') {
-      // 輸家反踢：再加一倍追注
-      if (loser < 0) return false;
-      const add = Math.max(10, Math.round(w0.fan * 0.5));
-      st.active = true; st.kicked = true; st.pool = (st.pool || 0) + add;
-      r.laiState = st;
-      g.log.push('💥 ' + mjSeatName(r, loser) + ' 反手「踢」翻！（追注池 ' + st.pool + ' 番）');
-      return true;
+    const msg = '💸 ' + nm(e.from) + ' 胡第三家（無踢半），即時全額清數 ' + pay + ' 番給 ' + nm(e.to);
+    events.push({ kind: 'clear3', from: e.from, to: e.to, pay, msg });
+    if (game && Array.isArray(game.log)) game.log.push(msg);
+    delete ledger[k];
+  });
+
+  const sameKey = fromSeat + '_' + toSeat;
+  const oppKey = toSeat + '_' + fromSeat;
+
+  // 2) 踢半：原本方向相反（toSeat 欠 fromSeat），今局交易反轉 → 只需付 ⌊舊數 ÷ 2⌋（下捨），並改由 toSeat 拉 fromSeat（拉一）
+  if (ledger[oppKey]) {
+    const old = ledger[oppKey];
+    const kickPay = Math.floor((Number(old.total) || 0) / 2); // 下捨 round down
+    if (kickPay > 0) {
+      room.scores[toSeat] = (room.scores[toSeat] || 0) - kickPay;
+      room.scores[fromSeat] = (room.scores[fromSeat] || 0) + kickPay;
     }
+    delete ledger[oppKey];
+    ledger[sameKey] = { from: fromSeat, to: toSeat, count: 1, total: f, lastBase: f, prevTotal: 0 };
+    const msg = '⚡ 踢半！' + nm(toSeat) + ' 原欠 ' + nm(fromSeat) + ' ' + old.total + ' 番，下捨只需付 ' + kickPay + ' 番；改由 ' + nm(toSeat) + ' 拉 ' + nm(fromSeat) + '（拉一 ' + f + ' 番）';
+    events.push({ kind: 'kick', from: toSeat, to: fromSeat, oldTotal: old.total, pay: kickPay, newCount: 1, newTotal: f, msg });
+    if (game && Array.isArray(game.log)) game.log.push(msg);
+    return events;
+  }
+
+  // 3) 同向再贏（拉二／拉三…）：舊暫記 × 1.5（上捨 round up）＋ 今局新番
+  if (ledger[sameKey]) {
+    const old = ledger[sameKey];
+    const pulled = Math.ceil((Number(old.total) || 0) * 1.5); // 上捨 round up
+    const newTotal = pulled + f;
+    const newCount = (Number(old.count) || 1) + 1;
+    ledger[sameKey] = { from: fromSeat, to: toSeat, count: newCount, total: newTotal, lastBase: f, prevTotal: old.total };
+    const msg = '🔥 拉 ' + newCount + '！' + nm(toSeat) + ' 再贏 ' + nm(fromSeat) + '：⌈' + old.total + '×1.5⌉=' + pulled + ' + ' + f + ' = ' + newTotal + ' 番（暫記）';
+    events.push({ kind: 'pull', from: fromSeat, to: toSeat, prevTotal: old.total, pulled, add: f, newCount, newTotal, msg });
+    if (game && Array.isArray(game.log)) game.log.push(msg);
+    return events;
+  }
+
+  // 4) 新開始（拉一）：暫記本局番數，唔即時扣總分
+  ledger[sameKey] = { from: fromSeat, to: toSeat, count: 1, total: f, lastBase: f, prevTotal: 0 };
+  const msg = '🔥 拉 1！' + nm(fromSeat) + ' 暫欠 ' + nm(toSeat) + ' ' + f + ' 番（未即時結算）';
+  events.push({ kind: 'start', from: fromSeat, to: toSeat, newCount: 1, newTotal: f, msg });
+  if (game && Array.isArray(game.log)) game.log.push(msg);
+  return events;
+}
+
+// 結清單條拉數（投降或不再拉下去）
+function mjSettleLaiEntry(room, game, pairKey, reasonLabel) {
+  const ledger = mjEnsureLaiLedger(room);
+  const e = ledger[pairKey];
+  if (!e) return false;
+  const pay = Math.max(0, Number(e.total) || 0);
+  if (pay > 0) {
+    room.scores[e.from] = (room.scores[e.from] || 0) - pay;
+    room.scores[e.to] = (room.scores[e.to] || 0) + pay;
+  }
+  const msg = (reasonLabel || '💰 結清拉數') + '：' + mjSeatName(room, e.from) + ' 賠付 ' + pay + ' 番給 ' + mjSeatName(room, e.to) + '（拉 ' + e.count + '）';
+  if (game && Array.isArray(game.log)) game.log.push(msg);
+  delete ledger[pairKey];
+  return true;
+}
+
+// 全場最終結算時一次過清晒所有暫記拉數
+function mjSettleAllLai(room, game) {
+  const ledger = mjEnsureLaiLedger(room);
+  const keys = Object.keys(ledger);
+  keys.forEach(k => mjSettleLaiEntry(room, game, k, '🏆 完場自動結算'));
+  return keys.length;
+}
+
+// 更新手動拉／結清／投降按鈕處理
+function mjActLai(action, pairKeyArg) {
+  mjTx((r, g) => {
+    if (!g || g.phase !== 'ended') return false;
+    const ledger = mjEnsureLaiLedger(r);
+    const key = pairKeyArg || '';
+    const e = key ? ledger[key] : null;
     if (action === 'surrender') {
-      if (!st.pulls || st.pulls % 3 !== 0) return false;
-      // 連拉三次投降：結清追注池（輸家一次過賠半額投降金，結束連拉）
-      if (st.loser >= 0 && st.winner >= 0 && st.pool > 0) {
-        const pay = Math.max(1, Math.round(st.pool));
-        r.scores[st.loser] = (r.scores[st.loser] || 0) - pay;
-        r.scores[st.winner] = (r.scores[st.winner] || 0) + pay;
-        g.log.push('🏳️ ' + mjSeatName(r, st.loser) + ' 連拉三次投降！賠付追注 ' + pay + ' 番給 ' + mjSeatName(r, st.winner));
-      }
-      r.laiState = { active: false, winner: -1, loser: -1, pulls: 0, kicked: false, pool: 0 };
+      if (!e || !e.count || e.count % 3 !== 0) return false;
+      mjSettleLaiEntry(r, g, key, '🏳️ 連拉 ' + e.count + ' 次投降');
+      mjHaptic([60, 40, 60]);
+      return true;
+    }
+    if (action === 'settle') {
+      if (!e) return false;
+      mjSettleLaiEntry(r, g, key, '💰 停止追拉結清');
+      mjHaptic([25, 20, 25]);
+      return true;
+    }
+    if (action === 'settleAll') {
+      if (Object.keys(ledger).length === 0) return false;
+      mjSettleAllLai(r, g);
+      mjHaptic([35, 25, 35]);
       return true;
     }
     return false;
   });
 }
+
 
 // ---- 大廳設定：局數 & 出牌時間 ----
 function mjActSetOpt(key, val) {
@@ -22211,13 +22602,38 @@ function mjClaimOptions(room, game, seat, tileId) {
   return opts;
 }
 
+// 十三幺搶暗槓資格：只限「已經叫糊後」嘅玩家，喺「其他玩家新宣告暗槓」時先可以搶暗槓；原先已落桌嘅暗槓唔可以搶
+function mjCanRobClosedKongFor13Orphans(room, game, seat, tileId, kongSeat) {
+  if (!room || !game || seat === kongSeat) return false;
+  if (!tileId) return false;
+  // 必須過水未鎖定
+  if (game.passLock && game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0) return false;
+  // 必須自己已經係叫糊狀態（16 隻牌聽牌）
+  if (!mjIsTenpaiWith(room, game, seat)) return false;
+  // 加上該隻暗槓牌必須組成「十三幺」
+  const hand = (game.hands[seat] || []).concat([tileId]);
+  if ((game.melds[seat] || []).length > 0) return false;
+  const counts = {};
+  hand.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+  return !!(typeof checkThirteenOrphan === 'function' && checkThirteenOrphan(counts));
+}
+
 function mjClaimCapability(room, game, seat, tileId) {
   const hand = game.hands[seat] || [];
   const cnt = hand.filter(x => x === tileId).length;
   const srcSeat = (game.phase === 'robkong' ? (game.robKong || {}).seat : (game.claim || {}).seat);
   const opts = { hu: false, pong: false, kong: false, chow: [] };
+  if (game.phase === 'robkong') {
+    const rk = game.robKong || {};
+    if (rk.isClosed) {
+      opts.hu = mjCanRobClosedKongFor13Orphans(room, game, seat, tileId, rk.seat);
+    } else if (mjCanWinWith(room, game, seat, tileId, false)) {
+      opts.hu = true;
+      if (game.passLock && game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0) opts.hu = false;
+    }
+    return opts;
+  }
   if (mjCanWinWith(room, game, seat, tileId, false)) opts.hu = true;
-  if (game.phase === 'robkong') return opts;
   if (cnt >= 2) opts.pong = true;
   if (cnt >= 3) opts.kong = true;
   const t = TILE_MAP[tileId];
@@ -22359,6 +22775,7 @@ function mjFinishWin(room, game, opt) {
   if (opt.selfDraw && game.head > game.tail) baseKeys.push('seaFish');
   if (!opt.selfDraw && game.head > game.tail) baseKeys.push('riverFish');
   const results = [];
+  const laiEvents = [];
   winners.forEach(w => {
     const keys = baseKeys.slice();
     const special = [];
@@ -22444,17 +22861,29 @@ function mjFinishWin(room, game, opt) {
       keys: keys,
       hand: (game.hands[w] || []).slice().concat(opt.selfDraw ? [] : [opt.tile])
     });
+    // 正宗港式台牌拉／踢半／第三家清數：暫記拉數，唔即時扣總分（除非觸發踢半或第三家清數）
     if (opt.selfDraw) {
+      const isNonDealerSelf = (w !== game.dealer);
+      if (isNonDealerSelf && dBonus > 0) {
+        detail.push({ id: 'dealerBonusSelf', name: dStreak > 0 ? ('閒家自摸對連莊 ' + dStreak + ' 次（莊家另加）') : '閒家自摸對莊家（莊家另加）', fan: dBonus, cat: '基本' });
+      }
       active.forEach(s => {
         if (s === w) return;
-        room.scores[s] = (room.scores[s] || 0) - pts;
-        room.scores[w] = (room.scores[w] || 0) + pts;
+        const charge = (isNonDealerSelf && s === game.dealer) ? (pts + dBonus) : pts;
+        const evs = mjApplyLaiTx(room, game, s, w, charge);
+        evs.forEach(ev => laiEvents.push(ev));
       });
     } else {
-      room.scores[bySeat] = (room.scores[bySeat] || 0) - pts;
-      room.scores[w] = (room.scores[w] || 0) + pts;
+      const evs = mjApplyLaiTx(room, game, bySeat, w, pts);
+      evs.forEach(ev => laiEvents.push(ev));
     }
   });
+  game.laiEvents = laiEvents;
+  // 若已打滿指定局數，完場自動結清所有暫記拉數
+  const _maxR = Number(room.maxRounds) || 0;
+  if (_maxR > 0 && game.round >= _maxR) {
+    mjSettleAllLai(room, game);
+  }
   if (opt.rob) {
     (game.melds[bySeat] || []).forEach(m => {
       if (m.type === 'kong_added' && m.tile === opt.tile) m.type = 'pong';
@@ -22484,10 +22913,23 @@ function mjDoResolveClaim(room, game) {
     return true;
   }
   if (isRob) {
+    const wasClosed = !!c.isClosed;
     game.robKong = null;
+    if (wasClosed) {
+      if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
+      mjActiveSeats(room).forEach(s => {
+        if (s === c.seat) return;
+        room.scores[s] = (room.scores[s] || 0) - 5;
+        room.scores[c.seat] = (room.scores[c.seat] || 0) + 5;
+      });
+      game.log.push(mjSeatName(room, c.seat) + ' 暗槓（無人搶暗槓，每家收 5 番）');
+      if (!Array.isArray(game.chainKong)) game.chainKong = [0, 0, 0, 0];
+      game.chainKong[c.seat] = (game.chainKong[c.seat] || 0) + 1;
+    }
     const t = mjGiveTile(game, c.seat, true);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
-    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
+    if (mjCheckFlowerHu(room, game)) return true;
+    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + mjDiscardMs(room);
     return true;
   }
   const byType = (type) => claimers.filter(s => c.claims[s].type === type).sort((a, b) => dist(a) - dist(b));
@@ -22598,6 +23040,14 @@ function mjActKongClosed(tile) {
     (game.melds[my] = game.melds[my] || []).push({ type: 'kong_closed', tile: tile, from: my });
     game.drawn = null;
     game.chase = { tile: null, seats: [] };
+    // 檢查有冇其他「已叫糊」嘅玩家可以用「十三幺」搶今次新宣告嘅暗槓
+    const canRob13 = mjActiveSeats(room).filter(s => s !== my && mjCanRobClosedKongFor13Orphans(room, game, s, tile, my));
+    if (canRob13.length > 0) {
+      game.phase = 'robkong';
+      game.robKong = { seat: my, tile: tile, isClosed: true, createdAt: Date.now(), deadline: Date.now() + MJ_ROB_MS, claims: {} };
+      game.log.push(mjSeatName(room, my) + ' 暗槓（等待十三幺搶暗槓…）');
+      return true;
+    }
     if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
     mjActiveSeats(room).forEach(s => {
       if (s === my) return;
@@ -24150,7 +24600,7 @@ function mjActionsHTML(room, game, my) {
     const c = isRob ? game.robKong : game.claim;
     if (c && c.seat !== my && !(c.claims && c.claims[my])) {
       const o = mjClaimCapability(room, game, my, c.tile);
-      if (o.hu) parts.push('<button type="button" class="mj-act hu" data-mj="claim" data-type="hu">' + (isRob ? '搶槓胡' : '胡') + '！</button>');
+      if (o.hu) parts.push('<button type="button" class="mj-act hu" data-mj="claim" data-type="hu">' + (isRob ? (c.isClosed ? '搶暗槓胡（十三幺）' : '搶槓胡') : '胡') + '！</button>');
       if (!isRob) {
         if (o.kong) parts.push('<button type="button" class="mj-act kong" data-mj="claim" data-type="kong">槓</button>');
         if (o.pong) parts.push('<button type="button" class="mj-act pong" data-mj="claim" data-type="pong">碰</button>');
@@ -24309,64 +24759,237 @@ function mjDetailHTML(detail) {
   return html;
 }
 
+function mjResultHighlightTags(detail) {
+  if (!Array.isArray(detail)) return '';
+  const hotIds = { heavenWin: 'hot', earthWin: 'hot', humanWin: 'hot', tianDing: 'hot', deiDing: 'hot', eightFlowers: 'flower', sevenRobOne: 'flower', oneRobSeven: 'flower', flowerDraw: 'flower', mixFK: 'flower', kongDraw: 'kong', dealerBonus: '', baseFan: '' };
+  const pills = [];
+  detail.forEach(d => {
+    if (!d || !d.id || !Object.prototype.hasOwnProperty.call(hotIds, d.id)) return;
+    const cls = hotIds[d.id];
+    pills.push('<span class="mj-rs-tag' + (cls ? (' ' + cls) : '') + '">' + escapeHtml(d.name || d.id) + ' +' + (Number(d.fan) || 0) + '</span>');
+  });
+  return pills.length ? ('<div class="mj-rs-tags">' + pills.join('') + '</div>') : '';
+}
+
+
 function mjResultHTML(room, game) {
   const r = game.result;
   if (!r) return '';
-  let html = '<div class="mj-res-card"><div class="mj-res-ribbon">第 ' + game.round + ' 局</div>';
-  if (Array.isArray(game.flowerHuLog) && game.flowerHuLog.length > 0) {
-    game.flowerHuLog.forEach(fh => {
-      html += '<div class="mj-flower-note">🌺 ' + escapeHtml(fh.text) + '</div>';
-    });
-  }
-  if (r.type === 'draw') {
-    html += '<div class="mj-res-head">🀄 荒牌流局</div>';
-    html += '<div class="mj-res-sub">呢局冇人胡牌，由下一家做莊。</div>';
-  } else {
-    const head = r.eightFlowers ? '🌊 八仙過海！（8 花）' : (r.rob ? '💥 搶槓胡！' : (r.selfDraw ? '✨ 自摸！' : '🎉 食胡！'));
-    html += '<div class="mj-res-head">' + head + '</div>';
-    r.winners.forEach(w => {
-      const nm = escapeHtml(mjSeatName(room, w.seat));
-      html += '<div class="mj-res-sub">' + nm + ' ' + (w.selfDraw ? '自摸' : '食 ' + escapeHtml(mjSeatName(room, r.loser)) + ' 出銃') + (r.winners.length > 1 ? '（雙／三響）' : '') + '</div>';
-      html += '<div class="mj-res-total">' + w.fan + '<small>番</small></div>';
-      html += '<div class="mj-res-list">' + mjDetailHTML(w.detail) + '</div>';
-    });
-  }
-  const scores = room.scores || [0, 0, 0, 0];
-  let scoreHtml = '';
-  for (let i = 0; i < 4; i++) {
-    const nm = escapeHtml(mjShort(mjSeatName(room, i), 8));
-    scoreHtml += '<div class="mj-res-item"><span>' + nm + '</span><b style="color:' + (scores[i] < 0 ? '#fca5a5' : '#ffe066') + ';">' + mjScoreText(scores[i]) + '</b></div>';
-  }
-  html += '<div class="mj-res-cat">總分</div><div class="mj-res-scores">' + scoreHtml + '</div>';
-  const ls = room.laiState || {};
-  if (r.type === 'win' && !r.eightFlowers) {
-    const pulls = ls.pulls || 0;
-    html += '<div class="mj-lai-box"><div class="tit">🔥 港式台牌・拉／踢' + (pulls > 0 ? ('（已連拉 ' + pulls + ' 次・追注池 ' + (ls.pool || 0) + ' 番）') : '') + '</div><div class="mj-lai-btns">';
-    if (mjIsHost(room) || (r.winners && r.winners.some(w => w.seat === mjMySeat))) {
-      html += '<button type="button" class="mj-act lai" data-mj="lai" data-a="pull">🔥 拉（追注）</button>';
-    }
-    if (r.loser === mjMySeat) {
-      html += '<button type="button" class="mj-act kick" data-mj="lai" data-a="kick">💥 踢（反加倍）</button>';
-    }
-    if (pulls > 0 && pulls % 3 === 0 && (r.loser === mjMySeat || ls.loser === mjMySeat || mjIsHost(room))) {
-      html += '<button type="button" class="mj-act surr" data-mj="lai" data-a="surrender">🏳️ 連拉 ' + pulls + ' 次投降</button>';
-    }
-    html += '</div></div>';
-  }
+  const wins = ['東', '南', '西', '北'];
   const maxR = Number(room.maxRounds) || 0;
   const isFinal = maxR > 0 && game.round >= maxR;
-  if (isFinal) {
-    html += '<div class="mj-flower-note" style="background:rgba(234,179,8,.25);border-color:#fde047;color:#fef9c3;">🏆 已完成全部 ' + maxR + ' 局！以上為最終總成績。</div>';
+  const dStreak = Math.max(0, Number(room.dealerStreak) || 0);
+  const dealerName = escapeHtml(mjShort(mjSeatName(room, game.dealer), 6));
+  const scores = room.scores || [0, 0, 0, 0];
+  const winnerSeats = new Set((r.winners || []).map(w => w.seat));
+
+  // Hero 狀態與標題
+  let heroCls = 'draw';
+  let headTxt = '🀄 荒牌流局';
+  let subTxt = '呢局冇人胡牌，由下一家做莊。';
+  if (r.type === 'win') {
+    heroCls = (r.eightFlowers || r.flowerHu) ? 'flower' : 'win';
+    if (r.eightFlowers) {
+      headTxt = '🌊 八仙過海！（8 花）';
+      subTxt = '集齊全部 8 隻花・通殺三家';
+    } else if (r.flowerHu && r.alsoHandWin) {
+      headTxt = '🌺 花胡＋副牌雙料食糊！';
+      subTxt = '補花後副牌亦食到糊・兩副疊加結算';
+    } else if (r.flowerHu) {
+      headTxt = '🌺 花胡即時結算！';
+      subTxt = '花牌搶胡成功';
+    } else if (r.rob) {
+      headTxt = '💥 搶槓胡！';
+      subTxt = '食 ' + escapeHtml(mjSeatName(room, r.loser)) + ' 加槓牌';
+    } else if (r.selfDraw) {
+      headTxt = '✨ 自摸！';
+      subTxt = '通殺三家各付全額番數';
+    } else {
+      headTxt = (r.winners && r.winners.length > 1) ? '🎉 雙／三響食胡！' : '🎉 食胡！';
+      subTxt = escapeHtml(mjSeatName(room, r.loser)) + ' 出銃';
+    }
   }
+
+  let body = '';
+  body += '<div class="mj-rs-hero ' + heroCls + '">' +
+    '<div class="mj-rs-pills">' +
+      '<span class="mj-rs-pill">第 ' + game.round + (maxR > 0 ? (' / ' + maxR) : '') + ' 局</span>' +
+      '<span class="mj-rs-pill dealer">莊：' + dealerName + (dStreak > 0 ? ('・連' + dStreak) : '') + '</span>' +
+      (r.eightFlowers || r.flowerHu ? '<span class="mj-rs-pill" style="border-color:#f472b6;color:#fce7f3;">🌺 花胡局</span>' : '') +
+    '</div>' +
+    '<div class="mj-rs-head">' + headTxt + '</div>' +
+    '<div class="mj-rs-sub">' + subTxt + '</div>' +
+  '</div>';
+
+  // 贏家主視覺卡片
+  if (r.type === 'win' && Array.isArray(r.winners)) {
+    r.winners.forEach(w => {
+      const ws = w.seat;
+      const nm = escapeHtml(mjSeatName(room, ws));
+      const modeDesc = r.flowerHu
+        ? (r.alsoHandWin ? '花胡＋副牌疊加' : '花胡搶糊')
+        : (w.selfDraw ? '自摸' : ('食 ' + escapeHtml(mjSeatName(room, r.loser)) + ' 出銃'));
+      body += '<div class="mj-rs-winner">';
+      body += '<div class="mj-rs-win-top">' +
+        '<div class="mj-rs-who"><span class="nm">🏆 ' + wins[ws] + '・' + nm + '</span><span class="desc">' + modeDesc + '</span></div>' +
+        '<div class="mj-rs-bigfan"><b>' + (Number(w.fan) || 0) + '</b><small>番</small></div>' +
+      '</div>';
+
+      if (r.flowerHu && r.alsoHandWin) {
+        body += '<div class="mj-rs-split">' +
+          '<span class="fl">🌺 花胡 +' + (Number(w.flowerFan) || 0) + ' 番</span>' +
+          '<span class="hd">🀄 副牌 +' + (Number(w.handFan) || 0) + ' 番</span>' +
+        '</div>';
+      }
+
+      body += mjResultHighlightTags(w.detail);
+
+      // 贏家手牌＋副露＋16-bit花牌（一排完整顯示，暗槓對別人蓋牌）
+      const wHand = mjSortHand((w.hand && w.hand.length ? w.hand : (game.hands && game.hands[ws])) || []);
+      const wMelds = (game.melds && game.melds[ws]) || [];
+      const wFlowers = (game.flowers && game.flowers[ws]) || [];
+      if (wHand.length || wMelds.length || wFlowers.length) {
+        body += '<div class="mj-rs-hand-box">';
+        if (wHand.length) body += '<div class="mj-rs-hand">' + wHand.map(id => mjTileHTML(id, 'xs')).join('') + '</div>';
+        if (wMelds.length || wFlowers.length) {
+          body += '<div class="mj-rs-melds">' +
+            (wMelds.length ? mjMeldsHTML(wMelds, 'xs', ws === mjMySeat) : '') +
+            (wFlowers.length ? mjFlowersHTML(wFlowers) : '') +
+          '</div>';
+        }
+        body += '</div>';
+      }
+
+      body += '<details class="mj-rs-det-wrap" open><summary class="mj-rs-det-toggle"><span>📜 番數明細（共 ' + ((w.detail && w.detail.length) || 0) + ' 項）</span><span class="arr"></span></summary>' +
+        '<div class="mj-rs-detail" style="margin-top:.24em;">' + mjDetailHTML(w.detail) + '</div></details>';
+      body += '</div>';
+    });
+  }
+
+  // ===== 港式台牌正宗「拉／踢半」記帳面板（V12）=====
+  const ledger = (room.laiLedger && typeof room.laiLedger === 'object') ? room.laiLedger : {};
+  const ledgerKeys = Object.keys(ledger);
+  const roundLaiEvs = Array.isArray(game.laiEvents) ? game.laiEvents : [];
+
+  if (roundLaiEvs.length > 0 || ledgerKeys.length > 0) {
+    body += '<div class="mj-rs-lp">';
+    body += '<div class="mj-rs-lp-top">' +
+      '<span class="mj-rs-lp-title">🔥 港式台牌・拉／踢半帳簿</span>' +
+      '<span style="font-size:.66em;color:#fde68a;font-weight:900;">拉 ×1.5↑ ／ 踢 ÷2↓</span>' +
+    '</div>';
+
+    // 本局觸發的拉／踢半／第三家清數紀錄
+    if (roundLaiEvs.length > 0) {
+      body += '<div style="display:flex;flex-direction:column;gap:.22em;margin:.3em 0;">';
+      roundLaiEvs.forEach(ev => {
+        const bg = ev.kind === 'kick' ? 'rgba(244,63,94,.22)' : (ev.kind === 'clear3' ? 'rgba(14,165,233,.2)' : 'rgba(245,158,11,.2)');
+        const bd = ev.kind === 'kick' ? '#fb7185' : (ev.kind === 'clear3' ? '#38bdf8' : '#fbbf24');
+        body += '<div style="font-size:.72em;line-height:1.35;padding:.24em .48em;border-radius:.42em;background:' + bg + ';border:1px solid ' + bd + ';color:#fef9c3;">' + escapeHtml(ev.msg) + '</div>';
+      });
+      body += '</div>';
+    }
+
+    // 目前待結算嘅所有對家拉數
+    if (ledgerKeys.length > 0) {
+      body += '<div style="display:flex;flex-direction:column;gap:.35em;margin-top:.32em;">';
+      ledgerKeys.forEach(k => {
+        const e = ledger[k];
+        if (!e) return;
+        const canSurr = (e.count > 0 && e.count % 3 === 0);
+        const remain = canSurr ? 0 : (3 - (e.count % 3));
+        const nextPulled = Math.ceil((Number(e.total) || 0) * 1.5);
+        const kickHalf = Math.floor((Number(e.total) || 0) / 2);
+        const isInvolved = (mjMySeat === e.from || mjMySeat === e.to || mjIsHost(room));
+        body += '<div style="padding:.36em .5em;border-radius:.52em;background:rgba(0,0,0,.32);border:1px solid rgba(251,191,36,.45);">';
+        body += '<div style="display:flex;justify-content:space-between;align-items:center;gap:.4em;flex-wrap:wrap;">' +
+          '<span style="font-size:.76em;font-weight:900;color:#fef08a;">' + wins[e.to] + '・' + escapeHtml(mjShort(mjSeatName(room, e.to), 6)) + ' 拉 ' + wins[e.from] + '・' + escapeHtml(mjShort(mjSeatName(room, e.from), 6)) + '（拉 ' + e.count + '）</span>' +
+          '<b style="font-size:.9em;color:#fb923c;">暫記 ' + e.total + ' 番</b>' +
+        '</div>';
+        body += '<div style="font-size:.66em;color:#fde68a;opacity:.9;margin-top:.14em;">再拉：⌈×1.5⌉ = ' + nextPulled + ' 番＋新番　｜　踢半：⌊÷2⌋ = ' + kickHalf + ' 番</div>';
+        if (isInvolved) {
+          body += '<div class="mj-rs-lp-btns" style="margin-top:.3em;">';
+          if (canSurr) {
+            body += '<button type="button" class="mj-rs-lp-btn surr-open" data-mj="lai" data-a="surrender" data-k="' + k + '">' +
+              '<span class="main">🏳️ 連拉 ' + e.count + ' 次・投降結清</span>' +
+              '<span class="sub">賠付 ' + e.total + ' 番給 ' + escapeHtml(mjShort(mjSeatName(room, e.to), 5)) + '</span>' +
+            '</button>';
+          } else {
+            body += '<span style="font-size:.65em;color:#cbd5e1;align-self:center;">再連拉 ' + remain + ' 次先可投降</span>';
+          }
+          body += '<button type="button" class="mj-rs-lp-btn" style="background:linear-gradient(180deg,#bae6fd,#0284c7);color:#fff;border-color:#075985;" data-mj="lai" data-a="settle" data-k="' + k + '">' +
+            '<span class="main">💰 結清（停止追拉）</span>' +
+            '<span class="sub">' + escapeHtml(mjShort(mjSeatName(room, e.from), 4)) + ' 付 ' + e.total + ' 番</span>' +
+          '</button>';
+          body += '</div>';
+        }
+        body += '</div>';
+      });
+      if (ledgerKeys.length > 1 && mjIsHost(room)) {
+        body += '<button type="button" class="mj-mini-btn" style="margin-top:.2em;align-self:center;" data-mj="lai" data-a="settleAll">💰 一次過結清全部 ' + ledgerKeys.length + ' 條拉數</button>';
+      }
+      body += '</div>';
+    }
+    body += '</div>';
+  }
+
+  // 本局特殊事件摘要
+  const evs = [];
+  if (Array.isArray(game.flowerHuLog)) {
+    game.flowerHuLog.forEach(fh => evs.push('<div class="mj-rs-ev flower">🌺 ' + escapeHtml(fh.text) + '</div>'));
+  }
+  const logArr = Array.isArray(game.log) ? game.log : [];
+  logArr.forEach(line => {
+    if (typeof line !== 'string') return;
+    if (line.indexOf('追牌') >= 0) evs.push('<div class="mj-rs-ev chase">' + escapeHtml(line) + '</div>');
+    else if (line.indexOf('完成換牌') >= 0) evs.push('<div class="mj-rs-ev swap">🎲 ' + escapeHtml(line) + '</div>');
+    else if (line.indexOf('暗槓') >= 0) evs.push('<div class="mj-rs-ev">🀄 ' + escapeHtml(line) + '</div>');
+  });
+  if (evs.length) {
+    body += '<div class="mj-rs-events">' + evs.slice(-6).join('') + '</div>';
+  }
+
+  // 四家總分排行榜
+  const ranked = [0, 1, 2, 3].map(i => ({ seat: i, sc: Number(scores[i]) || 0 })).sort((a, b) => b.sc - a.sc);
+  const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+  let boardHtml = '';
+  ranked.forEach((row, idx) => {
+    const i = row.seat;
+    const info = mjSeatInfo(room, i);
+    const nm = escapeHtml(mjShort(mjSeatName(room, i), 8));
+    const isWin = winnerSeats.has(i);
+    const isMe = (i === mjMySeat);
+    boardHtml += '<div class="mj-rs-row' + (isWin ? ' is-win' : '') + (isMe ? ' is-me' : '') + '">' +
+      '<div class="mj-rs-row-l">' +
+        '<span class="mj-rs-rank">' + medals[idx] + '</span>' +
+        '<span class="mj-rs-nm">' + wins[i] + '・' + nm + '</span>' +
+        (i === game.dealer ? '<span class="mj-rs-badge">莊</span>' : '') +
+        (mjIsBot(info) ? '<span class="mj-rs-badge bot">🤖</span>' : '') +
+      '</div>' +
+      '<b class="mj-rs-sc ' + (row.sc < 0 ? 'neg' : 'pos') + '">' + mjScoreText(row.sc) + '</b>' +
+    '</div>';
+  });
+  body += '<div class="mj-rs-sec-tit"><span>總分排行</span><span>' + (maxR > 0 ? ('共 ' + maxR + ' 局') : '無限局') + '</span></div>' +
+    '<div class="mj-rs-board">' + boardHtml + '</div>';
+
+  if (isFinal) {
+    const champ = ranked[0];
+    body += '<div class="mj-rs-final">🏆 已完成全部 ' + maxR + ' 局！全場冠軍：' + escapeHtml(mjSeatName(room, champ.seat)) + '（' + mjScoreText(champ.sc) + ' 分）</div>';
+  }
+
+  // 底部固定按鈕列
   const btns = [];
   if (mjIsHost(room)) {
-    if (!isFinal) btns.push('<button type="button" class="mj-mini-btn" data-mj="next">下一局 ▶</button>');
+    if (!isFinal) btns.push('<button type="button" class="mj-mini-btn pri" data-mj="next">下一局 ▶</button>');
+  } else {
+    btns.push('<span class="mj-wait">等待房主開始下一局…</span>');
   }
-  else btns.push('<span class="mj-wait">等待房主開始下一局…</span>');
-  btns.push('<button type="button" class="mj-mini-btn" data-mj="copyLog" style="background:linear-gradient(180deg,#bae6fd,#38bdf8);color:#082f49;">📋 複製紀錄</button>');
-  btns.push('<button type="button" class="mj-mini-btn" data-mj="leave" style="background:linear-gradient(180deg,#c7d2d9,#8d9aa3);">離開房間</button>');
-  html += '<div class="mj-res-btns">' + btns.join('') + '</div></div>';
-  return html;
+  btns.push('<button type="button" class="mj-mini-btn" data-mj="copyLog" style="background:linear-gradient(180deg,#bae6fd,#38bdf8);color:#082f49;border-color:#0369a1;">📋 紀錄</button>');
+  btns.push('<button type="button" class="mj-mini-btn" data-mj="leave" style="background:linear-gradient(180deg,#cbd5e1,#94a3b8);color:#0f172a;border-color:#475569;">離開</button>');
+
+  return '<div class="mj-rs-card">' +
+    '<div class="mj-rs-scroll">' + body + '</div>' +
+    '<div class="mj-rs-foot">' + btns.join('') + '</div>' +
+  '</div>';
 }
 
 function mjRenderClocks() {
@@ -24434,7 +25057,7 @@ function mjBindEvents() {
     if (act === 'swapPick') { mjActSwapDrawPick(t.dataset.owner, t.dataset.idx); return; }
     if (act === 'swap2Yes') { mjActSwap2Decision(true); return; }
     if (act === 'swap2No') { mjActSwap2Decision(false); return; }
-    if (act === 'lai') { mjActLai(t.dataset.a); return; }
+    if (act === 'lai') { mjActLai(t.dataset.a, t.dataset.k || ''); return; }
     if (act === 'setOpt') { mjActSetOpt(t.dataset.k, t.dataset.v); return; }
     if (act === 'togglePeek') { mjPeekOpen = !mjPeekOpen; mjHaptic(12); if (mjRoom && mjRoom.game) mjRenderMe(mjRoom, mjRoom.game); return; }
     if (act === 'robSevenYes') { mjActRobSeven(true); return; }
