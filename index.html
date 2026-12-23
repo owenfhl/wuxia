@@ -3410,7 +3410,7 @@
     gap:1px!important;
     width:100%!important;
     max-width:100%!important;
-    padding:.22em .04em .14em!important;
+    padding:.14em 1px .1em!important;
     border-top:2px solid rgba(212,164,55,.45)!important;
     background:linear-gradient(180deg,rgba(24,15,8,.35) 0%,rgba(12,8,4,.72) 100%)!important;
     overflow:visible!important;
@@ -3418,11 +3418,11 @@
   }
   #mjGame #mjMeHand .mj-hand-tile{
     flex:0 0 auto!important;
-    width:calc((100% - 14px - .38em) / 17.08)!important;
-    max-width:6.2em!important;
+    width:calc((100% - 16px - .24em) / 17.02)!important;
+    max-width:7.4em!important;
     min-width:0!important;
     height:auto!important;
-    aspect-ratio:0.72 / 1!important;
+    aspect-ratio:0.68 / 1!important;
     border-radius:.22em!important;
     background:#fffdf6!important;
     box-shadow:0 3px 0 #1d3528,0 4px 6px rgba(0,0,0,.48)!important;
@@ -3430,7 +3430,7 @@
   }
   #mjGame #mjMeHand .mj-hand-tile .mj-tile{width:100%!important;height:100%!important;display:block!important;}
   #mjGame #mjMeHand .mj-hand-tile .mj-tile img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;}
-  #mjGame #mjMeHand .mj-hand-tile.drawn{margin-left:.36em!important;position:relative!important;}
+  #mjGame #mjMeHand .mj-hand-tile.drawn{margin-left:.22em!important;position:relative!important;}
   #mjGame #mjMeHand .mj-hand-tile.drawn::before{
     content:'';position:absolute;left:10%;right:10%;bottom:-.18em;height:.16em;
     border-radius:2px;background:#fde047;box-shadow:0 0 .45em rgba(250,204,21,.95);pointer-events:none;
@@ -22491,7 +22491,7 @@ function mjIsDingSeat(game, s) {
 }
 function mjDealerBonusFan(room) {
   const st = Math.max(0, Number(room && room.dealerStreak) || 0);
-  return Math.min(11, 1 + 2 * st); // 1 / 3 / 5 / 7 / 9 / 11 (最大 11)
+  return 1 + 2 * st; // 正宗台牌 2N+1：1 / 3 / 5 / 7 / 9 / 11 / 13...（不設上限）
 }
 let mjSwapPicked = []; // [{id, idx}]
 let mjHandView = [];
@@ -22643,7 +22643,22 @@ function mjBuildWall() {
   return wall;
 }
 
-function mjGiveTile(game, seat, fromTail) {
+function mjPayFlowerSetImmediate(room, game, seat, kind, eachFan) {
+  if (!room || !game || !game.flowerSetBonus) return;
+  const paidKey = kind === 'grass' ? 'grassPaid' : 'fullPaid';
+  if (!Array.isArray(game.flowerSetBonus[paidKey])) game.flowerSetBonus[paidKey] = [false, false, false, false];
+  if (game.flowerSetBonus[paidKey][seat]) return;
+  game.flowerSetBonus[paidKey][seat] = true;
+  if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
+  const active = mjActiveSeats(room);
+  active.forEach(o => {
+    if (o === seat) return;
+    room.scores[seat] = (room.scores[seat] || 0) + eachFan;
+    room.scores[o] = (room.scores[o] || 0) - eachFan;
+  });
+}
+
+function mjGiveTile(game, seat, fromTail, room) {
   let useTail = !!fromTail;
   let guard = 0;
   while (game.head <= game.tail && guard++ < 40) {
@@ -22651,17 +22666,24 @@ function mjGiveTile(game, seat, fromTail) {
     if (mjIsFlower(id)) {
       game.flowers[seat].push(id);
       game.lastFlowerSeat = seat;
-      if (!game.flowerSetBonus) game.flowerSetBonus = { grass: [false, false, false, false], full: [false, false, false, false] };
+      if (!game.flowerSetBonus) game.flowerSetBonus = {
+        grass: [false, false, false, false],
+        full: [false, false, false, false],
+        grassPaid: [false, false, false, false],
+        fullPaid: [false, false, false, false],
+      };
       const fls = game.flowers[seat];
       const redN = fls.filter(x => x.charAt(1) === 'R').length;
       const blueN = fls.filter(x => x.charAt(1) === 'B').length;
       if ((redN >= 3 || blueN >= 3) && !game.flowerSetBonus.grass[seat]) {
         game.flowerSetBonus.grass[seat] = true;
-        if (Array.isArray(game.log)) game.log.push('🌸 一台草！座位 ' + (seat + 1) + ' 其他三家各賠 3 番');
+        mjPayFlowerSetImmediate(room, game, seat, 'grass', 2);
+        if (Array.isArray(game.log)) game.log.push('🌸 一台草！座位 ' + (seat + 1) + ' 馬上收其他三家各賠 2 番');
       }
       if ((redN >= 4 || blueN >= 4) && !game.flowerSetBonus.full[seat]) {
         game.flowerSetBonus.full[seat] = true;
-        if (Array.isArray(game.log)) game.log.push('🌺 一台花！座位 ' + (seat + 1) + ' 其他三家各賠 5 番');
+        mjPayFlowerSetImmediate(room, game, seat, 'full', 5);
+        if (Array.isArray(game.log)) game.log.push('🌺 一台花！座位 ' + (seat + 1) + ' 馬上收其他三家各賠 5 番');
       }
       game.lastFlowerId = id;
       if (!Array.isArray(game.chainFlower)) game.chainFlower = [0, 0, 0, 0];
@@ -22726,7 +22748,7 @@ function mjNewGame(room, roundNo, dealer) {
     log: []
   };
   const active = mjActiveSeats(room);
-  active.forEach(s => { for (let i = 0; i < 16; i++) mjGiveTile(game, s, false); });
+  active.forEach(s => { for (let i = 0; i < 16; i++) mjGiveTile(game, s, false, room); });
   // 莊家換牌前唔抽取頭牌，全員先完成換牌再摸頭牌！
   game.log.push('第 ' + roundNo + ' 局開始，莊家：' + mjSeatName(room, dealer) + '・骰出 ' + swapRoll + '（換 ' + swapCount + ' 張）');
   return game;
@@ -23517,7 +23539,13 @@ function mjClaimCapability(room, game, seat, tileId) {
   const srcSeat = (game.phase === 'robkong' ? (game.robKong || {}).seat : (game.claim || {}).seat);
   const opts = { hu: false, pong: false, kong: false, chow: [] };
   if (mjCanWinWith(room, game, seat, tileId, false)) opts.hu = true;
-  if (game.phase === 'robkong') return opts;
+  if (game.phase === 'robkong') {
+    if (game && game.passLock && opts.hu && (
+      (Array.isArray(game.passLock.huAny) && game.passLock.huAny[seat]) ||
+      (game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0)
+    )) opts.hu = false;
+    return opts;
+  }
   if (cnt >= 2) opts.pong = true;
   if (cnt >= 3) opts.kong = true;
   const t = TILE_MAP[tileId];
@@ -23623,7 +23651,7 @@ function mjApplyClaimMeld(room, game, seat, c, kind) {
     game.log.push(mjSeatName(room, seat) + ' 明槓 ' + mjTileText(tile));
     if (!Array.isArray(game.chainKong)) game.chainKong = [0, 0, 0, 0];
     game.chainKong[seat] = (game.chainKong[seat] || 0) + 1;
-    const t = mjGiveTile(game, seat, true);
+    const t = mjGiveTile(game, seat, true, room);
     if (t == null) { mjFinishDrawGame(room, game); return; }
     game.drawn = t; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
     return;
@@ -23641,22 +23669,37 @@ function mjApplyClaimMeld(room, game, seat, c, kind) {
 }
 
 // ---- 食換限制（碰／上後禁即刻打同款或邊上關聯牌）----
+function mjParseNumTileId(id) {
+  const s = String(id || '');
+  let m = /^(wan|tong|so)([1-9])$/.exec(s);
+  if (m) return { suit: m[1], rank: parseInt(m[2], 10), fmt: 'prefix' };
+  m = /^([1-9])([mps])$/.exec(s);
+  if (m) return { suit: m[2], rank: parseInt(m[1], 10), fmt: 'suffix' };
+  return null;
+}
+
+function mjFormatNumTileId(p, rank) {
+  if (!p || rank < 1 || rank > 9) return null;
+  return p.fmt === 'prefix' ? (p.suit + rank) : (rank + p.suit);
+}
+
 function mjCalcNoDiscard(kind, tile, pair) {
   if (!tile) return [];
   if (kind === 'pong') return [tile];
   if (kind === 'chow' && Array.isArray(pair) && pair.length >= 2) {
-    const suit = tile.charAt(1);
     const out = [tile];
-    if (suit === 'm' || suit === 'p' || suit === 's') {
-      const rT = parseInt(tile.charAt(0), 10);
-      const ranks = [tile, pair[0], pair[1]]
-        .map(x => parseInt(String(x).charAt(0), 10))
-        .sort((a, b) => a - b);
-      if (ranks.length === 3 && ranks[0] + 1 === ranks[1] && ranks[1] + 1 === ranks[2]) {
-        if (rT === ranks[2] && ranks[0] - 1 >= 1) {
-          out.push((ranks[0] - 1) + suit);
-        } else if (rT === ranks[0] && ranks[2] + 1 <= 9) {
-          out.push((ranks[2] + 1) + suit);
+    const pT = mjParseNumTileId(tile);
+    const p0 = mjParseNumTileId(pair[0]);
+    const p1 = mjParseNumTileId(pair[1]);
+    if (pT && p0 && p1 && pT.suit === p0.suit && pT.suit === p1.suit) {
+      const ranks = [pT.rank, p0.rank, p1.rank].sort((a, b) => a - b);
+      if (ranks[0] + 1 === ranks[1] && ranks[1] + 1 === ranks[2]) {
+        if (pT.rank === ranks[2] && ranks[0] - 1 >= 1) {
+          const extra = mjFormatNumTileId(pT, ranks[0] - 1);
+          if (extra) out.push(extra);
+        } else if (pT.rank === ranks[0] && ranks[2] + 1 <= 9) {
+          const extra = mjFormatNumTileId(pT, ranks[2] + 1);
+          if (extra) out.push(extra);
         }
       }
     }
@@ -23678,6 +23721,13 @@ function mjIsTileNoDiscard(game, seat, tileId, hand) {
 }
 
 function mjFinishDrawGame(room, game) {
+  if (game && game.flowerSetBonus && !game.flowerSetSettled) {
+    game.flowerSetSettled = true;
+    mjActiveSeats(room).forEach(s => {
+      if (game.flowerSetBonus.grass && game.flowerSetBonus.grass[s]) mjPayFlowerSetImmediate(room, game, s, 'grass', 2);
+      if (game.flowerSetBonus.full && game.flowerSetBonus.full[s]) mjPayFlowerSetImmediate(room, game, s, 'full', 5);
+    });
+  }
   game.result = { type: 'draw', winners: [], tile: null, selfDraw: false, loser: null, rob: false, round: game.round };
   game.phase = 'ended';
   game.claim = null;
@@ -23694,17 +23744,12 @@ function mjFinishWin(room, game, opt) {
   const active = mjActiveSeats(room);
   const multi = winners.length;
   if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
+  // 一台草(2)/一台花(5) 已改為摸到即時派彩；此處僅作後備，確保未派彩者補派一次且絕不重覆
   if (game.flowerSetBonus && !game.flowerSetSettled) {
     game.flowerSetSettled = true;
     active.forEach(s => {
-      const bonusEach = (game.flowerSetBonus.grass && game.flowerSetBonus.grass[s] ? 3 : 0) + (game.flowerSetBonus.full && game.flowerSetBonus.full[s] ? 5 : 0);
-      if (bonusEach > 0) {
-        active.forEach(o => {
-          if (o === s) return;
-          room.scores[s] += bonusEach;
-          room.scores[o] -= bonusEach;
-        });
-      }
+      if (game.flowerSetBonus.grass && game.flowerSetBonus.grass[s]) mjPayFlowerSetImmediate(room, game, s, 'grass', 2);
+      if (game.flowerSetBonus.full && game.flowerSetBonus.full[s]) mjPayFlowerSetImmediate(room, game, s, 'full', 5);
     });
   }
   const baseKeys = [];
@@ -23779,8 +23824,8 @@ function mjFinishWin(room, game, opt) {
     // 雞胡（30 番）／鴨胡（15 番）：必須至少有一隻花，且除花 2 番外無其他牌型番（自摸另計）
     const wFlowers = (game.flowers && game.flowers[w]) || [];
     const baseDetail = (fan.detail || []).filter(d => d && d.id !== 'selfDraw');
-    const flowerOnly = baseDetail.length > 0 && baseDetail.every(d => d.cat === '花' || /花/.test(String(d.name || '')));
-    const flowerSum = baseDetail.reduce((acc, d) => acc + (Number(d.fan) || 0), 0);
+    const flowerOnly = baseDetail.length === 1 && baseDetail[0].id === 'eachFlower';
+    const flowerSum = flowerOnly ? (Number(baseDetail[0].fan) || 0) : 0;
     if (wFlowers.length >= 1 && flowerOnly && flowerSum === 2 && special.length === 0) {
       if (opt.selfDraw) {
         extraPts += 15;
@@ -23795,7 +23840,7 @@ function mjFinishWin(room, game, opt) {
     extraPts += 5;
     detail.push({ id: 'baseFan', name: '底番', fan: 5, cat: '基本' });
 
-    // 莊或連莊加番 1/3/5/7/9/11（最大 11）；食莊家亦加對應番
+    // 莊或連莊加番 2N+1（1/3/5/7/9/11/13...，不設上限）；食莊家亦加對應番
     const dStreak = Math.max(0, Number(room.dealerStreak) || 0);
     const dBonus = mjDealerBonusFan(room);
     if (w === game.dealer) {
@@ -23869,7 +23914,7 @@ function mjDoResolveClaim(room, game) {
   }
   if (isRob) {
     game.robKong = null;
-    const t = mjGiveTile(game, c.seat, true);
+    const t = mjGiveTile(game, c.seat, true, room);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
     game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
     return true;
@@ -23899,7 +23944,7 @@ function mjDoDrawTx(room, game) {
     if (Array.isArray(game.passLock.pong)) game.passLock.pong[seat] = [];
     if (Array.isArray(game.passLock.huAny)) game.passLock.huAny[seat] = false;
   }
-  const t = mjGiveTile(game, seat, false);
+  const t = mjGiveTile(game, seat, false, room);
   if (t == null) { mjFinishDrawGame(room, game); return true; }
   if (mjCheckFlowerHu(room, game)) return true;
   if (!Array.isArray(game.drawCount)) game.drawCount = [0, 0, 0, 0];
@@ -23998,7 +24043,7 @@ function mjActKongClosed(tile) {
     game.log.push(mjSeatName(room, my) + ' 暗槓（不亮牌，每家收 5 番）');
     if (!Array.isArray(game.chainKong)) game.chainKong = [0, 0, 0, 0];
     game.chainKong[my] = (game.chainKong[my] || 0) + 1;
-    const t = mjGiveTile(game, my, true);
+    const t = mjGiveTile(game, my, true, room);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
     if (mjCheckFlowerHu(room, game)) return true;
     game.drawn = t;
@@ -24029,7 +24074,7 @@ function mjActKongAdded(tile) {
       game.robKong = { seat: my, tile: tile, createdAt: Date.now(), deadline: Date.now() + MJ_ROB_MS, claims: {} };
       return true;
     }
-    const t = mjGiveTile(game, my, true);
+    const t = mjGiveTile(game, my, true, room);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
     game.drawn = t;
     game.phase = 'discard';
