@@ -24835,29 +24835,56 @@ function mjPlayTileClackSfx(isDing, isHot) {
   }
 }
 
-// 32 步循環：D 大調五聲音階（暖心輕快雀莊旋律，久聽唔厭）
-const MJ_BGM_NORM_LEAD = [
-  74, 0, 76, 78, 81, 0, 78, 0,  76, 0, 74, 71, 69, 0, 0, 0,
-  71, 0, 74, 76, 78, 0, 81, 0,  83, 0, 81, 78, 76, 0, 0, 0
+// ============== 生成式演進麻雀 BGM（超過 5 分鐘唔會重複：多和弦進行 × 4 樂章 × 動態樂器層次） ==============
+const MJ_NORM_SCALE = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86]; // D 大調五聲（跨越兩八度）
+const MJ_DING_SCALE = [59, 62, 64, 66, 69, 71, 74, 76, 78, 81, 83]; // B 小調五聲（緊張感）
+
+// 8 組唔同色彩嘅和弦進行（每組 4 小節 × 8 拍子步 = 32 步），輪流演進唔重複
+const MJ_NORM_PROGS = [
+  { chords: [[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,64]], feel: 'guzheng' },
+  { chords: [[43,50,55,59],[45,52,57,61],[50,57,62,66],[47,54,59,62]], feel: 'flute'   },
+  { chords: [[47,54,59,62],[43,50,55,59],[50,57,62,66],[45,52,57,64]], feel: 'duet'    },
+  { chords: [[40,47,52,55],[45,52,57,61],[42,49,54,57],[47,54,59,62]], feel: 'breeze'  },
+  { chords: [[50,57,62,66],[45,52,57,64],[47,54,59,62],[43,50,55,59]], feel: 'playful' },
+  { chords: [[43,50,55,59],[40,47,52,55],[45,52,57,64],[50,57,62,66]], feel: 'flute'   },
+  { chords: [[42,49,54,57],[47,54,59,62],[43,50,55,59],[45,52,57,61]], feel: 'guzheng' },
+  { chords: [[50,57,62,66],[43,50,55,59],[47,54,59,62],[45,52,57,64]], feel: 'duet'    }
 ];
-const MJ_BGM_NORM_BASS = [
-  50, 0, 0, 57, 50, 0, 57, 0,   47, 0, 0, 54, 47, 0, 54, 0,
-  45, 0, 0, 52, 45, 0, 52, 0,   50, 0, 57, 0, 50, 0, 57, 0
-];
-const MJ_BGM_NORM_HARM = [
-  66, 0, 0, 0, 69, 0, 0, 0,     62, 0, 0, 0, 66, 0, 0, 0,
-  64, 0, 0, 0, 69, 0, 0, 0,     66, 0, 69, 0, 62, 0, 0, 0
+const MJ_DING_PROGS = [
+  [[47,54,59,62],[43,50,55,59],[42,49,54,58],[47,54,59,62]],
+  [[47,54,59,62],[45,52,57,61],[43,50,55,59],[42,49,54,58]],
+  [[40,47,52,55],[42,49,54,58],[43,50,55,59],[45,52,57,61]],
+  [[47,54,59,62],[40,47,52,55],[45,52,57,61],[42,49,54,58]]
 ];
 
-// 32 步緊張變奏：有人叮後（緊湊心跳低音＋急促短促撥弦＋清脆木魚拍點）
-const MJ_BGM_DING_LEAD = [
-  71, 0, 74, 71, 76, 0, 74, 71,  78, 0, 76, 74, 71, 0, 74, 0,
-  73, 0, 76, 73, 78, 0, 76, 74,  81, 0, 78, 76, 74, 73, 71, 0
-];
-const MJ_BGM_DING_BASS = [
-  47, 47, 0, 47, 45, 45, 0, 45,  43, 43, 0, 43, 42, 0, 47, 0,
-  47, 47, 0, 47, 45, 45, 0, 45,  43, 0, 45, 0, 47, 0, 42, 0
-];
+// 內部作曲狀態（每 4 小節自動換進行／調性織體／音型，連續 5 分鐘以上唔會原樣重播）
+let mjComp = {
+  progIdx: 0,
+  lastLeadIdx: 5,
+  motif: [0, 1, 2, -1, 1, 0, -1, -1],
+  arpStyle: 0,
+  bassStyle: 0,
+  barInProg: 0,
+  totalBars: 0
+};
+
+function mjPickNextMotif(isDing) {
+  const out = [];
+  let cursor = 0;
+  for (let s = 0; s < 8; s++) {
+    const isStrong = (s === 0 || s === 4);
+    const r = Math.random();
+    if (!isStrong && r < (isDing ? 0.24 : 0.36)) {
+      out.push(null); // 適當留白呼吸，久聽唔會攰
+    } else {
+      const jump = (Math.random() < 0.72) ? (Math.random() < 0.5 ? -1 : 1) : (Math.random() < 0.5 ? -2 : 2);
+      cursor = Math.max(-4, Math.min(4, cursor + jump));
+      if (isStrong && Math.random() < 0.55) cursor = Math.round(cursor * 0.5);
+      out.push(cursor);
+    }
+  }
+  return out;
+}
 
 function mjBgmTick() {
   if (typeof soundOn !== 'undefined' && !soundOn) return;
@@ -24865,24 +24892,108 @@ function mjBgmTick() {
   if (mjBgmMode === 'off') return;
   const ctx = mjGetAudioCtx();
   if (!ctx) return;
-  const i = mjBgmStep % 32;
+
+  const stepInBar = mjBgmStep % 8;
+  if (stepInBar === 0) {
+    mjComp.totalBars++;
+    mjComp.barInProg = (mjComp.totalBars - 1) % 4;
+    if (mjComp.barInProg === 0) {
+      // 每 4 小節切換唔同和弦進行、分解音型、低音律動同新動機
+      mjComp.progIdx = (mjComp.progIdx + 1 + Math.floor(Math.random() * 2)) % MJ_NORM_PROGS.length;
+      mjComp.arpStyle = (mjComp.arpStyle + 1 + Math.floor(Math.random() * 3)) % 4;
+      mjComp.bassStyle = (mjComp.bassStyle + 1) % 3;
+      mjComp.motif = mjPickNextMotif(mjBgmMode !== 'normal');
+    } else if (mjComp.barInProg === 2 && Math.random() < 0.65) {
+      // 第 3 小節小幅變奏，避免 ABAB 單調
+      mjComp.motif = mjPickNextMotif(mjBgmMode !== 'normal');
+    }
+  }
+
   if (mjBgmMode === 'normal') {
-    const n = MJ_BGM_NORM_LEAD[i];
-    const b = MJ_BGM_NORM_BASS[i];
-    const h = MJ_BGM_NORM_HARM[i];
-    if (n) mjPlayTone(ctx, mjNoteHz(n), 0.28, 'triangle', 0.042);
-    if (h) mjPlayTone(ctx, mjNoteHz(h), 0.34, 'sine', 0.022);
-    if (b) mjPlayTone(ctx, mjNoteHz(b), 0.26, 'triangle', 0.036);
-    if (i % 4 === 2) mjPlayNoiseTick(ctx, 2600, 3.0, 0.028, 0.014);
+    const progObj = MJ_NORM_PROGS[mjComp.progIdx % MJ_NORM_PROGS.length];
+    const chord = progObj.chords[mjComp.barInProg];
+    const feel = progObj.feel;
+
+    // 1. 主旋律（動態演進五聲動機＋和弦落點修正）
+    const rel = mjComp.motif[stepInBar];
+    if (rel !== null) {
+      let idx = Math.max(0, Math.min(MJ_NORM_SCALE.length - 1, mjComp.lastLeadIdx + (rel === 0 ? 0 : (rel > 0 ? 1 : -1))));
+      // 強拍傾向靠近和弦音，聽感更舒服
+      if (stepInBar === 0 || stepInBar === 4) {
+        const target = chord[2] + 12;
+        let best = idx, bestD = 99;
+        for (let k = 0; k < MJ_NORM_SCALE.length; k++) {
+          const d = Math.abs(MJ_NORM_SCALE[k] - target);
+          if (d < bestD) { bestD = d; best = k; }
+        }
+        idx = (Math.random() < 0.55) ? best : idx;
+      }
+      mjComp.lastLeadIdx = idx;
+      const freq = mjNoteHz(MJ_NORM_SCALE[idx]);
+      if (feel === 'flute') {
+        mjPlayTone(ctx, freq, 0.42, 'sine', 0.036);
+      } else if (feel === 'duet') {
+        mjPlayTone(ctx, freq, 0.28, 'triangle', 0.038);
+        if (stepInBar % 4 === 0) mjPlayTone(ctx, mjNoteHz(MJ_NORM_SCALE[Math.max(0, idx - 2)]), 0.36, 'sine', 0.02);
+      } else {
+        mjPlayTone(ctx, freq, 0.29, 'triangle', 0.04);
+      }
+    }
+
+    // 2. 古箏分解和弦層（4 種織體輪流切換）
+    if (mjComp.arpStyle === 0 && stepInBar % 2 === 1) {
+      mjPlayTone(ctx, mjNoteHz(chord[(stepInBar >> 1) % 3] + 12), 0.24, 'sine', 0.016);
+    } else if (mjComp.arpStyle === 1 && (stepInBar === 2 || stepInBar === 5 || stepInBar === 6)) {
+      mjPlayTone(ctx, mjNoteHz(chord[stepInBar % 4] + 12), 0.22, 'triangle', 0.016);
+    } else if (mjComp.arpStyle === 2 && stepInBar === 0) {
+      mjPlayTone(ctx, mjNoteHz(chord[1] + 12), 0.65, 'sine', 0.015);
+      mjPlayTone(ctx, mjNoteHz(chord[3] + 12), 0.65, 'sine', 0.013);
+    } else if (mjComp.arpStyle === 3 && (stepInBar === 3 || stepInBar === 7)) {
+      mjPlayTone(ctx, mjNoteHz(chord[2] + 12), 0.2, 'triangle', 0.015);
+    }
+
+    // 3. 溫潤木貝斯（3 種律動輪換）
+    if (mjComp.bassStyle === 0) {
+      if (stepInBar === 0) mjPlayTone(ctx, mjNoteHz(chord[0]), 0.36, 'triangle', 0.034);
+      else if (stepInBar === 4) mjPlayTone(ctx, mjNoteHz(chord[1]), 0.32, 'triangle', 0.03);
+    } else if (mjComp.bassStyle === 1) {
+      if (stepInBar === 0 || stepInBar === 3 || stepInBar === 6) {
+        mjPlayTone(ctx, mjNoteHz(stepInBar === 3 ? chord[1] : chord[0]), 0.26, 'triangle', 0.032);
+      }
+    } else {
+      if (stepInBar === 0) mjPlayTone(ctx, mjNoteHz(chord[0]), 0.42, 'triangle', 0.035);
+      else if (stepInBar === 5) mjPlayTone(ctx, mjNoteHz(chord[1]), 0.24, 'triangle', 0.028);
+    }
+
+    // 4. 輕柔竹拍點（隨樂句變化）
+    if (mjComp.totalBars % 2 === 0 && (stepInBar === 2 || stepInBar === 6)) {
+      mjPlayNoiseTick(ctx, 2500 + (mjComp.progIdx * 90), 3.2, 0.024, 0.012);
+    } else if (mjComp.totalBars % 2 === 1 && stepInBar === 4) {
+      mjPlayNoiseTick(ctx, 2900, 3.0, 0.022, 0.011);
+    }
   } else {
+    // 叮／天叮地叮 緊張變奏（4 組小調進行 × 急促動機 × 動態心跳鼓）
     const isHot = (mjBgmMode === 'hot');
-    const n = MJ_BGM_DING_LEAD[i];
-    const b = MJ_BGM_DING_BASS[i];
-    if (n) mjPlayTone(ctx, mjNoteHz(n + (isHot ? 12 : 0)), isHot ? 0.14 : 0.17, isHot ? 'square' : 'triangle', isHot ? 0.024 : 0.044);
-    if (b) mjPlayTone(ctx, mjNoteHz(b), 0.15, 'triangle', isHot ? 0.052 : 0.046, mjNoteHz(b - 2));
-    // 緊張木魚／心跳拍點
-    if (i % 2 === 1) mjPlayNoiseTick(ctx, isHot ? 3200 : 2400, 3.5, 0.025, isHot ? 0.026 : 0.018);
-    if (i % 8 === 0) mjPlayTone(ctx, 98, 0.11, 'sine', isHot ? 0.065 : 0.048, 48);
+    const prog = MJ_DING_PROGS[mjComp.progIdx % MJ_DING_PROGS.length];
+    const chord = prog[mjComp.barInProg];
+
+    const rel = mjComp.motif[stepInBar];
+    if (rel !== null || (isHot && stepInBar % 2 === 0)) {
+      const idx = Math.max(2, Math.min(MJ_DING_SCALE.length - 1, (mjComp.lastLeadIdx + (rel || 0)) % MJ_DING_SCALE.length));
+      mjComp.lastLeadIdx = idx;
+      const note = MJ_DING_SCALE[idx] + (isHot ? 12 : 0);
+      mjPlayTone(ctx, mjNoteHz(note), isHot ? 0.13 : 0.16, isHot ? 'square' : 'triangle', isHot ? 0.022 : 0.042);
+    }
+    // 緊張脈動低音
+    if (stepInBar === 0 || stepInBar === 2 || stepInBar === 4 || stepInBar === 6 || (isHot && stepInBar === 7)) {
+      const bn = (stepInBar === 4 || stepInBar === 6) ? chord[1] : chord[0];
+      mjPlayTone(ctx, mjNoteHz(bn), 0.14, 'triangle', isHot ? 0.05 : 0.044, mjNoteHz(bn - 2));
+    }
+    // 急促木魚＋低頻心跳鼓
+    if (stepInBar % 2 === 1) mjPlayNoiseTick(ctx, isHot ? 3300 : 2500, 3.4, 0.024, isHot ? 0.024 : 0.017);
+    if (stepInBar === 0 || (isHot && stepInBar === 3)) {
+      mjPlayTone(ctx, isHot ? 108 : 96, 0.11, 'sine', isHot ? 0.062 : 0.046, 46);
+    }
   }
   mjBgmStep++;
 }
