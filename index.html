@@ -2966,6 +2966,122 @@
     #mjGame #mjMeHand .mj-hand-tile{max-width:2.65em!important;}
     #mjGame .mj-head{height:2.05em!important;}
   }
+
+  /* ===== MJ 結算畫面手機專用修正（只改 .mj-result / .mj-rs-*，完全不影響其他畫面）===== */
+  #mjGame .mj-result{
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    padding:max(.45em,env(safe-area-inset-top,0px)) max(.5em,env(safe-area-inset-right,0px)) max(.45em,env(safe-area-inset-bottom,0px)) max(.5em,env(safe-area-inset-left,0px))!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  #mjGame .mj-rs-card{
+    box-sizing:border-box!important;
+    width:min(97%,46em)!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:100%!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  #mjGame .mj-rs-scroll{
+    box-sizing:border-box!important;
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
+  }
+  #mjGame .mj-rs-scroll > *{
+    flex-shrink:0;
+  }
+  #mjGame .mj-rs-detail{
+    max-height:11em!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  #mjGame .mj-rs-foot{
+    box-sizing:border-box!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    padding:.42em .7em calc(.44em + env(safe-area-inset-bottom,0px))!important;
+    gap:.38em!important;
+  }
+  #mjGame .mj-rs-foot .mj-mini-btn{
+    min-height:2.45em!important;
+    padding:.3em .9em!important;
+  }
+  /* 直向旋轉後：避開實體左右安全邊界（旋轉後變成螢幕上下邊界） */
+  #mjGame.portrait .mj-result{
+    padding:max(.32em,env(safe-area-inset-left,0px)) max(.45em,env(safe-area-inset-top,0px)) max(.32em,env(safe-area-inset-right,0px)) max(.45em,env(safe-area-inset-bottom,0px))!important;
+  }
+  #mjGame.portrait .mj-rs-foot{
+    padding:.35em .62em .36em!important;
+  }
+  /* 手機短高度（旋轉後直向或橫向手機 ≤460px）：收緊結算卡片內距，確保所有按鈕與主要資訊清楚顯示並可順暢上下捲動 */
+  #mjGame.compact-h .mj-result{
+    padding:.28em .42em!important;
+  }
+  #mjGame.compact-h .mj-rs-card{
+    border-radius:.85em!important;
+    border-width:2px!important;
+  }
+  #mjGame.compact-h .mj-rs-scroll{
+    padding:.46em .58em .42em!important;
+    gap:.36em!important;
+  }
+  #mjGame.compact-h .mj-rs-hero{
+    padding:.38em .58em .38em!important;
+    border-radius:.62em!important;
+  }
+  #mjGame.compact-h .mj-rs-pills{margin-bottom:.16em!important;gap:.22em!important;}
+  #mjGame.compact-h .mj-rs-head{font-size:1.15em!important;line-height:1.12!important;}
+  #mjGame.compact-h .mj-rs-sub{font-size:.64em!important;margin-top:.1em!important;}
+  #mjGame.compact-h .mj-rs-winner{padding:.42em .52em!important;gap:.28em!important;border-radius:.65em!important;}
+  #mjGame.compact-h .mj-rs-bigfan{padding:.14em .55em!important;}
+  #mjGame.compact-h .mj-rs-bigfan b{font-size:1.45em!important;}
+  #mjGame.compact-h .mj-rs-hand-box{padding:.26em .32em!important;gap:.18em!important;}
+  #mjGame.compact-h .mj-rs-detail{max-height:8.5em!important;padding:.28em .42em!important;}
+  #mjGame.compact-h .mj-rs-lp{padding:.42em .5em!important;gap:.3em!important;}
+  #mjGame.compact-h .mj-rs-lp-btn{min-height:2.45em!important;padding:.26em .42em!important;}
+  #mjGame.compact-h .mj-rs-row{padding:.26em .42em!important;}
+  #mjGame.compact-h .mj-rs-foot{padding:.3em .58em .32em!important;gap:.32em!important;}
+  #mjGame.compact-h .mj-rs-foot .mj-mini-btn{min-height:2.2em!important;font-size:.78em!important;padding:.24em .82em!important;}
+  @media (max-height:460px){
+    #mjGame .mj-result{
+      padding:.28em .42em!important;
+    }
+    #mjGame .mj-rs-card{
+      border-radius:.85em!important;
+      border-width:2px!important;
+    }
+    #mjGame .mj-rs-scroll{
+      padding:.46em .58em .42em!important;
+      gap:.36em!important;
+    }
+    #mjGame .mj-rs-hero{
+      padding:.38em .58em .38em!important;
+      border-radius:.62em!important;
+    }
+    #mjGame .mj-rs-pills{margin-bottom:.16em!important;gap:.22em!important;}
+    #mjGame .mj-rs-head{font-size:1.15em!important;line-height:1.12!important;}
+    #mjGame .mj-rs-sub{font-size:.64em!important;margin-top:.1em!important;}
+    #mjGame .mj-rs-winner{padding:.42em .52em!important;gap:.28em!important;border-radius:.65em!important;}
+    #mjGame .mj-rs-bigfan{padding:.14em .55em!important;}
+    #mjGame .mj-rs-bigfan b{font-size:1.45em!important;}
+    #mjGame .mj-rs-hand-box{padding:.26em .32em!important;gap:.18em!important;}
+    #mjGame .mj-rs-detail{max-height:8.5em!important;padding:.28em .42em!important;}
+    #mjGame .mj-rs-lp{padding:.42em .5em!important;gap:.3em!important;}
+    #mjGame .mj-rs-lp-btn{min-height:2.45em!important;padding:.26em .42em!important;}
+    #mjGame .mj-rs-row{padding:.26em .42em!important;}
+    #mjGame .mj-rs-foot{padding:.3em .58em .32em!important;gap:.32em!important;}
+    #mjGame .mj-rs-foot .mj-mini-btn{min-height:2.2em!important;font-size:.78em!important;padding:.24em .82em!important;}
+  }
 </style>
 
 <!-- Unified In-Game Friends & Battle Hub Modal (類似商店視窗) -->
