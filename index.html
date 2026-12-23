@@ -2546,43 +2546,6 @@
   .mj-swap-card-btn:active:not(:disabled){transform:scale(.94);}
   .mj-swap-card-btn:disabled{opacity:.3;cursor:not-allowed;}
 
-  /* ===== MJ V14：修正結算畫面溢出上下畫面（兼容橫向／直向旋轉手機）===== */
-  .mj-result{padding:.55em .75em;overflow:hidden;align-items:center;justify-content:center;}
-  .mj-res-card{
-    display:flex;flex-direction:column;gap:.12em;
-    width:min(95%,44em);max-height:100%;
-    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    padding:.75em .95em .7em;
-  }
-  .mj-res-ribbon{
-    position:static;transform:none;align-self:center;flex:0 0 auto;
-    margin:0 0 .2em;padding:.18em .9em;font-size:.6em;
-  }
-  .mj-res-head{flex:0 0 auto;font-size:1em;line-height:1.25;}
-  .mj-res-sub{flex:0 0 auto;font-size:.7em;margin-top:.15em;}
-  .mj-res-total{flex:0 0 auto;font-size:1.95em;margin:.08em 0 .06em;}
-  .mj-res-list{
-    flex:0 1 auto;min-height:0;max-height:13em;
-    overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:.22em .1em;margin:.18em 0;
-  }
-  .mj-res-scores{flex:0 0 auto;margin-top:.18em;}
-  .mj-res-btns{
-    position:sticky;bottom:-.7em;z-index:2;flex:0 0 auto;
-    margin-top:.4em;padding:.4em 0 .18em;
-    background:linear-gradient(180deg,rgba(4,14,10,0) 0%,rgba(4,14,10,.96) 28%,rgba(4,14,10,.99) 100%);
-  }
-  /* 直向手機旋轉 90° 後實際高度係 100vw（而唔係 100vh），嚴格鎖返高內容量 */
-  #mjGame.portrait .mj-result{padding:.4em .65em;}
-  #mjGame.portrait .mj-res-card{
-    width:min(94%,46em);
-    max-height:calc(100vw - .9em);
-    padding:.55em .8em .55em;
-  }
-  #mjGame.portrait .mj-res-list{max-height:min(36%,8.5em);}
-  #mjGame.portrait .mj-res-total{font-size:1.6em;margin:.04em 0;}
-  #mjGame.portrait .mj-res-head{font-size:.94em;}
-
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
     .mj-lobby-title{font-size:1.3em;}
@@ -2933,6 +2896,75 @@
     /* 手牌放大（橫向 / 直向都用「旋轉後舞台」嘅高度計） */
     .mj-hand-tile{height:clamp(2.8em,min(13vh,6.4vw),6.8em);}
     #mjGame.portrait .mj-hand-tile{height:clamp(2.8em,min(13vw,6.4vh),6.8em);}
+  }
+
+  /* ===== MJ V14：手機優先修復上下座位被裁切／重疊問題（保留全部 V8–V13 鎖定規則）===== */
+  #mjGame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;touch-action:manipulation;}
+  .mj-stage{width:100%;height:100%;overflow:hidden;position:relative;}
+  #mjGame.portrait .mj-stage{
+    position:absolute;top:0;left:0;
+    width:100dvh;height:100dvw;
+    font-size:clamp(7.5px,min(2.25vw,1.32vh),16px);
+    transform:rotate(90deg) translateY(-100dvw);
+    transform-origin:top left;
+    overflow:hidden;
+  }
+  #mjGame .mj-head{
+    height:2.25em!important;
+    padding:0 max(.6em,env(safe-area-inset-right,0px)) 0 max(.6em,env(safe-area-inset-left,0px))!important;
+    z-index:10!important;
+  }
+  #mjGame .mj-seat-top{
+    top:2.3em!important;
+    left:50%!important;
+    transform:translateX(-50%)!important;
+    z-index:6!important;
+    max-width:96%!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  #mjGame .mj-seat-left{left:.5em!important;top:46%!important;transform:translateY(-50%)!important;z-index:5!important;}
+  #mjGame .mj-seat-right{right:.5em!important;top:46%!important;transform:translateY(-50%)!important;z-index:5!important;}
+  #mjGame .mj-hub{
+    top:45%!important;
+    transform:translate(-50%,-50%) scale(var(--mj-hub-scale,0.9))!important;
+    z-index:4!important;
+  }
+  #mjGame .mj-seat-bottom{
+    left:0!important;right:0!important;bottom:0!important;
+    z-index:7!important;
+    padding:0 max(.45em,env(safe-area-inset-right,0px)) max(.24em,env(safe-area-inset-bottom,0px)) max(.45em,env(safe-area-inset-left,0px))!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  #mjGame .mj-me-wrap{width:100%!important;max-width:68em!important;gap:.16em!important;}
+  #mjGame .mj-me-top{min-height:1.7em!important;gap:.35em!important;}
+  #mjGame .mj-actions{min-height:1.95em!important;padding:.1em .25em .12em!important;gap:.35em!important;}
+  #mjGame .mj-act{min-height:2.15em!important;padding:.24em .82em!important;font-size:.82em!important;}
+  #mjGame .mj-rs-card{max-height:94%!important;}
+  /* 手機短螢幕（例如直向旋轉後高度 360–430px）：自動收細中央牌河盤，確保上家同自己手牌永遠清晰完整顯示 */
+  #mjGame.compact-h .mj-hub{top:44%!important;--mj-hub-scale:0.74;}
+  #mjGame.compact-h .mj-seat-top{top:2.15em!important;}
+  #mjGame.compact-h .mj-seat-top .mj-tile{--h:1.35em!important;}
+  #mjGame.compact-h #mjMeHand.mj-me-hand{padding:.42em .18em .16em!important;}
+  #mjGame.compact-h #mjMeHand .mj-hand-tile{max-width:2.7em!important;}
+  #mjGame.compact-h .mj-me-wrap{gap:.1em!important;}
+  #mjGame.compact-h .mj-head{height:2.05em!important;}
+  /* 非旋轉嘅橫向手機亦同樣壓縮中央留出上下 */
+  @media (max-height:460px){
+    #mjGame .mj-hub{top:44%!important;--mj-hub-scale:0.72;}
+    #mjGame .mj-seat-top{top:2.15em!important;}
+    #mjGame .mj-seat-top .mj-tile{--h:1.32em!important;}
+    #mjGame #mjMeHand.mj-me-hand{padding:.4em .18em .16em!important;}
+    #mjGame #mjMeHand .mj-hand-tile{max-width:2.65em!important;}
+    #mjGame .mj-head{height:2.05em!important;}
   }
 </style>
 
@@ -23687,8 +23719,31 @@ function mjToast(msg) {
 function mjUpdateOrientation() {
   const g = mjEl('mjGame');
   if (!g) return;
-  const portrait = window.innerHeight > window.innerWidth * 1.05;
+  const st = g.querySelector('.mj-stage');
+  const vv = window.visualViewport;
+  const vw = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 390);
+  const vh = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 844);
+  const portrait = vh > vw * 1.05;
   g.classList.toggle('portrait', portrait);
+  // 實際舞台高度（旋轉後高度 = vw，橫放高度 = vh）
+  const stageW = portrait ? vh : vw;
+  const stageH = portrait ? vw : vh;
+  g.classList.toggle('compact-h', stageH <= 460);
+  if (st) {
+    if (portrait) {
+      st.style.width = stageW + 'px';
+      st.style.height = stageH + 'px';
+      st.style.transform = 'rotate(90deg) translateY(-' + stageH + 'px)';
+      st.style.transformOrigin = 'top left';
+      st.style.fontSize = Math.max(7.5, Math.min(16, Math.min(stageW * 0.0135, stageH * 0.023))) + 'px';
+    } else {
+      st.style.width = stageW + 'px';
+      st.style.height = stageH + 'px';
+      st.style.transform = '';
+      st.style.transformOrigin = '';
+      st.style.fontSize = '';
+    }
+  }
 }
 
 function mjStartTicker() {
@@ -25145,6 +25200,10 @@ function mjInit() {
   });
   window.addEventListener('resize', mjUpdateOrientation);
   window.addEventListener('orientationchange', mjUpdateOrientation);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', mjUpdateOrientation);
+    window.visualViewport.addEventListener('scroll', mjUpdateOrientation);
+  }
   mjSyncResumeRow();
   mjTryUrlJoin();
 }
