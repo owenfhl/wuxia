@@ -2514,8 +2514,24 @@
     padding:1px 2px;border-radius:4px;
     background:rgba(0,0,0,.28);border:1px solid rgba(250,204,21,.3);
   }
-  .mj-meld .mj-tile{--h:1.65em;}
+  .mj-meld .mj-tile{--h:clamp(21px,calc(var(--sh) * 0.068),28px);}
+  .mj-meld .mj-tile.xs{--h:clamp(20px,calc(var(--sh) * 0.064),26px);}
   .mj-meld.flower{background:rgba(219,39,119,.18);border-color:rgba(244,114,182,.45);}
+  .mj-seat-top .mj-plate,.mj-seat-left .mj-plate,.mj-seat-right .mj-plate{
+    padding:.24em .6em .24em .28em;gap:.4em;border-width:2px;
+  }
+  .mj-seat-top .mj-ava,.mj-seat-left .mj-ava,.mj-seat-right .mj-ava{
+    width:2.35em;height:2.35em;
+  }
+  .mj-seat-top .mj-name,.mj-seat-left .mj-name,.mj-seat-right .mj-name{
+    font-size:.82em;max-width:6.8em;
+  }
+  .mj-seat-top .mj-score,.mj-seat-left .mj-score,.mj-seat-right .mj-score{
+    font-size:.9em;
+  }
+  .mj-seat-top .mj-ava .mj-wind,.mj-seat-left .mj-ava .mj-wind,.mj-seat-right .mj-ava .mj-wind{
+    font-size:.6em;padding:.03em .24em;
+  }
   .mj-seat-back-cnt{display:inline-flex;align-items:center;gap:.2em;font-size:.58em;color:#a7f3d0;background:rgba(0,0,0,.35);padding:.06em .36em;border-radius:.3em;}
 
   /* ============== 我的區域（iPhone 12 橫向大牌專版） ============== */
