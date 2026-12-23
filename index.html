@@ -2498,69 +2498,6 @@
     100%{transform:translate(65%,-50%) rotate(-90deg) scale(.88);opacity:0;}
   }
 
-  /* ===== MJ V8：一排必睇晒 16-17 隻（零滾軸）+ 換牌抽牌／第二次換牌無景深浮動卡 ===== */
-  .mj-me-wrap{width:100%!important;max-width:100%!important;padding:0 2px!important;box-sizing:border-box!important;}
-  .mj-me-hand{
-    display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:flex-end!important;
-    gap:1px!important;width:100%!important;max-width:100%!important;overflow:visible!important;
-    padding:.65em 2px .2em!important;box-sizing:border-box!important;
-  }
-  .mj-hand-tile{
-    flex:0 1 calc((100% - 22px) / 17.5)!important;
-    width:calc((100% - 22px) / 17.5)!important;
-    min-width:0!important;height:auto!important;aspect-ratio:0.72!important;max-height:5.4em!important;
-    padding:0!important;margin:0!important;box-sizing:border-box!important;
-  }
-  #mjGame.portrait .mj-hand-tile{
-    height:auto!important;max-height:4.8em!important;
-    width:calc((100% - 22px) / 17.5)!important;
-    flex:0 1 calc((100% - 22px) / 17.5)!important;
-  }
-  .mj-hand-tile.drawn{margin-left:4px!important;}
-  .mj-hand-tile .mj-tile{width:100%!important;height:100%!important;--h:100%!important;}
-  .mj-hand-tile .mj-tile img{width:100%!important;height:100%!important;object-fit:contain!important;}
-
-  /* 無景深、唔遮自己手牌嘅浮動提示卡（swapCountPick / swapDraw / swap2ask）*/
-  .mj-float-overlay{
-    position:absolute;left:0;right:0;top:11%;z-index:14;
-    display:none;justify-content:center;align-items:flex-start;
-    pointer-events:none;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-    padding:0 .55em;
-  }
-  .mj-float-overlay.show{display:flex;}
-  .mj-float-card{
-    pointer-events:auto;width:min(96%,40em);max-height:54%;overflow:auto;
-    background:rgba(9,32,23,.96);border:2px solid #fde047;border-radius:.85em;
-    padding:.65em .8em .75em;color:#f8fafc;
-    box-shadow:0 .45em 1.2em rgba(0,0,0,.55);
-  }
-  .mj-float-title{font-size:.92em;font-weight:900;color:#fde047;text-align:center;margin-bottom:.25em;}
-  .mj-float-sub{font-size:.72em;color:#cbd5e1;text-align:center;margin-bottom:.45em;line-height:1.4;}
-  .mj-float-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;}
-  .mj-swap-pools{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;margin-top:.35em;}
-  .mj-pool-box{background:rgba(0,0,0,.35);border:1.5px solid rgba(255,226,150,.35);border-radius:.55em;padding:.38em .3em;text-align:center;}
-  .mj-pool-box.active{border-color:#38bdf8;box-shadow:0 0 .5em rgba(56,189,248,.5);}
-  .mj-pool-box.full{opacity:.48;border-color:rgba(148,163,184,.3);}
-  .mj-pool-name{font-size:.66em;font-weight:900;color:#fde68a;margin-bottom:.22em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mj-pool-cnt{font-size:.58em;color:#93c5fd;margin-bottom:.25em;}
-  .mj-pool-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em;}
-  .mj-pool-back{
-    width:1.65em;height:2.25em;border-radius:.2em;cursor:pointer;padding:0;
-    background:linear-gradient(145deg,#1d6f4e,#0a3021);border:1.5px solid #fde047;
-    box-shadow:0 2px 0 #052015;font-size:.82em;color:#fef08a;font-weight:900;
-    display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;
-  }
-  .mj-pool-back:hover:not(:disabled){transform:translateY(-2px);background:linear-gradient(145deg,#258d63,#0f4530);}
-  .mj-pool-back:disabled{opacity:.35;cursor:not-allowed;transform:none;}
-  .mj-swap-turn-pill{display:inline-block;background:#0284c7;color:#fff;font-size:.68em;font-weight:900;padding:.18em .6em;border-radius:999px;margin-bottom:.3em;}
-  .mj-act.ding:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1);}
-  .mj-swap-count-btn{
-    min-width:4.2em;min-height:2.6em;font-size:.92em;font-weight:900;border-radius:.55em;
-    background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:2px solid #78350f;
-    box-shadow:0 3px 0 #78350f;cursor:pointer;font-family:inherit;touch-action:manipulation;
-  }
-  .mj-swap-count-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #78350f;}
-
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
     .mj-lobby-title{font-size:1.3em;}
@@ -2854,7 +2791,6 @@
     </div>
     <div class="mj-table" id="mjTable">
       <div class="mj-paw-fx" id="mjPawFx"></div>
-      <div class="mj-float-overlay" id="mjFloatOverlay"></div>
       <div class="mj-seat mj-seat-top" id="mjSeatTop"></div>
       <div class="mj-seat mj-seat-left" id="mjSeatLeft"></div>
       <div class="mj-seat mj-seat-right" id="mjSeatRight"></div>
@@ -21494,8 +21430,7 @@ function mjGiveTile(game, seat, fromTail) {
 function mjNewGame(room, roundNo, dealer) {
   const wall = mjBuildWall();
   const swapRoll = 1 + Math.floor(Math.random() * 6);
-  const needPickCount = (swapRoll <= 2);
-  const swapCount = needPickCount ? 0 : swapRoll;
+  const swapCount = (swapRoll <= 2) ? (3 + Math.floor(Math.random() * 4)) : swapRoll;
   const game = {
     round: roundNo,
     dealer: dealer,
@@ -21507,7 +21442,7 @@ function mjNewGame(room, roundNo, dealer) {
     flowers: [[], [], [], []],
     discards: [[], [], [], []],
     turn: dealer,
-    phase: needPickCount ? 'swapCountPick' : 'swap',
+    phase: 'swap',
     drawn: null,
     ding: [false, false, false, false],
     dingFresh: [false, false, false, false],
@@ -21544,7 +21479,7 @@ function mjNewGame(room, roundNo, dealer) {
   const active = mjActiveSeats(room);
   active.forEach(s => { for (let i = 0; i < 16; i++) mjGiveTile(game, s, false); });
   // 莊家換牌前唔抽取頭牌，全員先完成換牌再摸頭牌！
-  game.log.push('第 ' + roundNo + ' 局開始，莊家：' + mjSeatName(room, dealer) + '・骰出 ' + swapRoll + (needPickCount ? '（由莊家揀換 3/4/5/6 張）' : ('（換 ' + swapCount + ' 張）')));
+  game.log.push('第 ' + roundNo + ' 局開始，莊家：' + mjSeatName(room, dealer) + '・骰出 ' + swapRoll + '（換 ' + swapCount + ' 張）');
   return game;
 }
 
@@ -21578,69 +21513,15 @@ function mjAutoPickSwap(hand, count) {
   return indexed.slice(0, count).map(x => x.idx).sort((a, b) => b - a);
 }
 
-// 檢查某個選擇 (drawer 從 opponent 抽 1 張) 係咪符合規則並保留後續玩家可解空間
-function mjSwapMaxFrom(n) {
-  return Math.ceil(n / 3); // 3->1, 4->2, 5->2, 6->2
-}
-// 產生所有合法平衡抽牌向量（N=3→111；N=4→211/121/112；N=5→221/212/122；N=6→222）
-function mjBalancedVectors(n) {
-  if (n === 3) return [[1, 1, 1]];
-  if (n === 4) return [[2, 1, 1], [1, 2, 1], [1, 1, 2]];
-  if (n === 5) return [[2, 2, 1], [2, 1, 2], [1, 2, 2]];
-  return [[2, 2, 2]];
-}
-
-// 精確回溯檢查：假設當前餘下牌池 rem，由 idx 開始嘅玩家可唔可以全部用合法平衡向量抽完（零死鎖保證）
-function mjCanCompleteAll(rem, idx, ordered, n, curDrawer, curTook) {
-  if (idx >= ordered.length) return true;
-  const s = ordered[idx];
-  const others = ordered.filter(o => o !== s);
-  const vecs = mjBalancedVectors(n);
-  const isPartial = (s === curDrawer && curTook);
-  for (let vi = 0; vi < vecs.length; vi++) {
-    const v = vecs[vi];
-    let ok = true;
-    const nextRem = Object.assign({}, rem);
-    for (let k = 0; k < others.length; k++) {
-      const o = others[k];
-      const already = isPartial ? (curTook[o] || 0) : 0;
-      if (v[k] < already) { ok = false; break; }
-      const need = v[k] - already;
-      if ((nextRem[o] || 0) < need) { ok = false; break; }
-      nextRem[o] -= need;
-    }
-    if (ok && mjCanCompleteAll(nextRem, idx + 1, ordered, n, -1, null)) return true;
-  }
-  return false;
-}
-
-function mjCanSwapDraw(sw, drawer, opp, ordered) {
-  const n = sw.count;
-  if (drawer === opp) return false;
-  const pools = sw.pools || {};
-  if (!Array.isArray(pools[opp]) || pools[opp].length <= 0) return false;
-  const df = (sw.drawnFrom && sw.drawnFrom[drawer]) || {};
-  const rem = {};
-  ordered.forEach(s => { rem[s] = (pools[s] || []).length; });
-  rem[opp] -= 1;
-  const nextTook = Object.assign({}, df);
-  nextTook[opp] = (nextTook[opp] || 0) + 1;
-  const dIdx = ordered.indexOf(drawer);
-  if (dIdx < 0) return false;
-  return mjCanCompleteAll(rem, dIdx, ordered, n, drawer, nextTook);
-}
-
-// Step A 完成：所有玩家揀完要換嘅 N 隻牌 → 存入各自池，進入 swapDraw（莊家先抽夠 N 隻再到下家）
 function mjResolveSwap(room, game) {
   if (!game || !game.swap || game.swap.done) return false;
   const sw = game.swap;
   const n = sw.count;
   const dealer = game.dealer;
   const active = mjActiveSeats(room);
+  // 順時針由莊家起排序
   const ordered = active.slice().sort((a, b) => ((a - dealer + 4) % 4) - ((b - dealer + 4) % 4));
-  const pools = {};
-  const drawnFrom = {};
-  const drawnCount = {};
+  const poolOut = {};
   ordered.forEach(s => {
     const hand = (game.hands[s] || []).slice();
     let pickIdxs = sw.picked && sw.picked[s];
@@ -21653,111 +21534,73 @@ function mjResolveSwap(room, game) {
       if (idx >= 0 && idx < hand.length) chosen.push(hand.splice(idx, 1)[0]);
     });
     while (chosen.length < n && hand.length > 0) chosen.push(hand.pop());
-    // 洗亂池內牌，防止對方知道邊張係邊張
+    // 洗亂準備分配
     for (let i = chosen.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = chosen[i]; chosen[i] = chosen[j]; chosen[j] = tmp;
     }
     game.hands[s] = hand;
-    pools[s] = chosen;
-    drawnFrom[s] = {};
-    drawnCount[s] = 0;
+    poolOut[s] = chosen;
   });
 
-  sw.pools = pools;
-  sw.drawnFrom = drawnFrom;
-  sw.drawnCount = drawnCount;
-  sw.order = ordered;
-  sw.drawerIdx = 0;
-  sw.drawerSeat = ordered[0];
-  sw.done = true;
-  game.phase = 'swapDraw';
-  game.deadline = Date.now() + 60000;
-  game.log.push('全員已交出 ' + n + ' 張換牌！由莊家 ' + mjSeatName(room, ordered[0]) + ' 開始依次抽足 ' + n + ' 張。');
-  return true;
-}
-
-// 執行 1 次抽牌（從 opp 池抽 1 張直接加入 drawer 手牌）
-function mjDoOneSwapDraw(room, game, drawer, opp, cardIdx) {
-  if (!game || game.phase !== 'swapDraw' || !game.swap) return false;
-  const sw = game.swap;
-  const ordered = sw.order || mjActiveSeats(room);
-  if (sw.drawerSeat !== drawer) return false;
-  if (!mjCanSwapDraw(sw, drawer, opp, ordered)) return false;
-  const pool = sw.pools[opp];
-  const ci = (typeof cardIdx === 'number' && cardIdx >= 0 && cardIdx < pool.length) ? cardIdx : 0;
-  const tile = pool.splice(ci, 1)[0];
-  game.hands[drawer].push(tile);
-  game.hands[drawer] = mjSortHand(game.hands[drawer]);
-  sw.drawnFrom[drawer] = sw.drawnFrom[drawer] || {};
-  sw.drawnFrom[drawer][opp] = (sw.drawnFrom[drawer][opp] || 0) + 1;
-  sw.drawnCount[drawer] = (sw.drawnCount[drawer] || 0) + 1;
-
-  // 呢位抽夠 N 張先至輪到下一家！
-  if (sw.drawnCount[drawer] >= sw.count) {
-    const nextIdx = (sw.drawerIdx || 0) + 1;
-    if (nextIdx >= ordered.length) {
-      // 四家全部抽完！
-      ordered.forEach(s => { game.hands[s] = mjSortHand(game.hands[s] || []); });
-      game.log.push('第 ' + (game.swapRound || 1) + ' 次換牌抽牌完成！');
-      if ((game.swapRound || 1) === 1) {
-        game.phase = 'swap2ask';
-        game.deadline = Date.now() + MJ_SWAP2_ASK_MS;
-        game.log.push('等待莊家決定是否進行第二次換牌…');
-      } else {
-        mjEnterTianDingOrDraw(room, game);
+  // 循環平均分配：每人一定收足 n 隻，且絕唔會收到自己嗰份
+  const k = ordered.length;
+  const pat = (k === 4) ? mjSwapPattern(n) : null;
+  if (pat) {
+    sw.pattern = pat.join('-');
+    for (let i = 0; i < 4; i++) {
+      const from = ordered[i];
+      const tiles = poolOut[from] || [];
+      let cursor = 0;
+      for (let off = 1; off <= 3; off++) {
+        const to = ordered[(i + off) % 4];
+        const take = pat[off - 1];
+        for (let t = 0; t < take; t++) {
+          if (cursor < tiles.length) game.hands[to].push(tiles[cursor++]);
+        }
       }
-    } else {
-      sw.drawerIdx = nextIdx;
-      sw.drawerSeat = ordered[nextIdx];
-      game.deadline = Date.now() + 60000;
     }
+  } else {
+    // 少於 4 人時順移 1 家（保證唔抽自己）
+    for (let i = 0; i < k; i++) {
+      const from = ordered[i];
+      const to = ordered[(i + 1) % k];
+      (poolOut[from] || []).forEach(tid => game.hands[to].push(tid));
+    }
+    sw.pattern = String(n);
   }
-  return true;
-}
+  ordered.forEach(s => { game.hands[s] = mjSortHand(game.hands[s] || []); });
+  sw.done = true;
+  game.log.push('完成換牌（每人換 ' + n + ' 張' + (pat ? '，分配 ' + sw.pattern : '') + '）');
 
-function mjEnterTianDingOrDraw(room, game) {
+  // 第一次換牌完成後，由莊家決定要唔要再換第二次！
+  if ((game.swapRound || 1) === 1) {
+    game.phase = 'swap2ask';
+    game.deadline = Date.now() + MJ_SWAP2_ASK_MS;
+    game.log.push('第一次換牌完成，等待莊家決定是否換第二次…');
+    return true;
+  }
+
+  // 檢查起手換牌後有冇人叫胡（天叮資格）
   game.tianDingEligible = [false, false, false, false];
   game.tianDingDone = {};
-  let anyTD = false;
-  mjActiveSeats(room).forEach(s => {
-    if (mjIsTenpaiWith(room, game, s)) { game.tianDingEligible[s] = true; anyTD = true; }
+  let anyTianDing = false;
+  ordered.forEach(s => {
+    if (mjIsTenpaiWith(room, game, s)) {
+      game.tianDingEligible[s] = true;
+      anyTianDing = true;
+    }
   });
-  if (anyTD) {
+  if (anyTianDing) {
     game.phase = 'tianding';
     game.deadline = Date.now() + MJ_TIANDING_MS;
     game.log.push('有人起手叫胡！可宣告「天叮」（+60番）');
   } else {
     game.phase = 'draw';
-    game.turn = game.dealer;
+    game.turn = dealer;
     game.deadline = Date.now() + 450;
   }
-}
-
-function mjActPickSwapCount(count) {
-  const n = Number(count);
-  if ([3, 4, 5, 6].indexOf(n) < 0) return;
-  mjTx((r, g) => {
-    if (!g || g.phase !== 'swapCountPick' || !g.swap) return false;
-    if (mjMySeat !== g.dealer) return false;
-    g.swap.count = n;
-    g.swap.picked = {};
-    g.swap.deadline = Date.now() + MJ_SWAP_MS;
-    g.phase = 'swap';
-    g.deadline = Date.now() + MJ_SWAP_MS;
-    g.log.push('莊家選擇換 ' + n + ' 張牌！');
-    return true;
-  });
-}
-
-function mjActSwapDrawCard(oppSeat, cardIdx) {
-  const my = mjMySeat;
-  mjTx((r, g) => {
-    return mjDoOneSwapDraw(r, g, my, Number(oppSeat), Number(cardIdx));
-  }).then(ok => {
-    if (ok) { sfx('tile'); mjHaptic(14); }
-    else mjToast('唔可以再從呢家抽（需保持平均分配／唔抽自己）');
-  });
+  return true;
 }
 
 // ---- 花胡判定（八仙過海 80番／七搶一 30番／一搶七 30番）----
@@ -21786,6 +21629,36 @@ function mjCheckFlowerHu(room, game) {
     room.dealerStreak = (Number(room.dealerStreak) || 0) + 1;
   } else {
     room.dealerStreak = 0;
+  }
+
+  // ===== 自動計算拉／踢（唔使玩家手動撳，只需決定投唔投降）=====
+  if (!opt.selfDraw && bySeat >= 0 && results.length > 0) {
+    const w0 = results[0];
+    const addPool = Math.max(10, Math.round((w0.fan || 0) * 0.5));
+    const prev = room.laiState || { active: false, winner: -1, loser: -1, pulls: 0, kicked: false, pool: 0 };
+    if (prev.active && prev.winner === w0.seat && prev.loser === bySeat) {
+      // 同組贏家再食同一輸家 → 自動「拉」
+      prev.pulls = (prev.pulls || 0) + 1;
+      prev.pool = (prev.pool || 0) + addPool;
+      room.laiState = prev;
+      game.log.push('🔥 自動「拉」第 ' + prev.pulls + ' 次！（' + mjSeatName(room, w0.seat) + ' 追 ' + mjSeatName(room, bySeat) + '，追注池 ' + prev.pool + ' 番）');
+    } else if (prev.active && prev.winner === bySeat && prev.loser === w0.seat) {
+      // 上局輸家反食上局贏家 → 自動「踢」
+      room.laiState = {
+        active: true, winner: w0.seat, loser: bySeat,
+        pulls: 1, kicked: true, pool: (prev.pool || 0) + addPool
+      };
+      game.log.push('💥 自動「踢」翻！（' + mjSeatName(room, w0.seat) + ' 反踢 ' + mjSeatName(room, bySeat) + '，追注池 ' + room.laiState.pool + ' 番）');
+    } else {
+      // 新一組對局 → 重新起拉
+      room.laiState = {
+        active: true, winner: w0.seat, loser: bySeat,
+        pulls: 1, kicked: false, pool: addPool
+      };
+      game.log.push('🔥 自動記「拉」第 1 次（追注池 ' + addPool + ' 番）');
+    }
+  } else if (opt.selfDraw) {
+    // 自摸時如有進行中連拉，結算保持記錄但不自動加新對家
   }
   game.result = {
         type: 'win',
@@ -21907,13 +21780,12 @@ function mjActSwap2Decision(doSwap) {
     if (!g || g.phase !== 'swap2ask') return false;
     if (doSwap) {
       const roll = 1 + Math.floor(Math.random() * 6);
-      const needPick = (roll <= 2);
-      const count = needPick ? 0 : roll;
+      const count = (roll <= 2) ? (3 + Math.floor(Math.random() * 4)) : roll;
       g.swapRound = 2;
-      g.phase = needPick ? 'swapCountPick' : 'swap';
+      g.phase = 'swap';
       g.swap = { round: 2, roll, count, picked: {}, deadline: Date.now() + MJ_SWAP_MS, pattern: '', done: false };
       g.deadline = Date.now() + MJ_SWAP_MS;
-      g.log.push('莊家決定再換一次牌！骰出 ' + roll + (needPick ? '（由莊家揀 3/4/5/6 張）' : ('（換 ' + count + ' 張）')));
+      g.log.push('莊家決定再換一次牌！骰出 ' + roll + '（換 ' + count + ' 張）');
     } else {
       g.tianDingEligible = [false, false, false, false];
       g.tianDingDone = {};
@@ -23264,45 +23136,6 @@ function mjHostTick() {
   const game = room.game;
   const now = Date.now();
 
-  // ---- 骰到 1/2：電腦莊家自動揀 3/4/5/6 張 ----
-  if (game.phase === 'swapCountPick' && game.swap) {
-    if (mjIsBot(mjSeatInfo(room, game.dealer)) && now - mjBotLastAct > 650) {
-      mjBotLastAct = now;
-      const pickN = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
-      mjBusy = true;
-      mjTx((r, g) => {
-        if (!g || g.phase !== 'swapCountPick' || !g.swap) return false;
-        g.swap.count = pickN; g.swap.picked = {};
-        g.swap.deadline = Date.now() + MJ_SWAP_MS;
-        g.phase = 'swap'; g.deadline = Date.now() + MJ_SWAP_MS;
-        g.log.push('電腦莊家選擇換 ' + pickN + ' 張牌！');
-        return true;
-      }).then(() => { mjBusy = false; });
-    }
-    return;
-  }
-
-  // ---- 輪流抽牌階段（電腦自動從可選對手抽足 N 張再到下家）----
-  if (game.phase === 'swapDraw' && game.swap) {
-    const curDrawer = game.swap.drawerSeat;
-    if (mjIsBot(mjSeatInfo(room, curDrawer)) && now - mjBotLastAct > 480) {
-      mjBotLastAct = now;
-      mjBusy = true;
-      mjTx((r, g) => {
-        if (!g || g.phase !== 'swapDraw' || !g.swap) return false;
-        const sw = g.swap;
-        const ds = sw.drawerSeat;
-        const ord = sw.order || mjActiveSeats(r);
-        const validOpps = ord.filter(o => mjCanSwapDraw(sw, ds, o, ord));
-        if (!validOpps.length) return false;
-        const opp = validOpps[Math.floor(Math.random() * validOpps.length)];
-        const ci = Math.floor(Math.random() * (sw.pools[opp].length || 1));
-        return mjDoOneSwapDraw(r, g, ds, opp, ci);
-      }).then(() => { mjBusy = false; });
-    }
-    return;
-  }
-
   // ---- 換牌階段（電腦自動揀牌＋超時自動完成）----
   if (game.phase === 'swap' && game.swap) {
     const active = mjActiveSeats(room);
@@ -23427,14 +23260,9 @@ function mjHostTick() {
       mjTx((r, g) => {
         if (!g || g.phase !== 'discard' || !(mjIsBot(mjSeatInfo(r, g.turn)) || mjIsDingSeat(g, g.turn))) return false;
         const s = g.turn;
-        const isBotS = mjIsBot(mjSeatInfo(r, s));
         if (g.drawn && mjCanWinWith(r, g, s, g.drawn, true)) {
-          // 真人玩家永遠唔自動自摸，一定要自己撳「自摸！」
-          if (isBotS) {
-            mjFinishWin(r, g, { winners: [s], bySeat: s, tile: g.drawn, selfDraw: true });
-            return true;
-          }
-          return false; // 停喺 discard 俾真人自己撳「自摸！」
+          mjFinishWin(r, g, { winners: [s], bySeat: s, tile: g.drawn, selfDraw: true });
+          return true;
         }
         const hand = g.hands[s] || [];
         if (hand.length === 0) { mjFinishDrawGame(r, g); return true; }
@@ -23480,10 +23308,9 @@ function mjHostTick() {
           if (!cc) return false;
           cc.claims = cc.claims || {};
           mjClaimPending(r, g).filter(s => mjIsBot(mjSeatInfo(r, s)) || mjIsDingSeat(g, s)).forEach(s => {
-            if (mjIsDingSeat(g, s) && !mjIsBot(mjSeatInfo(r, s))) {
+            if (mjIsDingSeat(g, s)) {
               const oo = mjClaimCapability(r, g, s, cc.tile);
-              // 真人叮牌：可以食胡時留俾玩家自己撳「胡！」，唔係食胡就自動過
-              if (!oo.hu) cc.claims[s] = { type: 'pass' };
+              cc.claims[s] = oo.hu ? { type: 'hu' } : { type: 'pass' };
               return;
             }
             const o = mjClaimCapability(r, g, s, cc.tile);
@@ -23928,8 +23755,7 @@ function mjRenderMe(room, game) {
   const sorted = mjSortHand(hand);
   const inSwap = !!(game && room.status !== 'lobby' && game.phase === 'swap' && game.swap && !(game.swap.picked && Array.isArray(game.swap.picked[my])));
   const myTurn = !!(game && room.status !== 'lobby' && game.phase === 'discard' && game.turn === my);
-  const isLockedDing = mjIsDingSeat(game, my);
-  const canClick = !isLockedDing && (myTurn || inSwap);
+  const canClick = myTurn || inSwap;
   const rawHand = game ? ((game.hands && game.hands[my]) || []).slice() : [];
   const handKey = (inSwap ? 'SW:' + rawHand.join(',') : sorted.join(',')) + '|' + (drawnTile || '') + '|' + (canClick ? '1' : '0') + '|' + (inSwap ? 'S' : 'P');
   if (handEl.dataset.handKey !== handKey) {
@@ -23968,52 +23794,6 @@ function mjRenderMe(room, game) {
       const on = !!selKey && kk === selKey;
       if (btn.classList.contains('sel') !== on) btn.classList.toggle('sel', on);
     }
-  }
-  const floatEl = mjEl('mjFloatOverlay');
-  if (floatEl) {
-    const wins = ['東', '南', '西', '北'];
-    let fHtml = '';
-    if (game && room.status !== 'lobby' && game.phase === 'swapCountPick' && game.swap) {
-      const isDealer = my === game.dealer;
-      fHtml = '<div class="mj-float-card">' +
-        '<div class="mj-float-title">🎲 莊家骰出 ' + game.swap.roll + '！</div>' +
-        '<div class="mj-float-sub">' + (isDealer ? '請選擇今次每人要換幾多張牌：' : ('等待莊家 ' + escapeHtml(mjSeatName(room, game.dealer)) + ' 選擇換牌張數…')) + '</div>' +
-        (isDealer ? '<div class="mj-float-btns">' + [3, 4, 5, 6].map(n => '<button type="button" class="mj-swap-count-btn" data-mj="pickSwapN" data-n="' + n + '">' + n + ' 張</button>').join('') + '</div>' : '') +
-        '</div>';
-    } else if (game && room.status !== 'lobby' && game.phase === 'swapDraw' && game.swap) {
-      const sw = game.swap;
-      const ord = sw.order || mjActiveSeats(room);
-      const isMyDraw = (sw.drawerSeat === my);
-      const myCnt = (sw.drawnCount && sw.drawnCount[my]) || 0;
-      const curCnt = (sw.drawnCount && sw.drawnCount[sw.drawerSeat]) || 0;
-      const oppCols = ord.filter(o => o !== my).map(o => {
-        const pool = (sw.pools && sw.pools[o]) || [];
-        const canThis = isMyDraw && mjCanSwapDraw(sw, my, o, ord);
-        const took = (sw.drawnFrom && sw.drawnFrom[my] && sw.drawnFrom[my][o]) || 0;
-        const maxPer = mjSwapMaxFrom(sw.count);
-        const backs = pool.map((t, ci) => '<button type="button" class="mj-pool-back" data-mj="swapDraw" data-opp="' + o + '" data-ci="' + ci + '"' + (canThis ? '' : ' disabled') + '>?</button>').join('');
-        return '<div class="mj-pool-box' + (canThis ? ' active' : (pool.length === 0 ? ' full' : '')) + '">' +
-          '<div class="mj-pool-name">' + wins[o] + '・' + escapeHtml(mjShort(mjSeatName(room, o), 5)) + '</div>' +
-          '<div class="mj-pool-cnt">剩 ' + pool.length + ' 張（已抽 ' + took + '/' + maxPer + '）</div>' +
-          '<div class="mj-pool-cards">' + (backs || '<span style="font-size:.6em;color:#64748b;">已抽空</span>') + '</div>' +
-          '</div>';
-      }).join('');
-      fHtml = '<div class="mj-float-card">' +
-        '<div class="mj-float-title">🀫 第 ' + (game.swapRound || 1) + ' 次換牌・輪流抽牌</div>' +
-        '<div class="mj-float-sub"><span class="mj-swap-turn-pill">' +
-          (isMyDraw ? ('輪到你抽！（' + myCnt + '/' + sw.count + ' 張）') : ('等待 ' + escapeHtml(mjSeatName(room, sw.drawerSeat)) + ' 抽牌（' + curCnt + '/' + sw.count + '）')) +
-        '</span><br/>每人平均從其他三家抽，抽滿 ' + sw.count + ' 張先輪到下家，絕唔抽自己牌。</div>' +
-        '<div class="mj-swap-pools">' + oppCols + '</div></div>';
-    } else if (game && room.status !== 'lobby' && game.phase === 'swap2ask') {
-      const isDealer = my === game.dealer;
-      fHtml = '<div class="mj-float-card">' +
-        '<div class="mj-float-title">🎲 第一次換牌完成！</div>' +
-        '<div class="mj-float-sub">' + (isDealer ? '你可以睇下下面副牌，決定要唔要再換第二次：' : ('等待莊家 ' + escapeHtml(mjSeatName(room, game.dealer)) + ' 決定是否換第二次牌…')) + '</div>' +
-        (isDealer ? '<div class="mj-float-btns"><button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換第二次</button><button type="button" class="mj-act pass" data-mj="swap2No">唔換，開始打牌！</button></div>' : '') +
-        '</div>';
-    }
-    floatEl.classList.toggle('show', !!fHtml);
-    mjSetHTML(floatEl, fHtml);
   }
   const peekEl = mjEl('mjPeekPanel');
   if (peekEl) {
@@ -24061,7 +23841,6 @@ function mjClickTile(id, key, rawIdx) {
     mjRenderMe(room, game);
     return;
   }
-  if (mjIsDingSeat(game, mjMySeat)) return;
   if (game.phase !== 'discard' || game.turn !== mjMySeat) return;
   const k = key || (id + '#h');
   if (mjSelectedTile === id && mjSelectedKey === k) {
@@ -24149,27 +23928,12 @@ function mjActionsHTML(room, game, my) {
       }
     });
     const isFirstDraw = ((game.drawCount && game.drawCount[my]) || 0) === 1 && (game.meldCount || 0) === 0;
-    let canDingSel = false;
-    if (mjSelectedTile && !mjIsDingSeat(game, my)) {
-      const simHand = (game.hands[my] || []).slice();
-      const si = simHand.lastIndexOf(mjSelectedTile);
-      if (si >= 0) {
-        simHand.splice(si, 1);
-        const simGame = Object.assign({}, game, { hands: game.hands.slice() });
-        simGame.hands[my] = simHand;
-        canDingSel = mjIsTenpaiWith(room, simGame, my);
-      }
-    }
-    const dingLabel = canDingSel
-      ? ((isFirstDraw && !(game.tianDing && game.tianDing[my]))
-          ? (mjDingMode ? '地叮 +40✔' : '地叮 +40')
-          : (mjDingMode ? '叮 ✔' : '叮'))
-      : '未叫胡';
-    if (mjIsDingSeat(game, my)) {
-      parts.push('<span class="mj-wait">🔒 已叮（鎖牌自動摸打・只可自摸食糊）</span>');
-    } else if (mjSelectedTile) {
+    const dingLabel = (isFirstDraw && !(game.tianDing && game.tianDing[my]))
+      ? (mjDingMode ? '地叮 +40✔' : '地叮 +40')
+      : (mjDingMode ? '叮 ✔' : '叮');
+    if (mjSelectedTile) {
       parts.push('<button type="button" class="mj-act play" data-mj="discard">出牌</button>');
-      parts.push('<button type="button" class="mj-act ding' + (mjDingMode && canDingSel ? ' on' : '') + '" data-mj="ding"' + (canDingSel ? '' : ' disabled') + '>' + dingLabel + '</button>');
+      parts.push('<button type="button" class="mj-act ding' + (mjDingMode ? ' on' : '') + '" data-mj="ding">' + dingLabel + '</button>');
     } else {
       parts.push('<span class="mj-wait">揀一張牌打出</span>');
     }
@@ -24317,19 +24081,19 @@ function mjResultHTML(room, game) {
   }
   html += '<div class="mj-res-cat">總分</div><div class="mj-res-scores">' + scoreHtml + '</div>';
   const ls = room.laiState || {};
-  if (r.type === 'win' && !r.eightFlowers) {
+  if (ls.active && (ls.pulls || 0) > 0) {
     const pulls = ls.pulls || 0;
-    html += '<div class="mj-lai-box"><div class="tit">🔥 港式台牌・拉／踢' + (pulls > 0 ? ('（已連拉 ' + pulls + ' 次・追注池 ' + (ls.pool || 0) + ' 番）') : '') + '</div><div class="mj-lai-btns">';
-    if (mjIsHost(room) || (r.winners && r.winners.some(w => w.seat === mjMySeat))) {
-      html += '<button type="button" class="mj-act lai" data-mj="lai" data-a="pull">🔥 拉（追注）</button>';
+    const tag = ls.kicked ? '💥 自動已踢' : '🔥 自動連拉';
+    const wNm = escapeHtml(mjShort(mjSeatName(room, ls.winner), 6));
+    const lNm = escapeHtml(mjShort(mjSeatName(room, ls.loser), 6));
+    html += '<div class="mj-lai-box"><div class="tit">' + tag + ' 第 ' + pulls + ' 次（' + wNm + ' → ' + lNm + '・追注池 ' + (ls.pool || 0) + ' 番）</div>';
+    if (pulls % 3 === 0 && (ls.loser === mjMySeat || mjIsHost(room))) {
+      html += '<div class="mj-lai-btns">' +
+        '<button type="button" class="mj-act surr" data-mj="lai" data-a="surrender">🏳️ 投降（賠付 ' + (ls.pool || 0) + ' 番）</button>' +
+        '<span class="mj-wait" style="font-size:.7em;">唔撳即繼續拉</span>' +
+        '</div>';
     }
-    if (r.loser === mjMySeat) {
-      html += '<button type="button" class="mj-act kick" data-mj="lai" data-a="kick">💥 踢（反加倍）</button>';
-    }
-    if (pulls > 0 && pulls % 3 === 0 && (r.loser === mjMySeat || ls.loser === mjMySeat || mjIsHost(room))) {
-      html += '<button type="button" class="mj-act surr" data-mj="lai" data-a="surrender">🏳️ 連拉 ' + pulls + ' 次投降</button>';
-    }
-    html += '</div></div>';
+    html += '</div>';
   }
   const maxR = Number(room.maxRounds) || 0;
   const isFinal = maxR > 0 && game.round >= maxR;
@@ -24410,8 +24174,6 @@ function mjBindEvents() {
     if (act === 'rmBot') { mjActRemoveBot(Number(t.dataset.seat)); return; }
     if (act === 'swap2Yes') { mjActSwap2Decision(true); return; }
     if (act === 'swap2No') { mjActSwap2Decision(false); return; }
-    if (act === 'pickSwapN') { mjActPickSwapCount(Number(t.dataset.n)); return; }
-    if (act === 'swapDraw') { mjActSwapDrawCard(Number(t.dataset.opp), Number(t.dataset.ci)); return; }
     if (act === 'lai') { mjActLai(t.dataset.a); return; }
     if (act === 'setOpt') { mjActSetOpt(t.dataset.k, t.dataset.v); return; }
     if (act === 'togglePeek') { mjPeekOpen = !mjPeekOpen; mjHaptic(12); if (mjRoom && mjRoom.game) mjRenderMe(mjRoom, mjRoom.game); return; }
