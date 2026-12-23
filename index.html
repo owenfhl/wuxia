@@ -2204,7 +2204,7 @@
   /* 桌布 + 木框 */
   .mj-felt{position:absolute;inset:.55em;border-radius:1.2em;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#26845d 0%,#17704c 30%,#0e4c35 58%,#08301f 84%,#052015 100%);
     box-shadow:inset 0 0 0 .16em rgba(255,226,150,.42),inset 0 0 0 .44em #33200f,inset 0 0 0 .56em #7b4f28,inset 0 0 0 .64em rgba(0,0,0,.55),inset 0 0 3.4em rgba(0,0,0,.5),0 .5em 1.8em rgba(0,0,0,.7);
-    animation:mjFeltBreath 12s ease-in-out infinite;}
+    /* V8: 移除全屏 filter 動畫以消除手機 lag */}
   @keyframes mjFeltBreath{0%,100%{filter:brightness(1);}50%{filter:brightness(1.07);}}
   .mj-felt::before{content:'';position:absolute;inset:0;opacity:.85;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 .16em,transparent .16em .32em),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 .16em,transparent .16em .32em);}
   .mj-felt::after{content:'';position:absolute;inset:.66em;border-radius:.62em;box-shadow:inset 0 0 0 .08em rgba(255,226,150,.16);
@@ -2226,7 +2226,7 @@
 
   /* 牌（用 mjphoto 圖） */
   .mj-tile{position:relative;display:block;height:var(--h,3.1em);line-height:0;flex:0 0 auto;}
-  .mj-tile img{display:block;height:100%;width:auto;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 .05em .09em rgba(0,0,0,.55));}
+  .mj-tile img{display:block;height:100%;width:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 .05em .09em rgba(0,0,0,.55));}
   .mj-tile.flower{width:calc(var(--h,3.1em)*.69);border-radius:.2em;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fffef8,#e8f1e8);border:1px solid #b3ab93;box-shadow:0 .05em .09em .02em rgba(0,0,0,.5);}
   .mj-tile.flower .mj-fl{font-size:calc(var(--h,3.1em)*.46);line-height:1;font-weight:900;}
   .mj-tile.flower.red .mj-fl{color:#c02626;}
@@ -2314,12 +2314,12 @@
   .mj-turn-banner{font-size:.74em;padding:.16em .8em;border-radius:99em;background:rgba(3,12,8,.72);border:.1em solid rgba(240,196,100,.4);color:#ffe7a8;white-space:nowrap;}
 
   /* 我的區域 */
-  .mj-me-wrap{width:100%;max-width:66em;display:flex;flex-direction:column;gap:.22em;}
+  .mj-me-wrap{width:100%;max-width:min(98vw,86em);display:flex;flex-direction:column;gap:.24em;padding:0 .2em;}
   .mj-me-top{display:flex;align-items:flex-end;gap:.5em;min-height:2.2em;flex-wrap:nowrap;justify-content:center;}
   #mjMeInfo{flex:0 0 auto;}
   .mj-me-melds{display:flex;gap:.4em;flex:0 1 auto;min-width:0;overflow:hidden;align-items:flex-end;}
   .mj-me-hand{display:flex;justify-content:center;align-items:flex-end;gap:.12em;min-height:3.4em;padding-bottom:.22em;}
-  .mj-hand-tile{display:block;position:relative;height:clamp(2.8em,min(11vh,5.6vw),6.8em);padding:0;margin:0;border:none;background:transparent;cursor:pointer;font-family:inherit;transform-origin:bottom center;transition:transform .14s cubic-bezier(.2,.85,.3,1.2),filter .14s;-webkit-tap-highlight-color:transparent;}
+  .mj-hand-tile{display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative;height:clamp(3.2em,min(12.6vh,6.3vw),7.6em);aspect-ratio:3 / 4;padding:0;margin:0;border:none;background:transparent;cursor:pointer;font-family:inherit;transition:transform .12s cubic-bezier(.2,.9,.3,1.3),filter .12s ease;}
   .mj-hand-tile .mj-tile{--h:100%;}
   .mj-hand-tile:hover{transform:translateY(-.34em);}
   .mj-hand-tile.sel{transform:translateY(-1.05em);filter:drop-shadow(0 0 .5em rgba(255,224,102,.95));}
@@ -2402,7 +2402,7 @@
   .mj-lobby-btns .mj-mini-btn{min-height:2.7em;font-size:.86em;padding:.38em 1.2em;}
 
   /* 手牌觸控優化：手機橫掃唔會截斷，揀牌更顯眼 */
-  .mj-me-hand{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:.75em .45em .32em;max-width:100vw;}
+  .mj-me-hand{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:.8em .55em .35em;width:100%;max-width:100%;gap:.14em;}
   .mj-me-hand::-webkit-scrollbar{display:none;}
   .mj-hand-tile{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .12s ease;}
   .mj-hand-tile.sel{transform:translateY(-.68em) scale(1.06)!important;filter:drop-shadow(0 0 .35em rgba(255,214,64,.95)) drop-shadow(0 .15em .2em rgba(0,0,0,.55))!important;z-index:4;}
@@ -2497,56 +2497,6 @@
     72%{transform:translate(-98%,-50%) rotate(-90deg) scale(.98);opacity:1;}
     100%{transform:translate(65%,-50%) rotate(-90deg) scale(.88);opacity:0;}
   }
-
-  /* ===== MJ V8：正常麻雀檯單行手牌重新設計 + 互動換牌抽牌盤 ===== */
-  .mj-stage{background:radial-gradient(ellipse at 50% 42%,#1b5e43 0%,#0f3d2b 55%,#071f15 100%)!important;}
-  .mj-felt{inset:.35em!important;border-radius:.95em!important;background:radial-gradient(ellipse at 50% 46%,#237a54 0%,#166142 42%,#0c402b 78%,#07291c 100%)!important;
-    box-shadow:inset 0 0 0 .14em rgba(245,208,118,.5),inset 0 0 0 .38em #2d1b0e,inset 0 0 0 .48em #6d4723,inset 0 0 2.5em rgba(0,0,0,.45)!important;}
-  .mj-head{height:2.35em!important;padding:0 max(.55em,env(safe-area-inset-left,0px))!important;}
-  .mj-chip{font-size:.72em!important;padding:.14em .52em!important;border-width:1.5px!important;box-shadow:0 2px 0 rgba(0,0,0,.45)!important;}
-  .mj-me-wrap{width:100%!important;max-width:100vw!important;padding:0 max(.25em,env(safe-area-inset-left,0px))!important;gap:.16em!important;align-items:center!important;}
-  .mj-me-top{gap:.4em!important;min-height:1.5em!important;width:100%!important;justify-content:center!important;}
-  /* 核心：所有 16–17 隻手牌永遠乾淨企喺「同一行」，唔再出現醜陋橫向捲軸 */
-  .mj-me-hand{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:flex-end!important;gap:clamp(1px,.16vw,3px)!important;
-    width:100%!important;max-width:100%!important;overflow:visible!important;padding:.58em 2px .16em!important;min-height:0!important;}
-  .mj-hand-tile{flex:0 1 auto!important;min-width:0!important;height:clamp(34px,min(11.8vh,6.7vw),78px)!important;aspect-ratio:0.73 / 1;
-    padding:0!important;margin:0!important;border:none!important;background:linear-gradient(180deg,#fffdf8,#f3efe2)!important;
-    border-radius:.22em!important;box-shadow:0 .14em 0 #b8aa88,0 .22em .28em rgba(0,0,0,.48)!important;
-    display:flex!important;align-items:center!important;justify-content:center!important;}
-  .mj-hand-tile .mj-tile{height:100%!important;width:100%!important;--h:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;}
-  .mj-hand-tile .mj-tile img{height:100%!important;width:100%!important;object-fit:contain!important;}
-  .mj-hand-tile.drawn{margin-left:clamp(4px,.7vw,12px)!important;}
-  .mj-hand-tile.sel{transform:translateY(-.58em) scale(1.06)!important;box-shadow:0 0 0 2px #fde047,0 .32em .5em rgba(0,0,0,.55)!important;z-index:6;}
-  .mj-hand-tile.swap-sel{transform:translateY(-.62em) scale(1.07)!important;box-shadow:0 0 0 2px #38bdf8,0 .32em .5em rgba(0,0,0,.55)!important;z-index:6;}
-  #mjGame.portrait .mj-hand-tile{height:clamp(34px,min(11.8vw,6.7vh),78px)!important;}
-  .mj-actions{gap:.38em!important;min-height:1.95em!important;padding:.08em .25em calc(.12em + env(safe-area-inset-bottom,0px))!important;}
-  .mj-act{min-height:2.15em!important;padding:.24em .82em!important;font-size:.78em!important;border-radius:.5em!important;}
-  .mj-plate{padding:.18em .45em!important;border-radius:.48em!important;background:rgba(5,22,15,.82)!important;border:1.5px solid rgba(245,208,118,.48)!important;}
-  .mj-pond .mj-tile{--h:clamp(1.65em,3.9vh,2.45em)!important;}
-  .mj-hub{top:45%!important;gap:.3em .75em!important;}
-
-  /* 互動式換牌抽牌盤（顯示四家完整 N 隻暗牌，莊家開始輪流抽） */
-  .mj-swap-draft{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:10;width:min(94%,42em);
-    padding:.75em .85em;border-radius:.95em;background:linear-gradient(180deg,rgba(8,36,25,.97),rgba(4,20,14,.97));
-    border:2px solid #fbbf24;box-shadow:0 .6em 2em rgba(0,0,0,.72);display:none;flex-direction:column;gap:.45em;}
-  .mj-swap-draft.show{display:flex;}
-  .mj-sd-head{display:flex;align-items:center;justify-content:space-between;gap:.4em;flex-wrap:wrap;}
-  .mj-sd-title{font-size:.92em;font-weight:900;color:#fde047;letter-spacing:.04em;}
-  .mj-sd-sub{font-size:.68em;color:#a7f3d0;font-weight:800;}
-  .mj-sd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.42em;}
-  .mj-sd-pile{padding:.42em .5em;border-radius:.6em;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:.28em;}
-  .mj-sd-pile.can-pick{border-color:#38bdf8;background:rgba(14,116,144,.22);}
-  .mj-sd-pile.is-self{opacity:.55;border-style:dashed;}
-  .mj-sd-pile.is-max{opacity:.65;border-color:rgba(255,255,255,.12);}
-  .mj-sd-plbl{display:flex;justify-content:space-between;align-items:center;font-size:.66em;font-weight:900;color:#fef3c7;}
-  .mj-sd-quota{font-size:.88em;color:#7dd3fc;}
-  .mj-sd-tiles{display:flex;flex-wrap:nowrap;justify-content:center;gap:.22em;}
-  .mj-sd-tile{width:clamp(22px,4.2vw,34px);height:clamp(30px,5.6vw,46px);border-radius:.22em;border:1.5px solid #d4af37;
-    background:linear-gradient(145deg,#1d6f4e,#0a3021);box-shadow:0 2px 0 rgba(0,0,0,.55);cursor:pointer;padding:0;
-    display:flex;align-items:center;justify-content:center;color:#fde68a;font-size:.7em;font-weight:900;touch-action:manipulation;}
-  .mj-sd-tile:hover:not(:disabled){transform:translateY(-3px);border-color:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.8);}
-  .mj-sd-tile:disabled{cursor:default;opacity:.35;background:rgba(255,255,255,.06);border-style:dashed;border-color:rgba(255,255,255,.2);color:#94a3b8;}
-  .mj-sd-tile.taken{background:rgba(15,23,42,.35);border-color:rgba(148,163,184,.25);color:rgba(148,163,184,.5);}
 
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
@@ -2841,7 +2791,6 @@
     </div>
     <div class="mj-table" id="mjTable">
       <div class="mj-paw-fx" id="mjPawFx"></div>
-      <div class="mj-swap-draft" id="mjSwapDraft"></div>
       <div class="mj-seat mj-seat-top" id="mjSeatTop"></div>
       <div class="mj-seat mj-seat-left" id="mjSeatLeft"></div>
       <div class="mj-seat mj-seat-right" id="mjSeatRight"></div>
@@ -21287,7 +21236,7 @@ function mjDiscardMs(room) {
   return Math.max(10, Math.min(120, sec)) * 1000;
 }
 const MJ_TIANDING_MS = 10000;
-const MJ_HOST_STALE_MS = 8500;
+const MJ_HOST_STALE_MS = 28000;
 const MJ_BOT_NAMES = ['小籠包貓', '菠蘿油仔', '奶茶大師', '旺角雀神', '西多士', '蛋撻王', '魚蛋妹', '點心俠', '奶黃包', '楊枝甘露', '港式檸茶', '乾炒牛河'];
 const MJ_BOT_FORMS = ['k_fluffy', 'k_ginger', 'k_tux', 'k_calico', 'a_prince', 'a_mage', 'a_chef', 'a_ninja'];
 
@@ -21297,7 +21246,8 @@ let mjUnsub = null;
 let mjMySeat = -1;
 let mjSelectedTile = null;
 let mjSelectedKey = '';
-let mjShownResultKey = '';
+let mjShownResultKey = ''; mjLastRenderSig = '';
+
 let mjDingMode = false;
 let mjPeekOpen = true; // 叮牌後預設展開偷睇別家手牌
 function mjIsDingSeat(game, s) {
@@ -21309,6 +21259,8 @@ function mjDealerBonusFan(room) {
   return Math.min(11, 1 + 2 * st); // 1 / 3 / 5 / 7 / 9 / 11 (最大 11)
 }
 let mjSwapPicked = []; // [{id, idx}]
+let mjLastSwapRound = 0;
+let mjLastRenderSig = '';
 let mjHandView = [];
 let mjBotLastAct = 0;
 let mjHostBeatLast = 0;
@@ -21481,8 +21433,7 @@ function mjGiveTile(game, seat, fromTail) {
 function mjNewGame(room, roundNo, dealer) {
   const wall = mjBuildWall();
   const swapRoll = 1 + Math.floor(Math.random() * 6);
-  const dealerPick = swapRoll <= 2;
-  const swapCount = dealerPick ? 0 : swapRoll;
+  const swapCount = (swapRoll <= 2) ? (3 + Math.floor(Math.random() * 4)) : swapRoll;
   const game = {
     round: roundNo,
     dealer: dealer,
@@ -21494,7 +21445,7 @@ function mjNewGame(room, roundNo, dealer) {
     flowers: [[], [], [], []],
     discards: [[], [], [], []],
     turn: dealer,
-    phase: dealerPick ? 'swapCountPick' : 'swap',
+    phase: 'swap',
     drawn: null,
     ding: [false, false, false, false],
     dingFresh: [false, false, false, false],
@@ -21531,7 +21482,7 @@ function mjNewGame(room, roundNo, dealer) {
   const active = mjActiveSeats(room);
   active.forEach(s => { for (let i = 0; i < 16; i++) mjGiveTile(game, s, false); });
   // 莊家換牌前唔抽取頭牌，全員先完成換牌再摸頭牌！
-  game.log.push('第 ' + roundNo + ' 局開始，莊家：' + mjSeatName(room, dealer) + '・骰出 ' + swapRoll + (dealerPick ? '（由莊家決定換 3–6 張）' : ('（換 ' + swapCount + ' 張）')));
+  game.log.push('第 ' + roundNo + ' 局開始，莊家：' + mjSeatName(room, dealer) + '・骰出 ' + swapRoll + '（換 ' + swapCount + ' 張）');
   return game;
 }
 
@@ -21565,61 +21516,15 @@ function mjAutoPickSwap(hand, count) {
   return indexed.slice(0, count).map(x => x.idx).sort((a, b) => b - a);
 }
 
-// 計算玩家 my 在換牌抽牌盤上，仲可以由 fromSeat 嗰堆最多再抽幾隻（嚴格遵守平衡規則：絕唔抽自己；5 隻唔會 3-1-1）
-function mjSwapQuotaLeft(draft, my, fromSeat) {
-  if (!draft || my === fromSeat) return 0;
-  const n = draft.count;
-  const myTaken = (draft.taken && draft.taken[my]) || {};
-  const usedFrom = Number(myTaken[fromSeat]) || 0;
-  const totalUsed = Object.keys(myTaken).reduce((a, k) => a + (Number(myTaken[k]) || 0), 0);
-  if (totalUsed >= n) return 0;
-  const pile = (draft.piles && draft.piles[fromSeat]) || [];
-  const avail = pile.filter(x => !x.taken).length;
-  if (avail <= 0) return 0;
-  // 每位其他玩家最多允許抽取上限：N=3→1、N=4→2、N=5→2（避免3-1-1）、N=6→2
-  const maxPer = (n <= 3) ? 1 : 2;
-  const capLeft = Math.max(0, maxPer - usedFrom);
-  return Math.min(avail, capLeft, n - totalUsed);
-}
-
-function mjFinishSwapDraft(room, game) {
-  const ordered = mjActiveSeats(room);
-  ordered.forEach(s => { game.hands[s] = mjSortHand(game.hands[s] || []); });
-  if (game.swap) game.swap.done = true;
-  game.swapDraft = null;
-  game.log.push('第 ' + (game.swapRound || 1) + ' 次換牌抽牌完成！');
-
-  if ((game.swapRound || 1) === 1) {
-    game.phase = 'swap2ask';
-    game.deadline = Date.now() + MJ_SWAP2_ASK_MS;
-    game.log.push('等待莊家決定是否換第二次牌…');
-    return true;
-  }
-  game.tianDingEligible = [false, false, false, false];
-  game.tianDingDone = {};
-  let anyTianDing = false;
-  ordered.forEach(s => {
-    if (mjIsTenpaiWith(room, game, s)) { game.tianDingEligible[s] = true; anyTianDing = true; }
-  });
-  if (anyTianDing) {
-    game.phase = 'tianding';
-    game.deadline = Date.now() + MJ_TIANDING_MS;
-    game.log.push('有人起手叫胡！可宣告「天叮」（+60番）');
-  } else {
-    game.phase = 'draw';
-    game.turn = game.dealer;
-    game.deadline = Date.now() + 450;
-  }
-  return true;
-}
-
 function mjResolveSwap(room, game) {
   if (!game || !game.swap || game.swap.done) return false;
   const sw = game.swap;
   const n = sw.count;
   const dealer = game.dealer;
-  const ordered = mjActiveSeats(room).slice().sort((a, b) => ((a - dealer + 4) % 4) - ((b - dealer + 4) % 4));
-  const piles = [[], [], [], []];
+  const active = mjActiveSeats(room);
+  // 順時針由莊家起排序
+  const ordered = active.slice().sort((a, b) => ((a - dealer + 4) % 4) - ((b - dealer + 4) % 4));
+  const poolOut = {};
   ordered.forEach(s => {
     const hand = (game.hands[s] || []).slice();
     let pickIdxs = sw.picked && sw.picked[s];
@@ -21627,101 +21532,78 @@ function mjResolveSwap(room, game) {
       pickIdxs = mjAutoPickSwap(hand, n);
     }
     const chosen = [];
-    pickIdxs.slice().sort((a, b) => b - a).forEach(idx => {
+    const sortedDesc = pickIdxs.slice().sort((a, b) => b - a);
+    sortedDesc.forEach(idx => {
       if (idx >= 0 && idx < hand.length) chosen.push(hand.splice(idx, 1)[0]);
     });
     while (chosen.length < n && hand.length > 0) chosen.push(hand.pop());
-    // 洗亂暗牌順序
+    // 洗亂準備分配
     for (let i = chosen.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = chosen[i]; chosen[i] = chosen[j]; chosen[j] = tmp;
     }
-    game.hands[s] = mjSortHand(hand);
-    piles[s] = chosen.map(id => ({ id, taken: false, by: -1 }));
+    game.hands[s] = hand;
+    poolOut[s] = chosen;
   });
-  game.phase = 'swapPick';
-  game.swapDraft = {
-    count: n,
-    order: ordered,
-    turn: dealer,
-    piles: piles,
-    taken: { 0: {}, 1: {}, 2: {}, 3: {} },
-    pickedTotal: [0, 0, 0, 0],
-    deadline: Date.now() + MJ_SWAP_MS
-  };
-  game.deadline = Date.now() + MJ_SWAP_MS;
-  game.log.push('四家已擺好各 ' + n + ' 隻暗牌，由莊家 ' + mjSeatName(room, dealer) + ' 開始逐隻抽取！');
-  return true;
-}
 
-function mjActSwapCountPick(n) {
-  const count = Math.max(3, Math.min(6, Number(n) || 3));
-  mjTx((r, g) => {
-    if (!g || g.phase !== 'swapCountPick' || !g.swap) return false;
-    g.swap.count = count;
-    g.swap.deadline = Date.now() + MJ_SWAP_MS;
-    g.phase = 'swap';
-    g.deadline = Date.now() + MJ_SWAP_MS;
-    g.log.push('莊家決定今次換 ' + count + ' 張牌！');
-    return true;
-  });
-}
-
-function mjDoDraftPickTile(room, game, seat, fromSeat, tileIdx) {
-  const d = game.swapDraft;
-  if (!d || game.phase !== 'swapPick' || d.turn !== seat) return false;
-  if (mjSwapQuotaLeft(d, seat, fromSeat) <= 0) return false;
-  const pile = d.piles && d.piles[fromSeat];
-  if (!pile || !pile[tileIdx] || pile[tileIdx].taken) return false;
-
-  const picked = pile[tileIdx];
-  picked.taken = true;
-  picked.by = seat;
-  (game.hands[seat] = game.hands[seat] || []).push(picked.id);
-  game.hands[seat] = mjSortHand(game.hands[seat]);
-  d.taken[seat] = d.taken[seat] || {};
-  d.taken[seat][fromSeat] = (Number(d.taken[seat][fromSeat]) || 0) + 1;
-  d.pickedTotal[seat] = (Number(d.pickedTotal[seat]) || 0) + 1;
-
-  // 若當前玩家仲未抽夠，繼續佢抽；抽夠就順移下一位；全員抽夠完成換牌！
-  if (d.pickedTotal[seat] >= d.count) {
-    const order = d.order || mjActiveSeats(room);
-    const nextSeat = order.find(s => (Number(d.pickedTotal[s]) || 0) < d.count);
-    if (nextSeat === undefined) {
-      return mjFinishSwapDraft(room, game);
+  // 循環平均分配：每人一定收足 n 隻，且絕唔會收到自己嗰份
+  const k = ordered.length;
+  const pat = (k === 4) ? mjSwapPattern(n) : null;
+  if (pat) {
+    sw.pattern = pat.join('-');
+    for (let i = 0; i < 4; i++) {
+      const from = ordered[i];
+      const tiles = poolOut[from] || [];
+      let cursor = 0;
+      for (let off = 1; off <= 3; off++) {
+        const to = ordered[(i + off) % 4];
+        const take = pat[off - 1];
+        for (let t = 0; t < take; t++) {
+          if (cursor < tiles.length) game.hands[to].push(tiles[cursor++]);
+        }
+      }
     }
-    d.turn = nextSeat;
-    d.deadline = Date.now() + MJ_SWAP_MS;
-    game.deadline = d.deadline;
+  } else {
+    // 少於 4 人時順移 1 家（保證唔抽自己）
+    for (let i = 0; i < k; i++) {
+      const from = ordered[i];
+      const to = ordered[(i + 1) % k];
+      (poolOut[from] || []).forEach(tid => game.hands[to].push(tid));
+    }
+    sw.pattern = String(n);
+  }
+  ordered.forEach(s => { game.hands[s] = mjSortHand(game.hands[s] || []); });
+  sw.done = true;
+  game.log.push('完成換牌（每人換 ' + n + ' 張' + (pat ? '，分配 ' + sw.pattern : '') + '）');
+
+  // 第一次換牌完成後，由莊家決定要唔要再換第二次！
+  if ((game.swapRound || 1) === 1) {
+    game.phase = 'swap2ask';
+    game.deadline = Date.now() + MJ_SWAP2_ASK_MS;
+    game.log.push('第一次換牌完成，等待莊家決定是否換第二次…');
+    return true;
+  }
+
+  // 檢查起手換牌後有冇人叫胡（天叮資格）
+  game.tianDingEligible = [false, false, false, false];
+  game.tianDingDone = {};
+  let anyTianDing = false;
+  ordered.forEach(s => {
+    if (mjIsTenpaiWith(room, game, s)) {
+      game.tianDingEligible[s] = true;
+      anyTianDing = true;
+    }
+  });
+  if (anyTianDing) {
+    game.phase = 'tianding';
+    game.deadline = Date.now() + MJ_TIANDING_MS;
+    game.log.push('有人起手叫胡！可宣告「天叮」（+60番）');
+  } else {
+    game.phase = 'draw';
+    game.turn = dealer;
+    game.deadline = Date.now() + 450;
   }
   return true;
-}
-
-function mjActDraftPick(fromSeat, tileIdx) {
-  const my = mjMySeat;
-  mjTx((r, g) => mjDoDraftPickTile(r, g, my, Number(fromSeat), Number(tileIdx))).then(ok => {
-    if (ok) { sfx('tile'); mjHaptic(16); }
-  });
-}
-
-function mjBotDraftStep(room, game) {
-  const d = game.swapDraft;
-  if (!d) return false;
-  const seat = d.turn;
-  const active = d.order || mjActiveSeats(room);
-  const candidates = [];
-  active.forEach(fs => {
-    if (mjSwapQuotaLeft(d, seat, fs) <= 0) return;
-    (d.piles[fs] || []).forEach((t, idx) => {
-      if (!t.taken) candidates.push({ fs, idx });
-    });
-  });
-  if (candidates.length === 0) {
-    // 罕見邊界：直接完成剩餘分配避免卡死
-    return mjFinishSwapDraft(room, game);
-  }
-  const ch = candidates[Math.floor(Math.random() * candidates.length)];
-  return mjDoDraftPickTile(room, game, seat, ch.fs, ch.idx);
 }
 
 // ---- 花胡判定（八仙過海 80番／七搶一 30番／一搶七 30番）----
@@ -21870,14 +21752,15 @@ function mjActSwap2Decision(doSwap) {
   mjTx((r, g) => {
     if (!g || g.phase !== 'swap2ask') return false;
     if (doSwap) {
+      mjSwapPicked = [];
+      mjLastSwapRound = 0;
       const roll = 1 + Math.floor(Math.random() * 6);
-      const dPick = roll <= 2;
-      const count = dPick ? 0 : roll;
+      const count = (roll <= 2) ? (3 + Math.floor(Math.random() * 4)) : roll;
       g.swapRound = 2;
-      g.phase = dPick ? 'swapCountPick' : 'swap';
+      g.phase = 'swap';
       g.swap = { round: 2, roll, count, picked: {}, deadline: Date.now() + MJ_SWAP_MS, pattern: '', done: false };
-      g.deadline = Date.now() + (dPick ? MJ_SWAP2_ASK_MS : MJ_SWAP_MS);
-      g.log.push('莊家決定再換一次牌！骰出 ' + roll + (dPick ? '（由莊家決定換 3–6 張）' : ('（換 ' + count + ' 張）')));
+      g.deadline = Date.now() + MJ_SWAP_MS;
+      g.log.push('莊家決定再換一次牌！骰出 ' + roll + '（換 ' + count + ' 張）');
     } else {
       g.tianDingEligible = [false, false, false, false];
       g.tianDingDone = {};
@@ -22642,18 +22525,27 @@ function mjActSwapConfirm() {
     mjToast('請先揀夠 ' + need + ' 張牌先確認換牌');
     return;
   }
-  const pickedIdxs = mjSwapPicked.map(x => x.idx);
+  const uniq = Array.from(new Set(mjSwapPicked.map(x => Number(x.idx)).filter(n => !isNaN(n) && n >= 0)));
+  if (uniq.length !== need) {
+    mjSwapPicked = [];
+    mjToast('揀牌狀態已重設，請重新揀 ' + need + ' 張牌');
+    mjRenderMe(room, room.game);
+    return;
+  }
   mjTx((r, g) => {
     if (!g || g.phase !== 'swap' || !g.swap) return false;
+    const handLen = (g.hands && g.hands[my] && g.hands[my].length) || 0;
+    const safe = uniq.filter(i => i < handLen);
+    if (safe.length !== g.swap.count) return false;
     g.swap.picked = g.swap.picked || {};
-    g.swap.picked[my] = pickedIdxs;
-    // 全員揀完即刻換牌
+    g.swap.picked[my] = safe;
     const active = mjActiveSeats(r);
     const allDone = active.every(s => Array.isArray(g.swap.picked[s]) && g.swap.picked[s].length === g.swap.count);
     if (allDone) mjResolveSwap(r, g);
     return true;
   }).then(ok => {
-    if (ok) { mjSwapPicked = []; sfx('tile'); }
+    if (ok) { mjSwapPicked = []; sfx('tile'); mjHaptic(22); }
+    else { mjToast('未能確認換牌，請再撳一次'); }
   });
 }
 
@@ -23071,7 +22963,11 @@ function mjApplyRoomData(code, data) {
   if (data.game && !(data.game.phase === 'discard' && data.game.turn === mjMySeat)) mjSelectedTile = null;
   if (data.game && data.game.phase !== 'ended') mjSaveResume(code);
   else mjClearResume();
-  mjRender();
+  const sig = String(data.status || '') + '|' + String(data.gameJson || '').length + '|' + JSON.stringify(data.seats || []) + '|' + JSON.stringify(data.scores || []) + '|' + (data.maxRounds || 0) + '|' + (data.discardSec || 60) + '|' + String(data.gameJson || '').slice(-80);
+  if (sig !== mjLastRenderSig) {
+    mjLastRenderSig = sig;
+    mjRender();
+  }
   if (mjIsHost(data)) mjHostTick();
 }
 
@@ -23198,16 +23094,12 @@ function mjStartTicker() {
     const now = Date.now();
     if (mjIsHost(mjRoom)) {
       mjHostTick();
-      // 定期更新房主心跳（每 4 秒）
-      if (now - mjHostBeatLast > 4000 && !mjBusy) {
+      // V8：單機模式唔寫心跳；線上模式改用輕量 update（每 18 秒），避免同玩家操作搶 transaction 導致 lag/食掣
+      if (!mjLocalMode && cloudDb && now - mjHostBeatLast > 18000 && !mjBusy) {
         mjHostBeatLast = now;
-        mjDocTx(mjRoom.code, doc => {
-          if (!doc || doc.status === 'lobby') return;
-          return { hostSeat: mjMySeat, hostBeat: now };
-        });
+        try { mjRoomRef(mjRoom.code).update({ hostSeat: mjMySeat, hostBeat: now }); } catch (_) {}
       }
-    } else {
-      // 房主超過 MJ_HOST_STALE_MS 冇回應時，由順位最低嘅在線真人玩家接管
+    } else if (!mjLocalMode) {
       const lastBeat = Math.max(mjRoom.hostBeat || 0, mjRoom.updatedAt || 0);
       const fallback = mjFallbackHostSeat(mjRoom);
       if (mjMySeat === fallback && now - lastBeat > MJ_HOST_STALE_MS && !mjBusy) {
@@ -23218,7 +23110,7 @@ function mjStartTicker() {
         }).then(() => { mjBusy = false; mjHostTick(); });
       }
     }
-  }, 400);
+  }, 700);
 }
 
 function mjHostTick() {
@@ -23228,61 +23120,7 @@ function mjHostTick() {
   const game = room.game;
   const now = Date.now();
 
-  // ---- 骰出 1–2：等待莊家決定換 3–6 張 ----
-  if (game.phase === 'swapCountPick') {
-    const dealerBot = mjIsBot(mjSeatInfo(room, game.dealer));
-    const expired = now >= (game.deadline || 0);
-    if ((dealerBot && now - mjBotLastAct > 750) || expired) {
-      mjBotLastAct = now;
-      const pickN = 3 + Math.floor(Math.random() * 4);
-      mjBusy = true;
-      mjTx((r, g) => {
-        if (!g || g.phase !== 'swapCountPick' || !g.swap) return false;
-        g.swap.count = pickN;
-        g.swap.deadline = Date.now() + MJ_SWAP_MS;
-        g.phase = 'swap';
-        g.deadline = Date.now() + MJ_SWAP_MS;
-        g.log.push('莊家決定今次換 ' + pickN + ' 張牌！');
-        return true;
-      }).then(() => { mjBusy = false; });
-    }
-    return;
-  }
-
-  // ---- 互動抽牌階段（莊家起輪流由別人暗牌堆抽出）----
-  if (game.phase === 'swapPick' && game.swapDraft) {
-    const turnSeat = game.swapDraft.turn;
-    const isBotTurn = mjIsBot(mjSeatInfo(room, turnSeat));
-    const expired = now >= (game.swapDraft.deadline || 0);
-    if ((isBotTurn && now - mjBotLastAct > 380) || expired) {
-      mjBotLastAct = now;
-      mjBusy = true;
-      mjTx((r, g) => mjBotDraftStep(r, g)).then(() => { mjBusy = false; });
-    }
-    return;
-  }
-
   // ---- 換牌階段（電腦自動揀牌＋超時自動完成）----
-  if (game.phase === 'swapCountPick' && game.swap) {
-    if (my === game.dealer) {
-      parts.push('<span class="mj-swap-banner"><span class="mj-swap-dice">🎲 ' + game.swap.roll + '</span> 莊家決定換幾張牌：</span>');
-      [3, 4, 5, 6].forEach(n => {
-        parts.push('<button type="button" class="mj-act swap-ok" data-mj="swapCnt" data-n="' + n + '">換 ' + n + ' 張</button>');
-      });
-    } else {
-      parts.push('<span class="mj-swap-banner"><span class="mj-swap-dice">🎲 ' + game.swap.roll + '</span> 等待莊家決定換 3–6 張…</span>');
-    }
-    return parts.join('');
-  }
-  if (game.phase === 'swapPick' && game.swapDraft) {
-    const myGot = (game.swapDraft.pickedTotal && game.swapDraft.pickedTotal[my]) || 0;
-    if (game.swapDraft.turn === my) {
-      parts.push('<span class="mj-swap-banner">請於上方抽牌盤點選暗牌（' + myGot + '/' + game.swapDraft.count + '）</span>');
-    } else {
-      parts.push('<span class="mj-wait">等待 ' + escapeHtml(mjShort(mjSeatName(room, game.swapDraft.turn), 6)) + ' 抽牌…</span>');
-    }
-    return parts.join('');
-  }
   if (game.phase === 'swap' && game.swap) {
     const active = mjActiveSeats(room);
     const botMissing = active.filter(s => mjIsBot(mjSeatInfo(room, s)) && !(game.swap.picked && Array.isArray(game.swap.picked[s]) && game.swap.picked[s].length === game.swap.count));
@@ -23903,7 +23741,14 @@ function mjRenderMe(room, game) {
   const myTurn = !!(game && room.status !== 'lobby' && game.phase === 'discard' && game.turn === my);
   const canClick = myTurn || inSwap;
   const rawHand = game ? ((game.hands && game.hands[my]) || []).slice() : [];
-  const handKey = (inSwap ? 'SW:' + rawHand.join(',') : sorted.join(',')) + '|' + (drawnTile || '') + '|' + (canClick ? '1' : '0') + '|' + (inSwap ? 'S' : 'P');
+  const curSwRound = (game && game.swapRound) || 1;
+  if (inSwap && mjLastSwapRound !== curSwRound) {
+    mjLastSwapRound = curSwRound;
+    mjSwapPicked = [];
+  } else if (!inSwap) {
+    mjLastSwapRound = 0;
+  }
+  const handKey = (inSwap ? ('SW' + curSwRound + ':' + rawHand.join(',')) : sorted.join(',')) + '|' + (drawnTile || '') + '|' + (canClick ? '1' : '0') + '|' + (inSwap ? 'S' : 'P');
   if (handEl.dataset.handKey !== handKey) {
     handEl.dataset.handKey = handKey;
     let html = '';
@@ -23939,37 +23784,6 @@ function mjRenderMe(room, game) {
       const kk = btn.dataset.id + (btn.dataset.drawn === '1' ? '#d' : '#h');
       const on = !!selKey && kk === selKey;
       if (btn.classList.contains('sel') !== on) btn.classList.toggle('sel', on);
-    }
-  }
-  const draftEl = mjEl('mjSwapDraft');
-  if (draftEl) {
-    const showDraft = !!(game && room.status !== 'lobby' && game.phase === 'swapPick' && game.swapDraft);
-    draftEl.classList.toggle('show', showDraft);
-    if (showDraft) {
-      const d = game.swapDraft;
-      const wins = ['東', '南', '西', '北'];
-      const myTurnDraft = (d.turn === my);
-      const myGot = (d.pickedTotal && d.pickedTotal[my]) || 0;
-      const title = myTurnDraft
-        ? ('輪到你抽牌！（已抽 ' + myGot + '/' + d.count + ' 張）')
-        : ('等待 ' + escapeHtml(mjShort(mjSeatName(room, d.turn), 6)) + ' 抽牌…');
-      const pilesHtml = [0,1,2,3].map(fs => {
-        const pile = (d.piles && d.piles[fs]) || [];
-        if (!pile.length) return '';
-        const isSelf = (fs === my);
-        const qLeft = myTurnDraft ? mjSwapQuotaLeft(d, my, fs) : 0;
-        const canPick = myTurnDraft && !isSelf && qLeft > 0;
-        const cls = isSelf ? 'is-self' : (canPick ? 'can-pick' : 'is-max');
-        const qTxt = isSelf ? '自己（不可抽）' : (myTurnDraft ? (qLeft > 0 ? ('可再抽 ' + qLeft + ' 張') : '已達上限') : (pile.filter(x => !x.taken).length + ' 隻未抽'));
-        const tilesHtml = pile.map((t, idx) => {
-          const disabled = !canPick || t.taken;
-          return '<button type="button" class="mj-sd-tile' + (t.taken ? ' taken' : '') + '" data-mj="draftPick" data-fs="' + fs + '" data-ti="' + idx + '"' + (disabled ? ' disabled' : '') + '>' + (t.taken ? '已抽' : '🀫') + '</button>';
-        }).join('');
-        return '<div class="mj-sd-pile ' + cls + '"><div class="mj-sd-plbl"><span>' + wins[fs] + '・' + escapeHtml(mjShort(mjSeatName(room, fs), 5)) + '</span><span class="mj-sd-quota">' + qTxt + '</span></div><div class="mj-sd-tiles">' + tilesHtml + '</div></div>';
-      }).join('');
-      mjSetHTML(draftEl, '<div class="mj-sd-head"><span class="mj-sd-title">🎴 換牌抽牌盤（每家 ' + d.count + ' 張）</span><span class="mj-sd-sub">' + title + '</span></div><div class="mj-sd-grid">' + pilesHtml + '</div>');
-    } else {
-      mjSetHTML(draftEl, '');
     }
   }
   const peekEl = mjEl('mjPeekPanel');
@@ -24349,8 +24163,6 @@ function mjBindEvents() {
     if (act === 'addBot') { mjActAddBot(Number(t.dataset.seat)); return; }
     if (act === 'fillBots') { mjActFillBots(); return; }
     if (act === 'rmBot') { mjActRemoveBot(Number(t.dataset.seat)); return; }
-    if (act === 'swapCnt') { mjActSwapCountPick(Number(t.dataset.n)); return; }
-    if (act === 'draftPick') { mjActDraftPick(Number(t.dataset.fs), Number(t.dataset.ti)); return; }
     if (act === 'swap2Yes') { mjActSwap2Decision(true); return; }
     if (act === 'swap2No') { mjActSwap2Decision(false); return; }
     if (act === 'lai') { mjActLai(t.dataset.a); return; }
