@@ -2191,7 +2191,7 @@
   .cloud-wager-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;font-weight:800;color:#2b1d28;}
 </style>
 
-<!-- 🀄 四人麻將（雀魂風 16-bit 牌桌）樣式 — V15 iPhone 12 橫向專版 -->
+<!-- 🀄 四人麻將（雀魂風 16-bit 牌桌）— 統一合併樣式（iPhone 12 橫向專版） -->
 <style>
   /* ================= 四人麻將：雀魂風 16-bit 橫向專版 ================= */
   #mjGame{
@@ -2343,7 +2343,7 @@
   /* ============== 中央牌河區：4 家河盤全部清楚顯示 + 最新出牌發光 ============== */
   .mj-hub{
     position:absolute;
-    left:50%;top:calc(var(--pad-t) + 42.5%);
+    left:50%;top:calc(var(--pad-t) + 43%);
     transform:translate(-50%,-50%);
     z-index:4;pointer-events:none;
     display:grid;
@@ -2351,8 +2351,8 @@
     grid-template-rows:max-content max-content max-content;
     grid-template-areas:". ptop ." "pleft core pright" ". pme .";
     align-items:center;justify-items:center;
-    gap:.28em .65em;
-    max-width:calc(var(--sw) - 12em);
+    gap:.2em .45em;
+    max-width:calc(var(--sw) - 11em);
   }
   .mj-pond-slot{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;}
   .slot-top{grid-area:ptop;align-items:flex-end;}
@@ -2373,8 +2373,9 @@
   .mj-pond-slot:empty .mj-pond,.mj-pond:empty{display:none;}
   .slot-top .mj-pond,.slot-me .mj-pond{--cols:11;}
   .slot-left .mj-pond,.slot-right .mj-pond{--cols:6;}
-  .mj-pond .mj-tile{--h:clamp(18px,calc(var(--sh) * 0.062),26px);}
-  .slot-left .mj-pond .mj-tile,.slot-right .mj-pond .mj-tile{--h:clamp(17px,calc(var(--sh) * 0.056),24px);}
+  /* 放大河盤牌，一眼睇清四家打出所有牌 */
+  .mj-pond .mj-tile{--h:clamp(24px,calc(var(--sh) * 0.076),32px);}
+  .slot-left .mj-pond .mj-tile,.slot-right .mj-pond .mj-tile{--h:clamp(22px,calc(var(--sh) * 0.069),29px);}
 
   /* 剛打出嘅最新牌：全場 4 家統一金色閃框 + 紅色「新」標記 */
   .mj-pond .mj-tile.mj-last-disc{
@@ -2396,14 +2397,14 @@
 
   /* 中央轉盤 */
   .mj-center{grid-area:core;position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.2em;pointer-events:none;}
-  .mj-dial{position:relative;width:5.6em;height:5.6em;display:flex;align-items:center;justify-content:center;}
+  .mj-dial{position:relative;width:4.9em;height:4.9em;display:flex;align-items:center;justify-content:center;}
   .mj-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
   .mj-ring circle{fill:none;stroke-width:3;}
   .mj-ring .bg{stroke:rgba(0,0,0,.45);}
   .mj-ring .fg{stroke:#ffd84d;stroke-linecap:round;stroke-dasharray:277;stroke-dashoffset:0;transition:stroke-dashoffset .38s linear,stroke .3s;filter:drop-shadow(0 0 4px rgba(255,214,64,.75));}
   .mj-ring .fg.low{stroke:#ff6b6b;filter:drop-shadow(0 0 4px rgba(255,107,107,.85));}
   .mj-dial-core{
-    position:relative;width:4.3em;height:4.3em;border-radius:.85em;
+    position:relative;width:3.8em;height:3.8em;border-radius:.78em;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
     background:linear-gradient(180deg,#134030,#0a2519);border:2px solid #f0c464;
     box-shadow:0 0 14px rgba(0,0,0,.6),inset 0 0 10px rgba(0,0,0,.55);
@@ -2458,9 +2459,41 @@
   .mj-plate-body{display:flex;flex-direction:column;min-width:0;gap:.04em;}
   .mj-name{font-size:.7em;line-height:1.1;color:#eef8f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:5.8em;}
   .mj-tags{display:flex;gap:.16em;}
-  .mj-tag{font-size:.5em;line-height:1.4;padding:0 .24em;border-radius:.2em;font-weight:900;color:#fff;background:#0f766e;white-space:nowrap;}
-  .mj-tag.ding{background:linear-gradient(180deg,#7dd3fc,#0284c7);color:#052b3c;}
+  .mj-tag{font-size:.54em;line-height:1.35;padding:0 .28em;border-radius:.24em;font-weight:900;color:#fff;background:#0f766e;white-space:nowrap;}
+  .mj-tag.ding{background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;border:1px solid #e0f2fe;font-size:10px;padding:1px 5px;}
   .mj-tag.dealer{background:linear-gradient(180deg,#ffd84d,#e5a11b);color:#3a2408;}
+  /* 其他玩家叮牌：成個名牌亮起光框＋高對比角標，全場一眼睇到 */
+  .mj-plate.is-ding{
+    border:2px solid #38bdf8;
+    background:linear-gradient(180deg,rgba(8,47,73,.95),rgba(3,20,34,.96));
+    box-shadow:0 0 12px rgba(56,189,248,.85),inset 0 0 8px rgba(56,189,248,.25);
+    animation:mjDingAura 1.25s ease-in-out infinite;
+  }
+  .mj-plate.is-ding.is-hot-ding{
+    border-color:#fde047;
+    background:linear-gradient(180deg,rgba(124,45,18,.96),rgba(67,20,7,.96));
+    box-shadow:0 0 14px rgba(251,146,60,.95),inset 0 0 8px rgba(253,224,71,.28);
+    animation:mjHotDingAura 1s ease-in-out infinite;
+  }
+  .mj-ding-badge{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:8;
+    padding:1px 7px;border-radius:999px;white-space:nowrap;
+    font-size:10px;font-weight:900;line-height:1.3;letter-spacing:.04em;
+    background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;
+    border:1.5px solid #e0f2fe;box-shadow:0 2px 6px rgba(0,0,0,.65),0 0 8px rgba(56,189,248,.9);
+  }
+  .mj-ding-badge.hot{
+    background:linear-gradient(180deg,#fde047,#ea580c);color:#431407;
+    border-color:#fff7ed;box-shadow:0 2px 6px rgba(0,0,0,.65),0 0 10px rgba(251,146,60,.95);
+  }
+  @keyframes mjDingAura{
+    0%,100%{box-shadow:0 0 7px rgba(56,189,248,.65),inset 0 0 6px rgba(56,189,248,.2);}
+    50%{box-shadow:0 0 16px rgba(56,189,248,1),inset 0 0 10px rgba(125,211,252,.35);}
+  }
+  @keyframes mjHotDingAura{
+    0%,100%{box-shadow:0 0 8px rgba(251,146,60,.75),inset 0 0 6px rgba(253,224,71,.22);}
+    50%{box-shadow:0 0 18px rgba(253,224,71,1),inset 0 0 10px rgba(253,224,71,.42);}
+  }
   .mj-score{margin-left:auto;padding-left:.28em;font-size:.78em;line-height:1;color:#ffe066;font-variant-numeric:tabular-nums;}
   .mj-score.neg{color:#ff9d9d;}
 
@@ -2493,7 +2526,7 @@
   /* 名牌 + 明牌副露 + 操作掣 排喺同一條緊湊工具列，將最多垂直空間留俾手牌！ */
   .mj-me-bar{
     width:100%;display:flex;align-items:center;justify-content:space-between;
-    gap:6px;min-height:2.45em;flex-wrap:nowrap;
+    gap:6px;min-height:42px;flex-wrap:nowrap;
   }
   .mj-me-top{
     display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;
@@ -2567,16 +2600,16 @@
   /* 操作按鈕列（放喺右側唔搶手牌高度） */
   .mj-actions{
     display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;
-    gap:4px;min-height:2.2em;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;
-    padding:0 1px;
+    gap:6px;min-height:40px;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;
+    padding:1px 2px 3px;
   }
   .mj-actions::-webkit-scrollbar{display:none;}
   .mj-act{
-    flex:0 0 auto;border:1.5px solid rgba(0,0,0,.38);border-radius:.48em;
-    padding:.3em .78em;min-height:2.35em;font-size:.82em;font-weight:900;
+    flex:0 0 auto;border:2px solid rgba(0,0,0,.42);border-radius:8px;
+    padding:6px 14px;min-height:38px;font-size:13.5px;font-weight:900;line-height:1.1;
     font-family:inherit;letter-spacing:.04em;cursor:pointer;white-space:nowrap;
     background:linear-gradient(180deg,#f7fbf8,#c8d7cf);color:#14301f;
-    box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.82);
+    box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.85);
     touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   }
   .mj-act:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.5);}
@@ -24258,15 +24291,21 @@ function mjPlateHTML(room, game, seat, opts) {
   const isDealer = !!(game && game.dealer === seat);
   const formId = (info && info.formId) || 'k_fluffy';
   const nm = mjShort(name, o.short || 7);
+  const isTianDing = !!(game && game.tianDing && game.tianDing[seat]);
+  const isDeiDing = !!(game && game.deiDing && game.deiDing[seat]);
+  const isAnyDing = !!(isTianDing || isDeiDing || (game && game.ding && game.ding[seat]));
+  const isHotDing = !!(isTianDing || isDeiDing);
+  const dingTxt = isTianDing ? '⚡天叮' : (isDeiDing ? '🔥地叮' : '🔔已叮');
   let tags = '';
   if (isDealer) tags += '<span class="mj-tag dealer">莊</span>';
-  if (game && game.ding && game.ding[seat]) tags += '<span class="mj-tag ding">叮</span>';
+  if (isAnyDing) tags += '<span class="mj-tag ding">' + (isTianDing ? '天叮' : (isDeiDing ? '地叮' : '叮')) + '</span>';
   if (filled && room.seats && room.seats[0] && room.seats[0].code === info.code) tags += '<span class="mj-tag">房主</span>';
   const scoreHtml = room.scores ? `<span class="mj-score ${sc < 0 ? 'neg' : ''}">${mjScoreText(sc)}</span>` : '';
+  const dingBadge = isAnyDing ? '<span class="mj-ding-badge' + (isHotDing ? ' hot' : '') + '">' + dingTxt + '</span>' : '';
   const ava = filled
     ? `<span class="mj-ava"><canvas width="72" height="72" data-ava="${escapeHtml(formId)}"></canvas><span class="mj-wind${isDealer ? ' dealer' : ''}">${wins[seat] || '東'}</span></span>`
     : '<span class="mj-ava" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8em;">?</span>';
-  return '<div class="mj-plate' + (active ? ' active' : '') + '">' + ava +
+  return '<div class="mj-plate' + (active ? ' active' : '') + (isAnyDing ? ' is-ding' : '') + (isHotDing ? ' is-hot-ding' : '') + '">' + dingBadge + ava +
     '<span class="mj-plate-body"><span class="mj-name">' + escapeHtml(nm) + '</span>' + (tags ? '<span class="mj-tags">' + tags + '</span>' : '') + '</span>' +
     scoreHtml + '</div>';
 }
