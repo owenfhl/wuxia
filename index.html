@@ -2661,6 +2661,115 @@
   }
 
 
+  /* ===== MJ V14：徹底修正結算畫面橫度截斷（直／橫向旋轉舞台全寬自適應）===== */
+  .mj-result{
+    padding:.45em .55em !important;
+    padding-left:max(.55em,env(safe-area-inset-left,0px)) !important;
+    padding-right:max(.55em,env(safe-area-inset-right,0px)) !important;
+    box-sizing:border-box !important;
+    overflow:hidden !important;
+  }
+  .mj-rs-card{
+    box-sizing:border-box !important;
+    width:min(98%,50em) !important;
+    max-width:100% !important;
+    max-height:94% !important; /* 用 % 而唔係 vh，確保直向旋轉 90° 舞台同樣唔爆邊 */
+    min-width:0 !important;
+    overflow:hidden !important;
+  }
+  .mj-rs-scroll{
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:.62em .68em .5em !important;
+  }
+  .mj-rs-scroll > *{
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+  .mj-rs-winner,
+  .mj-rs-hero,
+  .mj-rs-hand-box,
+  .mj-rs-detail,
+  .mj-rs-lp,
+  .mj-rs-lai,
+  .mj-rs-board,
+  .mj-rs-row,
+  .mj-rs-dgrid,
+  .mj-rs-ditem,
+  .mj-rs-lp-top,
+  .mj-rs-lp-vs,
+  .mj-rs-lp-stats,
+  .mj-rs-lp-btns,
+  .mj-rs-foot{
+    box-sizing:border-box !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+  .mj-rs-hand{
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    overflow:hidden !important;
+    gap:.05em !important;
+  }
+  .mj-rs-hand .mj-tile{
+    flex:1 1 0 !important;
+    min-width:0 !important;
+    max-width:2em !important;
+    height:auto !important;
+    aspect-ratio:.72/1 !important;
+  }
+  .mj-rs-melds{
+    width:100% !important;
+    max-width:100% !important;
+    flex-wrap:wrap !important;
+  }
+  .mj-rs-lp-top,
+  .mj-rs-lp-vs,
+  .mj-rs-win-top{
+    flex-wrap:wrap !important;
+    word-break:break-word !important;
+  }
+  .mj-rs-ditem span,
+  .mj-rs-nm,
+  .mj-rs-ev,
+  .mj-rs-sub,
+  .mj-rs-head{
+    overflow-wrap:anywhere !important;
+  }
+  .mj-rs-lp-stats{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+  .mj-rs-lp-btns{
+    grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr)) !important;
+  }
+  .mj-rs-foot{
+    flex-wrap:wrap !important;
+    padding:.45em .6em !important;
+    gap:.4em !important;
+  }
+  #mjGame.portrait .mj-result{
+    padding:.38em .5em !important;
+  }
+  #mjGame.portrait .mj-rs-card{
+    width:min(96%,52em) !important;
+    max-height:94% !important;
+  }
+  @media (max-width:640px){
+    .mj-rs-card{width:98% !important;max-height:95% !important;}
+    .mj-rs-scroll{padding:.52em .52em .42em !important;}
+    .mj-rs-dgrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:.12em .45em !important;}
+    .mj-rs-board{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:.26em !important;}
+  }
+
   /* ===== MJ V11：遊戲級結算畫面 + 用家友善拉／劈控制台（只改視覺排版，唔改任何遊戲設定）===== */
   .mj-rs-card{
     background:
@@ -22602,38 +22711,13 @@ function mjClaimOptions(room, game, seat, tileId) {
   return opts;
 }
 
-// 十三幺搶暗槓資格：只限「已經叫糊後」嘅玩家，喺「其他玩家新宣告暗槓」時先可以搶暗槓；原先已落桌嘅暗槓唔可以搶
-function mjCanRobClosedKongFor13Orphans(room, game, seat, tileId, kongSeat) {
-  if (!room || !game || seat === kongSeat) return false;
-  if (!tileId) return false;
-  // 必須過水未鎖定
-  if (game.passLock && game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0) return false;
-  // 必須自己已經係叫糊狀態（16 隻牌聽牌）
-  if (!mjIsTenpaiWith(room, game, seat)) return false;
-  // 加上該隻暗槓牌必須組成「十三幺」
-  const hand = (game.hands[seat] || []).concat([tileId]);
-  if ((game.melds[seat] || []).length > 0) return false;
-  const counts = {};
-  hand.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
-  return !!(typeof checkThirteenOrphan === 'function' && checkThirteenOrphan(counts));
-}
-
 function mjClaimCapability(room, game, seat, tileId) {
   const hand = game.hands[seat] || [];
   const cnt = hand.filter(x => x === tileId).length;
   const srcSeat = (game.phase === 'robkong' ? (game.robKong || {}).seat : (game.claim || {}).seat);
   const opts = { hu: false, pong: false, kong: false, chow: [] };
-  if (game.phase === 'robkong') {
-    const rk = game.robKong || {};
-    if (rk.isClosed) {
-      opts.hu = mjCanRobClosedKongFor13Orphans(room, game, seat, tileId, rk.seat);
-    } else if (mjCanWinWith(room, game, seat, tileId, false)) {
-      opts.hu = true;
-      if (game.passLock && game.passLock.hu && Array.isArray(game.passLock.hu[seat]) && game.passLock.hu[seat].indexOf(tileId) >= 0) opts.hu = false;
-    }
-    return opts;
-  }
   if (mjCanWinWith(room, game, seat, tileId, false)) opts.hu = true;
+  if (game.phase === 'robkong') return opts;
   if (cnt >= 2) opts.pong = true;
   if (cnt >= 3) opts.kong = true;
   const t = TILE_MAP[tileId];
@@ -22913,23 +22997,10 @@ function mjDoResolveClaim(room, game) {
     return true;
   }
   if (isRob) {
-    const wasClosed = !!c.isClosed;
     game.robKong = null;
-    if (wasClosed) {
-      if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
-      mjActiveSeats(room).forEach(s => {
-        if (s === c.seat) return;
-        room.scores[s] = (room.scores[s] || 0) - 5;
-        room.scores[c.seat] = (room.scores[c.seat] || 0) + 5;
-      });
-      game.log.push(mjSeatName(room, c.seat) + ' 暗槓（無人搶暗槓，每家收 5 番）');
-      if (!Array.isArray(game.chainKong)) game.chainKong = [0, 0, 0, 0];
-      game.chainKong[c.seat] = (game.chainKong[c.seat] || 0) + 1;
-    }
     const t = mjGiveTile(game, c.seat, true);
     if (t == null) { mjFinishDrawGame(room, game); return true; }
-    if (mjCheckFlowerHu(room, game)) return true;
-    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + mjDiscardMs(room);
+    game.drawn = t; game.turn = c.seat; game.phase = 'discard'; game.deadline = Date.now() + MJ_DISCARD_MS;
     return true;
   }
   const byType = (type) => claimers.filter(s => c.claims[s].type === type).sort((a, b) => dist(a) - dist(b));
@@ -23040,14 +23111,6 @@ function mjActKongClosed(tile) {
     (game.melds[my] = game.melds[my] || []).push({ type: 'kong_closed', tile: tile, from: my });
     game.drawn = null;
     game.chase = { tile: null, seats: [] };
-    // 檢查有冇其他「已叫糊」嘅玩家可以用「十三幺」搶今次新宣告嘅暗槓
-    const canRob13 = mjActiveSeats(room).filter(s => s !== my && mjCanRobClosedKongFor13Orphans(room, game, s, tile, my));
-    if (canRob13.length > 0) {
-      game.phase = 'robkong';
-      game.robKong = { seat: my, tile: tile, isClosed: true, createdAt: Date.now(), deadline: Date.now() + MJ_ROB_MS, claims: {} };
-      game.log.push(mjSeatName(room, my) + ' 暗槓（等待十三幺搶暗槓…）');
-      return true;
-    }
     if (!Array.isArray(room.scores)) room.scores = [0, 0, 0, 0];
     mjActiveSeats(room).forEach(s => {
       if (s === my) return;
@@ -24600,7 +24663,7 @@ function mjActionsHTML(room, game, my) {
     const c = isRob ? game.robKong : game.claim;
     if (c && c.seat !== my && !(c.claims && c.claims[my])) {
       const o = mjClaimCapability(room, game, my, c.tile);
-      if (o.hu) parts.push('<button type="button" class="mj-act hu" data-mj="claim" data-type="hu">' + (isRob ? (c.isClosed ? '搶暗槓胡（十三幺）' : '搶槓胡') : '胡') + '！</button>');
+      if (o.hu) parts.push('<button type="button" class="mj-act hu" data-mj="claim" data-type="hu">' + (isRob ? '搶槓胡' : '胡') + '！</button>');
       if (!isRob) {
         if (o.kong) parts.push('<button type="button" class="mj-act kong" data-mj="claim" data-type="kong">槓</button>');
         if (o.pong) parts.push('<button type="button" class="mj-act pong" data-mj="claim" data-type="pong">碰</button>');
