@@ -2498,15 +2498,14 @@
     100%{transform:translate(65%,-50%) rotate(-90deg) scale(.88);opacity:0;}
   }
 
-  /* ===== MJ V8：中央醒目換牌畫面＋第二次換牌確認卡 ===== */
-  .mj-swap-overlay{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:10;display:none;flex-direction:column;align-items:center;gap:.45em;min-width:min(88%,24em);max-width:92%;padding:.85em 1.05em;border-radius:.95em;background:linear-gradient(180deg,rgba(7,36,54,.96),rgba(10,25,38,.96));border:2px solid #38bdf8;box-shadow:0 .45em 1.6em rgba(0,0,0,.68),0 0 1.2em rgba(56,189,248,.28);text-align:center;}
+  /* ===== MJ V8：換牌／第二次換牌／天叮置中清晰提示卡 ===== */
+  .mj-swap-overlay{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:10;display:none;flex-direction:column;align-items:center;gap:.45em;min-width:15em;max-width:90%;padding:.75em 1.05em;border-radius:.95em;background:linear-gradient(180deg,rgba(8,47,73,.96),rgba(12,74,110,.96));border:2.5px solid #38bdf8;box-shadow:0 .4em 1.4em rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2);color:#e0f2fe;text-align:center;pointer-events:auto;}
   .mj-swap-overlay.show{display:flex;}
-  .mj-swap-overlay.ask{border-color:#fde047;box-shadow:0 .45em 1.6em rgba(0,0,0,.68),0 0 1.2em rgba(253,224,71,.28);}
-  .mj-swap-overlay .sw-title{font-size:1.05em;font-weight:900;color:#fde047;letter-spacing:.04em;}
-  .mj-swap-overlay .sw-sub{font-size:.76em;color:#e0f2fe;line-height:1.45;}
-  .mj-swap-overlay .sw-dice{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0f172a;font-weight:900;padding:.15em .55em;border-radius:.38em;font-size:.95em;box-shadow:inset 0 -2px 0 #cbd5e1;margin-right:.25em;}
-  .mj-swap-overlay .sw-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin-top:.15em;}
-  .mj-swap-overlay .mj-act{min-height:2.45em;font-size:.84em;padding:.35em 1.05em;}
+  .mj-swap-overlay.ask{background:linear-gradient(180deg,rgba(69,26,3,.96),rgba(120,53,15,.96));border-color:#fde047;color:#fef9c3;}
+  .mj-swap-ov-title{font-size:1.02em;font-weight:900;color:#fde047;letter-spacing:.04em;}
+  .mj-swap-ov-sub{font-size:.76em;color:#e0f2fe;line-height:1.45;}
+  .mj-swap-ov-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin-top:.18em;}
+  .mj-swap-ov-btns .mj-act{min-height:2.55em;padding:.38em 1.15em;font-size:.88em;}
 
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
@@ -23181,26 +23180,6 @@ function mjHostTick() {
   }
 
   // ---- 天叮宣告階段（電腦自動宣告天叮＋超時自動開摸）----
-  if (game.phase === 'swap2ask') {
-    if (my === game.dealer) {
-      parts.push('<span class="mj-swap-banner">莊家決定：要唔要再換第二次牌？</span>');
-      parts.push('<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次</button>');
-      parts.push('<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>');
-    } else {
-      parts.push('<span class="mj-wait">等待莊家決定是否換第二次牌…</span>');
-    }
-    return parts.join('');
-  }
-  if (game.phase === 'swap2ask') {
-    if (my === game.dealer) {
-      parts.push('<span class="mj-swap-banner">莊家決定：要唔要再換第二次牌？</span>');
-      parts.push('<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次牌</button>');
-      parts.push('<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>');
-    } else {
-      parts.push('<span class="mj-wait">等待莊家決定是否換第二次牌…</span>');
-    }
-    return parts.join('');
-  }
   if (game.phase === 'tianding') {
     const active = mjActiveSeats(room);
     const botPend = active.filter(s => mjIsBot(mjSeatInfo(room, s)) && game.tianDingEligible && game.tianDingEligible[s] && !(game.tianDingDone && game.tianDingDone[s]));
@@ -23647,6 +23626,9 @@ function mjRender() {
   if (room.status === 'lobby') turnText = '等候朋友加入';
   else if (game) {
     if (game.phase === 'ended') turnText = '本局完結';
+    else if (game.phase === 'swap') turnText = '第 ' + (game.swapRound || 1) + ' 次換牌（換 ' + ((game.swap && game.swap.count) || 3) + ' 張）';
+    else if (game.phase === 'swap2ask') turnText = '莊家決定是否換第二次';
+    else if (game.phase === 'tianding') turnText = '天叮宣告階段';
     else if (game.phase === 'claim' || game.phase === 'robkong') turnText = '等待玩家決定…';
     else turnText = (game.turn === my ? '輪到你' : mjShort(mjSeatName(room, game.turn), 6) + ' 出牌');
   }
@@ -23707,6 +23689,55 @@ function mjRender() {
     }
   }
 
+  const ov = mjEl('mjSwapOverlay');
+  if (ov) {
+    let showOv = false, isAsk = false, ovHtml = '';
+    if (game && room.status !== 'lobby' && game.phase === 'swap' && game.swap) {
+      showOv = true;
+      const sw = game.swap;
+      const rTxt = sw.roll <= 2 ? ('骰出 ' + sw.roll + '（隨機）') : ('骰出 ' + sw.roll);
+      const done = sw.picked && Array.isArray(sw.picked[my]) && sw.picked[my].length === sw.count;
+      ovHtml = '<div class="mj-swap-ov-title">🎲 第 ' + (game.swapRound || 1) + ' 次換牌（換 ' + sw.count + ' 張）</div>' +
+        '<div class="mj-swap-ov-sub">' + rTxt + '・已揀 <b>' + (done ? sw.count : mjSwapPicked.length) + '/' + sw.count + '</b> 張<br>' +
+        (done ? '已提交，等待其他玩家完成…' : '請撳下方手牌揀 ' + sw.count + ' 張交換（再撳取消）') + '</div>' +
+        (done ? '' : '<div class="mj-swap-ov-btns">' +
+          '<button type="button" class="mj-act swap-rand" data-mj="swapRand">隨機選牌</button>' +
+          '<button type="button" class="mj-act swap-ok" data-mj="swapOk"' + (mjSwapPicked.length === sw.count ? '' : ' disabled') + '>確認換牌 (' + mjSwapPicked.length + '/' + sw.count + ')</button>' +
+        '</div>');
+    } else if (game && room.status !== 'lobby' && game.phase === 'swap2ask') {
+      showOv = true; isAsk = true;
+      if (my === game.dealer) {
+        ovHtml = '<div class="mj-swap-ov-title">🔄 第一次換牌完成！</div>' +
+          '<div class="mj-swap-ov-sub">你係莊家，要唔要再換第二次牌？</div>' +
+          '<div class="mj-swap-ov-btns">' +
+            '<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次</button>' +
+            '<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>' +
+          '</div>';
+      } else {
+        ovHtml = '<div class="mj-swap-ov-title">🔄 第一次換牌完成！</div>' +
+          '<div class="mj-swap-ov-sub">等待莊家決定是否再換第二次牌…</div>';
+      }
+    } else if (game && room.status !== 'lobby' && game.phase === 'tianding') {
+      const elig = game.tianDingEligible && game.tianDingEligible[my];
+      const done = game.tianDingDone && game.tianDingDone[my];
+      showOv = true; isAsk = true;
+      if (elig && !done) {
+        ovHtml = '<div class="mj-swap-ov-title">⚡ 起手叫胡！可宣告天叮</div>' +
+          '<div class="mj-swap-ov-sub">宣告「天叮」額外加 <b>+60 番</b>，並自動摸打食胡</div>' +
+          '<div class="mj-swap-ov-btns">' +
+            '<button type="button" class="mj-act tianding" data-mj="tiandingYes">⚡ 天叮！(+60番)</button>' +
+            '<button type="button" class="mj-act pass" data-mj="tiandingNo">跳過</button>' +
+          '</div>';
+      } else {
+        ovHtml = '<div class="mj-swap-ov-title">⚡ 天叮宣告階段</div>' +
+          '<div class="mj-swap-ov-sub">等待起手叫胡玩家決定…</div>';
+      }
+    }
+    ov.classList.toggle('show', showOv);
+    ov.classList.toggle('ask', isAsk);
+    if (showOv) mjSetHTML(ov, ovHtml);
+    else if (ov.innerHTML) mjSetHTML(ov, '');
+  }
   mjEmitFx(room, game);
   mjRenderMe(room, game);
   if (avaDirty) mjDrawAvatars();
@@ -23748,7 +23779,7 @@ function mjRenderMe(room, game) {
   const myTurn = !!(game && room.status !== 'lobby' && game.phase === 'discard' && game.turn === my);
   const canClick = myTurn || inSwap;
   const rawHand = game ? ((game.hands && game.hands[my]) || []).slice() : [];
-  const handKey = (inSwap ? 'SW:' + rawHand.join(',') : sorted.join(',')) + '|' + (drawnTile || '') + '|' + (canClick ? '1' : '0') + '|' + (inSwap ? 'S' : 'P');
+  const handKey = (inSwap ? 'SW' + (game.swapRound || 1) + ':' + rawHand.join(',') : sorted.join(',')) + '|' + (drawnTile || '') + '|' + (canClick ? '1' : '0') + '|' + (inSwap ? 'S' : 'P');
   if (handEl.dataset.handKey !== handKey) {
     handEl.dataset.handKey = handKey;
     let html = '';
@@ -23784,46 +23815,6 @@ function mjRenderMe(room, game) {
       const kk = btn.dataset.id + (btn.dataset.drawn === '1' ? '#d' : '#h');
       const on = !!selKey && kk === selKey;
       if (btn.classList.contains('sel') !== on) btn.classList.toggle('sel', on);
-    }
-  }
-  const swEl = mjEl('mjSwapOverlay');
-  if (swEl) {
-    const showSw = !!(game && room.status !== 'lobby' && (game.phase === 'swap' || game.phase === 'swap2ask'));
-    swEl.classList.toggle('show', showSw);
-    swEl.classList.toggle('ask', !!(showSw && game.phase === 'swap2ask'));
-    if (showSw && game.phase === 'swap' && game.swap) {
-      const sw = game.swap;
-      const doneCount = mjActiveSeats(room).filter(s => sw.picked && Array.isArray(sw.picked[s]) && sw.picked[s].length === sw.count).length;
-      const myDone = sw.picked && Array.isArray(sw.picked[my]) && sw.picked[my].length === sw.count;
-      const rollTxt = sw.roll <= 2 ? ('骰出 ' + sw.roll + '（隨機 3–6）') : ('骰出 ' + sw.roll);
-      let swHtml = '<div class="sw-title"><span class="sw-dice">🎲 ' + sw.roll + '</span>第 ' + (game.swapRound || 1) + ' 次換牌（換 ' + sw.count + ' 張）</div>';
-      swHtml += '<div class="sw-sub">' + rollTxt + '・絕不抽自己牌・已完成 ' + doneCount + '/4 家</div>';
-      if (myDone) {
-        swHtml += '<div class="sw-sub" style="color:#86efac;font-weight:900;">✅ 你已確認換牌，等待其他玩家…</div>';
-      } else {
-        const ready = mjSwapPicked.length === sw.count;
-        swHtml += '<div class="sw-sub">請喺下方手牌揀選 <b style="color:#fde047;">' + sw.count + '</b> 張牌（已揀 ' + mjSwapPicked.length + '/' + sw.count + '）</div>';
-        swHtml += '<div class="sw-btns">' +
-          '<button type="button" class="mj-act swap-rand" data-mj="swapRand">🎲 隨機選牌</button>' +
-          '<button type="button" class="mj-act swap-ok" data-mj="swapOk"' + (ready ? '' : ' disabled') + '>確認換牌（' + mjSwapPicked.length + '/' + sw.count + '）</button>' +
-        '</div>';
-      }
-      mjSetHTML(swEl, swHtml);
-    } else if (showSw && game.phase === 'swap2ask') {
-      const isDlr = (my === game.dealer);
-      let swHtml = '<div class="sw-title">🔄 要唔要再換第二次牌？</div>';
-      swHtml += '<div class="sw-sub">第一次換牌已完成（分配 ' + escapeHtml((game.swap && game.swap.pattern) || '平均') + '）。</div>';
-      if (isDlr) {
-        swHtml += '<div class="sw-btns">' +
-          '<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次牌</button>' +
-          '<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開始打牌！</button>' +
-        '</div>';
-      } else {
-        swHtml += '<div class="sw-sub" style="color:#fde68a;">等待莊家（' + escapeHtml(mjShort(mjSeatName(room, game.dealer), 6)) + '）決定…</div>';
-      }
-      mjSetHTML(swEl, swHtml);
-    } else {
-      mjSetHTML(swEl, '');
     }
   }
   const peekEl = mjEl('mjPeekPanel');
@@ -23906,6 +23897,16 @@ function mjActionsHTML(room, game, my) {
       parts.push('<button type="button" class="mj-act swap-rand" data-mj="swapRand">隨機選牌</button>');
       const ready = mjSwapPicked.length === sw.count;
       parts.push('<button type="button" class="mj-act swap-ok" data-mj="swapOk"' + (ready ? '' : ' disabled') + '>確認換牌（' + mjSwapPicked.length + '/' + sw.count + '）</button>');
+    }
+    return parts.join('');
+  }
+  if (game.phase === 'swap2ask') {
+    if (my === game.dealer) {
+      parts.push('<span class="mj-swap-banner">第一次換牌完成！莊家決定要唔要再換第二次？</span>');
+      parts.push('<button type="button" class="mj-act swap-ok" data-mj="swap2Yes">🎲 再換一次</button>');
+      parts.push('<button type="button" class="mj-act pass" data-mj="swap2No">唔換，開牌！</button>');
+    } else {
+      parts.push('<span class="mj-wait">等待莊家決定是否換第二次牌…</span>');
     }
     return parts.join('');
   }
@@ -24194,7 +24195,7 @@ function mjBindEvents() {
         const idxs = mjAutoPickSwap(hand, mjRoom.game.swap.count);
         mjSwapPicked = idxs.map(idx => ({ id: hand[idx], idx }));
         sfx('tile');
-        mjRenderMe(mjRoom, mjRoom.game);
+        mjRender();
       }
       return;
     }
