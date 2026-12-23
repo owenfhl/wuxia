@@ -2546,6 +2546,43 @@
   .mj-swap-card-btn:active:not(:disabled){transform:scale(.94);}
   .mj-swap-card-btn:disabled{opacity:.3;cursor:not-allowed;}
 
+  /* ===== MJ V14：修正結算畫面溢出上下畫面（兼容橫向／直向旋轉手機）===== */
+  .mj-result{padding:.55em .75em;overflow:hidden;align-items:center;justify-content:center;}
+  .mj-res-card{
+    display:flex;flex-direction:column;gap:.12em;
+    width:min(95%,44em);max-height:100%;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:.75em .95em .7em;
+  }
+  .mj-res-ribbon{
+    position:static;transform:none;align-self:center;flex:0 0 auto;
+    margin:0 0 .2em;padding:.18em .9em;font-size:.6em;
+  }
+  .mj-res-head{flex:0 0 auto;font-size:1em;line-height:1.25;}
+  .mj-res-sub{flex:0 0 auto;font-size:.7em;margin-top:.15em;}
+  .mj-res-total{flex:0 0 auto;font-size:1.95em;margin:.08em 0 .06em;}
+  .mj-res-list{
+    flex:0 1 auto;min-height:0;max-height:13em;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:.22em .1em;margin:.18em 0;
+  }
+  .mj-res-scores{flex:0 0 auto;margin-top:.18em;}
+  .mj-res-btns{
+    position:sticky;bottom:-.7em;z-index:2;flex:0 0 auto;
+    margin-top:.4em;padding:.4em 0 .18em;
+    background:linear-gradient(180deg,rgba(4,14,10,0) 0%,rgba(4,14,10,.96) 28%,rgba(4,14,10,.99) 100%);
+  }
+  /* 直向手機旋轉 90° 後實際高度係 100vw（而唔係 100vh），嚴格鎖返高內容量 */
+  #mjGame.portrait .mj-result{padding:.4em .65em;}
+  #mjGame.portrait .mj-res-card{
+    width:min(94%,46em);
+    max-height:calc(100vw - .9em);
+    padding:.55em .8em .55em;
+  }
+  #mjGame.portrait .mj-res-list{max-height:min(36%,8.5em);}
+  #mjGame.portrait .mj-res-total{font-size:1.6em;margin:.04em 0;}
+  #mjGame.portrait .mj-res-head{font-size:.94em;}
+
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
     .mj-lobby-title{font-size:1.3em;}
@@ -22277,7 +22314,7 @@ function mjEnsureLaiLedger(room) {
 
 // 處理一筆 (fromSeat 輸 fan 番給 toSeat) 的拉／踢半／第三家清數規則
 // 回傳本筆交易事件陣列，供結算畫面清楚展示
-function mjApplyLaiTx(room, game, fromSeat, toSeat, fan, coWinners) {
+function mjApplyLaiTx(room, game, fromSeat, toSeat, fan) {
   const ledger = mjEnsureLaiLedger(room);
   const events = [];
   const f = Math.max(0, Number(fan) || 0);
@@ -22286,11 +22323,9 @@ function mjApplyLaiTx(room, game, fromSeat, toSeat, fan, coWinners) {
   const nm = (s) => mjSeatName(room, s);
 
   // 1) 第三家清數：贏家 toSeat 若原本有欠「非 fromSeat」的其他人 X，則無踢半，即時全額付給 X！
-  //    例外（雙／三響）：如果 X 本身都係今鋪一齊食糊嘅 co-winner，則保留原有拉數唔清零！
-  const coSet = Array.isArray(coWinners) ? coWinners : [toSeat];
   const existingDebts = Object.keys(ledger).filter(k => {
     const e = ledger[k];
-    return e && e.from === toSeat && e.to !== fromSeat && coSet.indexOf(e.to) < 0;
+    return e && e.from === toSeat && e.to !== fromSeat;
   });
   existingDebts.forEach(k => {
     const e = ledger[k];
@@ -22734,8 +22769,7 @@ function mjFinishDrawGame(room, game) {
   game.robKong = null;
   game.drawn = null;
   game.deadline = 0;
-  const _laiCnt = (room && room.laiLedger) ? Object.keys(room.laiLedger).length : 0;
-  game.log.push(_laiCnt > 0 ? ('荒牌流局（所有未結清拉數保留：' + _laiCnt + ' 組）') : '荒牌流局');
+  game.log.push('荒牌流局');
 }
 
 function mjFinishWin(room, game, opt) {
@@ -22848,11 +22882,11 @@ function mjFinishWin(room, game, opt) {
       active.forEach(s => {
         if (s === w) return;
         const charge = (isNonDealerSelf && s === game.dealer) ? (pts + dBonus) : pts;
-        const evs = mjApplyLaiTx(room, game, s, w, charge, winners);
+        const evs = mjApplyLaiTx(room, game, s, w, charge);
         evs.forEach(ev => laiEvents.push(ev));
       });
     } else {
-      const evs = mjApplyLaiTx(room, game, bySeat, w, pts, winners);
+      const evs = mjApplyLaiTx(room, game, bySeat, w, pts);
       evs.forEach(ev => laiEvents.push(ev));
     }
   });
