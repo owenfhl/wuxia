@@ -2546,76 +2546,6 @@
   .mj-swap-card-btn:active:not(:disabled){transform:scale(.94);}
   .mj-swap-card-btn:disabled{opacity:.3;cursor:not-allowed;}
 
-  /* ===== MJ V14：修正手牌縮細／換牌後更細 ＋ 全顯牌河與最新出牌高亮 ＋ 盲牌加大易撳 ===== */
-  .mj-seat-bottom{left:0!important;right:0!important;width:100%!important;padding:0 max(.25em,env(safe-area-inset-left,0px)) 0 max(.25em,env(safe-area-inset-right,0px))!important;box-sizing:border-box!important;}
-  .mj-me-wrap{
-    width:100%!important;max-width:100%!important;box-sizing:border-box!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;
-  }
-  #mjMeHand.mj-me-hand{
-    display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;
-    justify-content:center!important;align-items:flex-end!important;gap:1.5px!important;
-    width:100%!important;max-width:100%!important;min-width:100%!important;
-    padding:.55em .1em .2em!important;box-sizing:border-box!important;
-    justify-self:stretch!important;grid-column:1 / -1!important;
-  }
-  #mjMeHand .mj-hand-tile{
-    flex:1 1 0!important;min-width:0!important;max-width:4.35em!important;
-    width:auto!important;height:auto!important;padding:0!important;
-    aspect-ratio:0.72 / 1!important;
-  }
-  #mjMeHand .mj-hand-tile.drawn{margin-left:.22em!important;}
-
-  /* 河盤：移除 overflow:hidden 與固定 max-height 截斷，顯示所有已打出牌＋高亮「剛打出」嗰張 */
-  .slot-top .mj-pond,.slot-me .mj-pond{
-    --cols:10;max-height:none!important;overflow:visible!important;
-    padding:.2em .26em!important;gap:.12em!important;
-  }
-  .slot-left .mj-pond,.slot-right .mj-pond{
-    --cols:6;max-height:none!important;overflow:visible!important;
-    padding:.18em .22em!important;gap:.1em!important;
-  }
-  .mj-pond .mj-tile{--h:2.25em!important;position:relative;}
-  .slot-left .mj-pond .mj-tile,.slot-right .mj-pond .mj-tile{--h:1.92em!important;}
-  .mj-pond .mj-tile.is-latest{
-    z-index:5;border-radius:.22em;
-    box-shadow:0 0 0 2.2px #fde047,0 0 .65em rgba(250,204,21,.95);
-    animation:mjLatestPulse 1.15s ease-in-out infinite;
-  }
-  .mj-pond .mj-tile.is-latest::after{
-    content:'新';position:absolute;top:-.45em;right:-.38em;
-    background:#ef4444;color:#fff;font-size:.5em;font-weight:900;line-height:1;
-    padding:.14em .26em;border-radius:999px;border:1px solid #fef08a;
-    box-shadow:0 1px 3px rgba(0,0,0,.6);z-index:6;
-  }
-  .mj-pond .mj-tile.is-latest img{filter:drop-shadow(0 0 .38em rgba(253,224,71,.98))!important;}
-  @keyframes mjLatestPulse{
-    0%,100%{transform:scale(1.06);}
-    50%{transform:scale(1.13);}
-  }
-  /* 一般每位玩家自己嘅最後一張牌保留柔和白光（唔再誤標全部 4 張都好似最新） */
-  .mj-pond .mj-tile:last-child:not(.is-latest) img{filter:drop-shadow(0 .05em .09em rgba(0,0,0,.55))!important;}
-
-  /* 換牌盲牌選取區：手指友善大尺寸，無景深／無全屏遮罩保留睇到手牌 */
-  .mj-swap-float{
-    width:min(97%,40em)!important;max-height:58%!important;top:37%!important;
-    padding:.6em .65em!important;
-  }
-  .mj-swap-pools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.45em!important;}
-  .mj-swap-pool{padding:.38em .32em!important;border-radius:.62em!important;}
-  .mj-swap-pool:not(.blocked){border-color:rgba(253,224,71,.75)!important;background:rgba(8,47,73,.6)!important;box-shadow:0 0 .55em rgba(56,189,248,.3);}
-  .mj-swap-pool-cards{gap:.32em!important;}
-  .mj-swap-card-btn{
-    min-width:2.75em!important;min-height:3.65em!important;
-    width:2.75em!important;height:3.65em!important;
-    font-size:.95em!important;border-radius:.36em!important;
-    border:2px solid #fde047!important;
-    box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)!important;
-    touch-action:manipulation!important;
-  }
-  .mj-swap-card-btn:disabled{border-color:rgba(201,162,75,.35)!important;box-shadow:none!important;}
-  .mj-swap-card-btn:active:not(:disabled){transform:translateY(2px) scale(.95)!important;}
-
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
     .mj-lobby-title{font-size:1.3em;}
@@ -2717,6 +2647,96 @@
   }
   .mj-rs-foot .mj-mini-btn{min-height:2.65em;font-size:.82em;padding:.35em 1.05em;}
   .mj-rs-foot .mj-mini-btn.pri{background:linear-gradient(180deg,#86efac,#16a34a);color:#052e16;border-color:#14532d;box-shadow:0 .18em 0 #14532d;}
+  /* ===== MJ V14：放大手牌／河盤全顯／大盲牌／橫向手機一屏結算 ===== */
+  /* #1 & #2：放大單行手牌（保留 16-17 張零滾軸規則，取消 3.25em 死鎖上限） */
+  .mj-me-wrap{width:100%!important;max-width:99vw!important;padding:0 2px!important;}
+  #mjMeHand.mj-me-hand{
+    display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;
+    justify-content:center!important;align-items:flex-end!important;gap:2px!important;
+    width:100%!important;max-width:98vw!important;margin:0 auto!important;
+    padding:.45em .2em .18em!important;box-sizing:border-box!important;
+  }
+  #mjMeHand .mj-hand-tile{
+    flex:1 1 0!important;min-width:0!important;max-width:min(5.45vw,4.9em)!important;
+    width:auto!important;height:auto!important;padding:0!important;
+    aspect-ratio:0.72 / 1!important;position:relative!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+  }
+  #mjMeHand .mj-hand-tile.drawn{margin-left:5px!important;}
+
+  /* #3：河盤取消 overflow:hidden 截斷，清楚顯示所有打出牌同最新一隻 */
+  .slot-top .mj-pond,.slot-me .mj-pond{
+    --cols:10!important;max-height:none!important;overflow:visible!important;gap:.08em!important;
+  }
+  .slot-left .mj-pond,.slot-right .mj-pond{
+    --cols:6!important;max-height:none!important;overflow:visible!important;gap:.08em!important;
+  }
+  .mj-pond .mj-tile{--h:2.18em!important;}
+  .slot-left .mj-pond .mj-tile,.slot-right .mj-pond .mj-tile{--h:1.95em!important;}
+  .mj-pond .mj-tile.mj-last-disc{
+    outline:2.5px solid #fde047!important;outline-offset:1px!important;border-radius:.18em!important;
+    box-shadow:0 0 .55em rgba(250,204,21,.95)!important;z-index:5!important;
+    animation:mjLastDiscPulse 1s ease-in-out infinite!important;
+  }
+  .mj-pond .mj-tile.mj-last-disc::after{
+    content:'新';position:absolute;top:-.45em;right:-.3em;
+    background:#dc2626;color:#fff;font-size:.5em;font-weight:900;line-height:1;
+    padding:.14em .26em;border-radius:999px;border:1px solid #fde047;
+    box-shadow:0 1px 3px rgba(0,0,0,.6);
+  }
+  @keyframes mjLastDiscPulse{
+    0%,100%{transform:scale(1);filter:brightness(1.06);}
+    50%{transform:scale(1.08);filter:brightness(1.2);}
+  }
+
+  /* #4：換牌浮動卡加大＋大尺寸盲牌方便手指揀（保留零景深、零遮罩規則） */
+  .mj-swap-float{
+    width:min(98%,58em)!important;max-height:68%!important;padding:.7em .85em!important;
+    top:40%!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .mj-swap-pools{gap:.55em!important;}
+  .mj-swap-pool{padding:.42em .48em!important;}
+  .mj-swap-pool-lbl{font-size:.76em!important;margin-bottom:.3em!important;}
+  .mj-swap-pool-cards{gap:.38em!important;}
+  .mj-swap-card-btn{
+    min-width:2.8em!important;width:2.95em!important;height:3.9em!important;
+    font-size:1.05em!important;border-radius:.34em!important;border-width:2px!important;
+    box-shadow:0 3px 0 rgba(0,0,0,.55)!important;
+  }
+
+  /* #5：結算畫面專為橫向手機一屏顯示全部資訊（零上下突出） */
+  .mj-result{padding:.35em!important;}
+  .mj-res-card{
+    width:min(97vw,74em)!important;max-height:92vh!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important;
+    padding:0!important;border-radius:.85em!important;
+  }
+  .mj-rs-scroll{
+    display:grid!important;grid-template-columns:1.12fr 1fr!important;gap:.42em .55em!important;
+    align-items:start!important;padding:.45em .58em .38em!important;
+    overflow-y:auto!important;overflow-x:hidden!important;max-height:calc(92vh - 3.1em)!important;
+  }
+  .mj-rs-hero{grid-column:1 / -1!important;padding:.3em .55em!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:.55em!important;flex-wrap:wrap!important;}
+  .mj-rs-pills{margin-bottom:0!important;}
+  .mj-rs-head{font-size:.98em!important;line-height:1.1!important;}
+  .mj-rs-sub{font-size:.64em!important;margin-top:0!important;}
+  .mj-rs-winner{grid-column:1 / 2!important;padding:.38em .48em!important;gap:.28em!important;}
+  .mj-rs-bigfan b{font-size:1.35em!important;}
+  .mj-rs-hand .mj-tile{max-width:1.85em!important;}
+  .mj-rs-detail{max-height:28vh!important;padding:.26em .4em!important;}
+  .mj-rs-ditem{font-size:.62em!important;}
+  .mj-rs-events{grid-column:2 / 3!important;gap:.18em!important;}
+  .mj-rs-board{grid-column:1 / -1!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.28em!important;}
+  .mj-rs-row{padding:.24em .38em!important;}
+  .mj-rs-lai{grid-column:1 / -1!important;padding:.32em .48em!important;gap:.25em!important;}
+  .mj-rs-final{grid-column:1 / -1!important;padding:.28em .48em!important;font-size:.68em!important;}
+  .mj-rs-foot{padding:.34em .6em calc(.34em + env(safe-area-inset-bottom,0px))!important;gap:.4em!important;}
+  .mj-rs-foot .mj-mini-btn{min-height:2.2em!important;font-size:.76em!important;padding:.26em .95em!important;}
+  @media (max-width:520px){
+    .mj-rs-scroll{grid-template-columns:1fr!important;}
+    .mj-rs-board{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  }
+
 
   @media (max-width:640px){
     .mj-lobby-seats{grid-template-columns:repeat(2,1fr);gap:.48em;}
@@ -22500,20 +22520,45 @@ function mjSetupEngine(room, game, seat, winTileId, selfDraw, extraBonus) {
   window.pendingCfBonus = selfDraw ? { selfDraw: 1 } : {};
 }
 
+// 嚴格區分明牌與暗牌：食胡判斷只計算暗牌（closedSection），絕不將明牌碰/上混入暗牌重組！
 function mjCanWinWith(room, game, seat, winTileId, selfDraw) {
   if (!winTileId) return false;
   mjSetupEngine(room, game, seat, winTileId, selfDraw);
-  const counts = {};
-  getTilesForCalculation().forEach(id => { counts[id] = (counts[id] || 0) + 1; });
-  return isValidWinningHand(counts);
+  const closedCounts = {};
+  closedSection.forEach(id => { closedCounts[id] = (closedCounts[id] || 0) + 1; });
+  // 特殊全暗牌型（嚦咕嚦咕／十六不搭／十三么）必須冇任何明牌同槓
+  const hasOpenOrKong = (openSection.length > 0 || kongSection.length > 0);
+  if (hasOpenOrKong) {
+    // 已有明牌／槓：只檢查暗牌能否獨立拆成「對子＋刻/順子」
+    return typeof canFormSetsAndPair === 'function'
+      ? canFormSetsAndPair(closedCounts)
+      : isValidWinningHand(closedCounts);
+  }
+  return isValidWinningHand(closedCounts);
 }
 
 function mjCalcFanCore() {
   const hand = analyzeHand();
   const counts = hand.counts;
-  const hiddenAndOpen = [...openSection, ...closedSection];
+  // 明牌組（碰/上）保持鎖定，只對暗牌（closedSection）進行拆牌！
+  const fixedOpenMelds = [];
+  for (let i = 0; i + 2 < openSection.length; i += 3) {
+    const a = openSection[i], b = openSection[i + 1], c = openSection[i + 2];
+    const ta = TILE_MAP[a], tb = TILE_MAP[b], tc = TILE_MAP[c];
+    if (!ta || !tb || !tc) continue;
+    const mSuit = (ta.type === 'honor') ? 'honor' : ta.suit;
+    const isSet = (a === b && b === c);
+    fixedOpenMelds.push({
+      type: isSet ? '刻子' : '順子',
+      nums: isSet ? [ta.num, ta.num, ta.num] : [ta.num, tb.num, tc.num].sort((x, y) => x - y),
+      suit: mSuit,
+      id: a,
+      ids: [a, b, c],
+      isOpen: true
+    });
+  }
   const countsForDecomp = {};
-  hiddenAndOpen.forEach(id => { countsForDecomp[id] = (countsForDecomp[id] || 0) + 1; });
+  closedSection.forEach(id => { countsForDecomp[id] = (countsForDecomp[id] || 0) + 1; });
 
   const candidates = [];
   const decompositions = getAllDecompositions(countsForDecomp);
@@ -22521,7 +22566,10 @@ function mjCalcFanCore() {
     let bestResult = { total: -1, detail: [] };
     const winTileId = window.selectedWinTile ? window.selectedWinTile.id : null;
     for (const decomp of decompositions) {
-      const baseMelds = decomp.melds.map(m => ({ ...m, nums: [...m.nums], ids: m.ids ? [...m.ids] : undefined }));
+      const baseMelds = [
+        ...fixedOpenMelds.map(m => ({ ...m, nums: [...m.nums], ids: [...m.ids] })),
+        ...decomp.melds.map(m => ({ ...m, nums: [...m.nums], ids: m.ids ? [...m.ids] : undefined }))
+      ];
       kongSection.forEach(k => {
         const t = TILE_MAP[k.id];
         const mSuit = (t.type === 'honor') ? 'honor' : t.suit;
@@ -24257,11 +24305,14 @@ function mjMeldsHTML(melds, cls, isOwner = true) {
   return melds.map(m => mjMeldHTML(m, cls, isOwner)).join('');
 }
 
-function mjPondHTML(discards, seat, game) {
+function mjPondHTML(discards, seatIdx, gameObj) {
   if (!discards || !discards.length) return '';
-  const lastSeat = (game && game.lastDiscard && typeof game.lastDiscard.seat === 'number') ? game.lastDiscard.seat : -1;
-  const lastIdx = (seat === lastSeat) ? (discards.length - 1) : -1;
-  return '<div class="mj-pond">' + discards.map((id, i) => mjTileHTML(id, i === lastIdx ? 'is-latest' : '')).join('') + '</div>';
+  const last = gameObj && gameObj.lastDiscard;
+  const isLastSeat = (typeof seatIdx === 'number' && last && last.seat === seatIdx);
+  return '<div class="mj-pond">' + discards.map((id, idx) => {
+    const cls = (isLastSeat && idx === discards.length - 1) ? 'mj-last-disc' : '';
+    return mjTileHTML(id, cls);
+  }).join('') + '</div>';
 }
 
 function mjFlowersHTML(flowers) {
@@ -24365,9 +24416,9 @@ function mjRender() {
   // 三家牌河：集中喺中央轉盤四周、各自喺本人面前
   const inPlay = !!game && room.status !== 'lobby';
   const pondTopEl = mjEl('mjPondTop'), pondLeftEl = mjEl('mjPondLeft'), pondRightEl = mjEl('mjPondRight');
-  if (pondTopEl) mjSetHTML(pondTopEl, inPlay ? mjPondHTML(game.discards && game.discards[seatTop], seatTop, game) : '');
-  if (pondLeftEl) mjSetHTML(pondLeftEl, inPlay ? mjPondHTML(game.discards && game.discards[seatLeft], seatLeft, game) : '');
-  if (pondRightEl) mjSetHTML(pondRightEl, inPlay ? mjPondHTML(game.discards && game.discards[seatRight], seatRight, game) : '');
+  if (pondTopEl) mjSetHTML(pondTopEl, inPlay ? mjPondHTML(game.discards && game.discards[seatTop]) : '');
+  if (pondLeftEl) mjSetHTML(pondLeftEl, inPlay ? mjPondHTML(game.discards && game.discards[seatLeft]) : '');
+  if (pondRightEl) mjSetHTML(pondRightEl, inPlay ? mjPondHTML(game.discards && game.discards[seatRight]) : '');
 
   const bannerEl = mjEl('mjTurnBanner');
   if (bannerEl) {
@@ -24505,7 +24556,7 @@ function mjRenderMe(room, game) {
           const allowed = isMyDraw && mjCanPickFrom(game, my, o);
           sfHtml += '<div class="mj-swap-pool' + (allowed ? '' : ' blocked') + '"><div class="mj-swap-pool-lbl">' + wins[o] + '・' + escapeHtml(mjShort(mjSeatName(room, o), 5)) + '（餘 ' + pool.length + '）</div><div class="mj-swap-pool-cards">';
           pool.forEach((_, idx) => {
-            sfHtml += '<button type="button" class="mj-swap-card-btn" data-mj="swapPick" data-owner="' + o + '" data-idx="' + idx + '"' + (allowed ? '' : ' disabled') + '>？' + (idx + 1) + '</button>';
+            sfHtml += '<button type="button" class="mj-swap-card-btn" data-mj="swapPick" data-owner="' + o + '" data-idx="' + idx + '"' + (allowed ? '' : ' disabled') + '>🀫</button>';
           });
           sfHtml += '</div></div>';
         });
